@@ -21,10 +21,15 @@
 #'   Defaults to the same directory as `path`.
 #' @param quiet
 #'   Logical. If `TRUE`, suppress progress messages.
+#' @param overwrite
+#'   Whether to replace an existing ZIP file. If `NULL` (the default), ask for
+#'   confirmation in an interactive session and raise an error in a
+#'   non-interactive session. Set to `TRUE` to replace the file or `FALSE` to
+#'   raise an error without prompting.
 #'
 #' @returns
-#'   Invisibly returns a character string containing the path
-#'   to the merged ZIP file.
+#'   Invisibly returns the path to the merged ZIP file, or `NULL` if the user
+#'   declines or cancels the overwrite prompt.
 #'
 #' @examples
 #' \dontrun{
@@ -35,7 +40,8 @@
 merge_split_zip <- function(
   path,
   output_dir = "",
-  quiet = FALSE
+  quiet = FALSE,
+  overwrite = NULL
 ) {
   if (
     !is.character(path) || length(path) != 1L ||
@@ -66,6 +72,11 @@ merge_split_zip <- function(
     is.na(quiet)
   ) {
     stop("`quiet` must be TRUE or FALSE.", call. = FALSE)
+  }
+
+  if (!is.null(overwrite) &&
+      (!is.logical(overwrite) || length(overwrite) != 1L || is.na(overwrite))) {
+    stop("`overwrite` must be TRUE, FALSE, or NULL.", call. = FALSE)
   }
 
   base_path <- sub("\\.001$", "", path)
@@ -101,8 +112,27 @@ merge_split_zip <- function(
     basename(base_path)
   )
 
-  if (file.exists(output_file)) {
-    stop("Output file already exists: ", output_file, call. = FALSE)
+  display_path <- abbreviate_home_path(output_file)
+  if (dir.exists(output_file)) {
+    stop("Output path is a directory: ", display_path, call. = FALSE)
+  }
+
+  if (file.exists(output_file) && !isTRUE(overwrite)) {
+    if (!is.null(overwrite) || !interactive()) {
+      stop(
+        "Output file already exists: ", display_path,
+        ". Set `overwrite = TRUE` to replace it.",
+        call. = FALSE
+      )
+    }
+
+    overwrite <- utils::askYesNo(
+      paste0("Overwrite existing ZIP file ", display_path, "?"),
+      default = FALSE
+    )
+    if (!isTRUE(overwrite)) {
+      return(invisible(NULL))
+    }
   }
 
   temp_file <- tempfile(
@@ -132,15 +162,36 @@ merge_split_zip <- function(
   }
 
   # Save merged ZIP file
+  if (!isTRUE(overwrite) && file.exists(output_file)) {
+    stop("Output file already exists: ", display_path, call. = FALSE)
+  }
   if (!file.rename(temp_file, output_file)) {
     stop("Failed to save merged ZIP file.", call. = FALSE)
   }
 
   if (!quiet) {
-    message("Merge complete: ", output_file)
+    message("Merge complete: ", display_path)
   }
 
   invisible(output_file)
+}
+
+abbreviate_home_path <- function(
+  path
+) {
+  home <- path.expand("~")
+  display_path <- path
+  if (.Platform$OS.type == "windows") {
+    home <- chartr("\\", "/", home)
+    display_path <- chartr("\\", "/", display_path)
+  }
+
+  home_prefix <- paste0(sub("/+$", "", home), "/")
+  if (startsWith(display_path, home_prefix)) {
+    return(paste0("~/", substring(display_path, nchar(home_prefix) + 1L)))
+  }
+
+  path
 }
 
 is_nonempty_file <- function(

@@ -97,7 +97,7 @@ read_fude <- function(
   on.exit(unlink(exdir, recursive = TRUE), add = TRUE)
 
   if (grepl("\\.001$", path)) {
-    path <- merge_split_zip(path, exdir, quiet)
+    path <- merge_split_zip(path, output_dir = exdir, quiet = quiet, overwrite = FALSE)
   }
 
   extraction_failed <- function(cnd) {

@@ -46,6 +46,63 @@ test_that("merge_split_zip() keeps incomplete archives out of the destination", 
   })
 })
 
+test_that("merge_split_zip() replaces an existing file only after successful assembly", {
+  with_fude_download_cache(function(cache, bytes, parts) {
+    target <- file.path(cache, "fixture.zip")
+    part_paths <- paste0(target, sprintf(".%03d", seq_along(parts)))
+    original <- charToRaw("existing file")
+    writeBin(original, target)
+    writeBin(parts[[1L]], part_paths[1L])
+
+    expect_error(merge_split_zip(part_paths[1L], quiet = TRUE, overwrite = FALSE), "already exists")
+    if (!interactive()) {
+      expect_error(merge_split_zip(part_paths[1L], quiet = TRUE), "already exists.*overwrite")
+    }
+    expect_error(merge_split_zip(part_paths[1L], quiet = TRUE, overwrite = NA), "`overwrite`")
+    expect_error(
+      merge_split_zip(part_paths[1L], quiet = TRUE, overwrite = TRUE),
+      "incomplete or invalid"
+    )
+    expect_identical(readBin(target, "raw", n = file.size(target)), original)
+
+    writeBin(parts[[2L]], part_paths[2L])
+    writeBin(parts[[3L]], part_paths[3L])
+    result <- merge_split_zip(part_paths[1L], quiet = TRUE, overwrite = TRUE)
+    expect_identical(result, target)
+    expect_identical(readBin(target, "raw", n = file.size(target)), bytes)
+  })
+})
+
+test_that("read_fude() assembles split ZIPs away from an existing archive", {
+  with_fude_download_cache(function(cache, bytes, parts) {
+    target <- file.path(cache, "fixture.zip")
+    part_paths <- paste0(target, sprintf(".%03d", seq_along(parts)))
+    original <- charToRaw("existing file")
+    writeBin(original, target)
+    for (i in seq_along(parts)) {
+      writeBin(parts[[i]], part_paths[i])
+    }
+
+    result <- read_fude(part_paths[1L], quiet = TRUE)
+    expect_named(result, c("2021_382019", "2022_382019", "2022_382078"))
+    expect_identical(readBin(target, "raw", n = file.size(target)), original)
+  })
+})
+
+test_that("merge completion paths abbreviate only the home directory", {
+  user_home <- path.expand("~")
+  archive <- "MB0001_2026_2025_38.zip"
+  expect_identical(abbreviate_home_path(file.path(user_home, archive)), paste0("~/", archive))
+  expect_identical(
+    abbreviate_home_path(file.path(user_home, "data", archive)),
+    paste0("~/data/", archive)
+  )
+
+  neighboring_path <- file.path(paste0(user_home, "-other"), archive)
+  expect_identical(abbreviate_home_path(neighboring_path), neighboring_path)
+  expect_identical(abbreviate_home_path(file.path("data", archive)), file.path("data", archive))
+})
+
 test_that("automatic downloads fill a gap and reuse the completed ZIP", {
   with_fude_download_cache(function(cache, bytes, parts) {
     target <- file.path(cache, "MB0001_2026_2025_38.zip")

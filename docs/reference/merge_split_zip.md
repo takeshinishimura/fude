@@ -6,7 +6,7 @@ provided by MAFF into a single ZIP archive.
 ## Usage
 
 ``` r
-merge_split_zip(path, output_dir = "", quiet = FALSE)
+merge_split_zip(path, output_dir = "", quiet = FALSE, overwrite = NULL)
 ```
 
 ## Arguments
@@ -24,10 +24,17 @@ merge_split_zip(path, output_dir = "", quiet = FALSE)
 
   Logical. If `TRUE`, suppress progress messages.
 
+- overwrite:
+
+  Whether to replace an existing ZIP file. If `NULL` (the default), ask
+  for confirmation in an interactive session and raise an error in a
+  non-interactive session. Set to `TRUE` to replace the file or `FALSE`
+  to raise an error without prompting.
+
 ## Value
 
-Invisibly returns a character string containing the path to the merged
-ZIP file.
+Invisibly returns the path to the merged ZIP file, or `NULL` if the user
+declines or cancels the overwrite prompt.
 
 ## Details
 

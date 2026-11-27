@@ -50,6 +50,30 @@ d <- read_fude(pref = "愛媛県", year = 2026, rcom_year = 2025)
 ls_fude(d)
 ```
 
+    #> # A tibble: 20 × 7
+    #>    name     issue_year local_government_cd     n pref_name city_name city_romaji
+    #>    <chr>         <int> <chr>               <int> <chr>     <chr>     <chr>      
+    #>  1 MB0001_…       2026 382019              70801 愛媛県    松山市    Matsuyama-…
+    #>  2 MB0001_…       2026 382027              43883 愛媛県    今治市    Imabari-shi
+    #>  3 MB0001_…       2026 382035              61431 愛媛県    宇和島市  Uwajima-shi
+    #>  4 MB0001_…       2026 382043              37612 愛媛県    八幡浜市  Yawatahama…
+    #>  5 MB0001_…       2026 382051              15174 愛媛県    新居浜市  Niihama-shi
+    #>  6 MB0001_…       2026 382060              60917 愛媛県    西条市    Saijo-shi  
+    #>  7 MB0001_…       2026 382078              37354 愛媛県    大洲市    Ozu-shi    
+    #>  8 MB0001_…       2026 382108              28586 愛媛県    伊予市    Iyo-shi    
+    #>  9 MB0001_…       2026 382132              34238 愛媛県    四国中央市…… Shikokuchu…
+    #> 10 MB0001_…       2026 382141              73033 愛媛県    西予市    Seiyo-shi  
+    #> 11 MB0001_…       2026 382159              17511 愛媛県    東温市    Toon-shi   
+    #> 12 MB0001_…       2026 383562               2200 愛媛県    上島町    Kamijima-c…
+    #> 13 MB0001_…       2026 383864              17504 愛媛県    久万高原町…… Kumakogen-…
+    #> 14 MB0001_…       2026 384011               7228 愛媛県    松前町    Matsumae-c…
+    #> 15 MB0001_…       2026 384020               5867 愛媛県    砥部町    Tobe-cho   
+    #> 16 MB0001_…       2026 384224              27261 愛媛県    内子町    Uchiko-cho 
+    #> 17 MB0001_…       2026 384429              23217 愛媛県    伊方町    Ikata-cho  
+    #> 18 MB0001_…       2026 384844               9017 愛媛県    松野町    Matsuno-cho
+    #> 19 MB0001_…       2026 384887              16607 愛媛県    鬼北町    Kihoku-cho 
+    #> 20 MB0001_…       2026 385069              22847 愛媛県    愛南町    Ainan-cho
+
 ### Read a local ZIP archive
 
 `read_fude()` reads ZIP archives containing GeoJSON or FlatGeobuf files.
@@ -74,7 +98,7 @@ merge_split_zip("~/MB0001_2026_2025_38.zip.001")
 #> Merging: MB0001_2026_2025_38.zip.003
 #> Merging: MB0001_2026_2025_38.zip.004
 #> Merging: MB0001_2026_2025_38.zip.005
-#> Merge complete: /Users/takeshinishimura/MB0001_2026_2025_38.zip
+#> Merge complete: ~/MB0001_2026_2025_38.zip
 ```
 
 ## Filter parcels and link them to community boundaries
@@ -95,6 +119,7 @@ files, pass their directory as `path`.
 
 ``` r
 b <- get_boundary(d, rcom_year = 2025)
+b <- get_boundary(d, path = "~")
 ```
 
 `combine_fude()` links parcels to the selected agricultural communities.

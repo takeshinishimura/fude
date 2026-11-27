@@ -4,7 +4,7 @@
 \alias{merge_split_zip}
 \title{Merge Split ZIP Files of MAFF Fude Polygon Data}
 \usage{
-merge_split_zip(path, output_dir = "", quiet = FALSE)
+merge_split_zip(path, output_dir = "", quiet = FALSE, overwrite = NULL)
 }
 \arguments{
 \item{path}{Path to the first part (\code{.zip.001}) of a split ZIP archive.}
@@ -13,10 +13,15 @@ merge_split_zip(path, output_dir = "", quiet = FALSE)
 Defaults to the same directory as \code{path}.}
 
 \item{quiet}{Logical. If \code{TRUE}, suppress progress messages.}
+
+\item{overwrite}{Whether to replace an existing ZIP file. If \code{NULL} (the default), ask for
+confirmation in an interactive session and raise an error in a
+non-interactive session. Set to \code{TRUE} to replace the file or \code{FALSE} to
+raise an error without prompting.}
 }
 \value{
-Invisibly returns a character string containing the path
-to the merged ZIP file.
+Invisibly returns the path to the merged ZIP file, or \code{NULL} if the user
+declines or cancels the overwrite prompt.
 }
 \description{
 \code{merge_split_zip()} combines split ZIP files of Fude Polygon data

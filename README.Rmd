@@ -71,12 +71,12 @@ library(fude)
 
 The example below downloads the 2026 Fude Polygon release for Ehime Prefecture using the 2025 agricultural community reference year. These are also the default years for automatic downloads.
 
-```r
+```{r, include = TRUE, eval = FALSE}
 d <- read_fude(pref = "愛媛県", year = 2026, rcom_year = 2025)
 ls_fude(d)
 ```
 
-```{r read-local-parcels, include = FALSE, eval = has_parcels}
+```{r read-local-parcels, echo = FALSE, eval = has_parcels}
 d <- read_fude(parcel_paths[[1L]], quiet = TRUE)
 ls_fude(d)
 ```
@@ -93,11 +93,11 @@ MAFF provides [GeoJSON downloads](https://open.fude.maff.go.jp) and [FlatGeobuf 
 
 To save a merged ZIP separately, use `merge_split_zip()`.
 
-```{r}
-merge_split_zip("~/MB0001_2026_2025_38.zip.001")
-```
 ```{r echo = FALSE}
 invisible(file.remove("~/MB0001_2026_2025_38.zip"))
+```
+```{r}
+merge_split_zip("~/MB0001_2026_2025_38.zip.001")
 ```
 
 ## Filter parcels and link them to community boundaries
@@ -112,6 +112,7 @@ Use `get_boundary()` to download community boundaries for the prefectures repres
 
 ```r
 b <- get_boundary(d, rcom_year = 2025)
+b <- get_boundary(d, path = "~")
 ```
 
 ```{r read-local-boundaries-2025, include = FALSE, eval = build_parcel_map}
