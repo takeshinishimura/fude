@@ -33,7 +33,7 @@ names(d0[[1]])
     ##  [1] "polygon_uuid"           "land_type"              "issue_year"            
     ##  [4] "edit_year"              "history"                "last_polygon_uuid"     
     ##  [7] "prev_last_polygon_uuid" "local_government_cd"    "point_lng"             
-    ## [10] "point_lat"              "geometry"
+    ## [10] "point_lat"              "geometry"               "rcom_year"
 
 ### List the contents of Fude Polygon data
 
@@ -137,8 +137,9 @@ names(dn)
 names(dn[[1]])
 ```
 
-    ## [1] "polygon_uuid" "land_type"    "issue_year"   "point_lng"    "point_lat"   
-    ## [6] "key"          "geometry"
+    ## [1] "polygon_uuid"        "land_type"           "issue_year"         
+    ## [4] "point_lng"           "point_lat"           "key"                
+    ## [7] "geometry"            "local_government_cd" "rcom_year"
 
 ### List the contents of Fude Polygon data
 
@@ -149,7 +150,7 @@ ls_fude(dn)
 
     ## # A tibble: 20 × 7
     ##    name     issue_year local_government_cd     n pref_name city_name city_romaji
-    ##    <chr>         <dbl> <chr>               <int> <chr>     <chr>     <chr>      
+    ##    <chr>         <int> <chr>               <int> <chr>     <chr>     <chr>      
     ##  1 MB0001_…       2026 382019              70801 愛媛県    松山市    Matsuyama-…
     ##  2 MB0001_…       2026 382027              43883 愛媛県    今治市    Imabari-shi
     ##  3 MB0001_…       2026 382035              61431 愛媛県    宇和島市  Uwajima-shi
@@ -205,7 +206,7 @@ b
     ## # ℹ 3,292 more rows
     ## # ℹ 10 more variables: pref_kana <fct>, city_kana <fct>, rcom_kana <fct>,
     ## #   pref_romaji <fct>, city_romaji <fct>, rcom_romaji <fct>, hinintei <dbl>,
-    ## #   geometry <MULTIPOLYGON [°]>, boundary_data_year <dbl>, rcom_year <dbl>
+    ## #   geometry <MULTIPOLYGON [°]>, boundary_data_year <int>, rcom_year <int>
 
 ``` r
 
@@ -241,7 +242,7 @@ db
     ## #   pref <chr>, city <chr>, kcity <chr>, rcom <chr>, pref_name <fct>,
     ## #   city_name <fct>, kcity_name <fct>, rcom_name <fct>, pref_kana <fct>,
     ## #   city_kana <fct>, rcom_kana <fct>, pref_romaji <fct>, city_romaji <fct>,
-    ## #   rcom_romaji <fct>, hinintei <dbl>, boundary_data_year <dbl>, …
+    ## #   rcom_romaji <fct>, hinintei <dbl>, boundary_data_year <int>, …
     ## 
     ## $fude_split
     ## Simple feature collection with 1618 features and 30 fields
@@ -265,11 +266,11 @@ db
     ## 10 d01cacfd-4094-48f4-…       200       2022      2020 "[{\"筆… 9879255f-4036-4a…
     ## # ℹ 1,608 more rows
     ## # ℹ 26 more variables: prev_last_polygon_uuid <chr>, local_government_cd <chr>,
-    ## #   point_lng <dbl>, point_lat <dbl>, key <chr>, pref <chr>, city <chr>,
-    ## #   kcity <chr>, rcom <chr>, pref_name <fct>, city_name <fct>,
-    ## #   kcity_name <fct>, rcom_name <fct>, pref_kana <fct>, city_kana <fct>,
-    ## #   rcom_kana <fct>, pref_romaji <fct>, city_romaji <fct>, rcom_romaji <fct>,
-    ## #   hinintei <dbl>, boundary_data_year <dbl>, rcom_year <dbl>, x <dbl>, …
+    ## #   point_lng <dbl>, point_lat <dbl>, geometry <POLYGON [°]>, key <chr>,
+    ## #   pref <chr>, city <chr>, kcity <chr>, rcom <chr>, pref_name <fct>,
+    ## #   city_name <fct>, kcity_name <fct>, rcom_name <fct>, pref_kana <fct>,
+    ## #   city_kana <fct>, rcom_kana <fct>, pref_romaji <fct>, city_romaji <fct>,
+    ## #   rcom_romaji <fct>, hinintei <dbl>, boundary_data_year <int>, …
     ## 
     ## $rcom
     ## Simple feature collection with 8 features and 20 fields
@@ -290,7 +291,7 @@ db
     ## 8 3820102009 38    201   02    009   愛媛県    松山市    興居島村   馬磯     
     ## # ℹ 12 more variables: pref_kana <fct>, city_kana <fct>, rcom_kana <fct>,
     ## #   pref_romaji <fct>, city_romaji <fct>, rcom_romaji <fct>, hinintei <dbl>,
-    ## #   geometry <MULTIPOLYGON [°]>, boundary_data_year <dbl>, rcom_year <dbl>,
+    ## #   geometry <MULTIPOLYGON [°]>, boundary_data_year <int>, rcom_year <int>,
     ## #   x <dbl>, y <dbl>
     ## 
     ## $rcom_union
@@ -305,14 +306,14 @@ db
     ## 1 ((132.6829 33.90231, 132.6832 33.9023, 132.6832 33.90231, 132.683…  133.  33.9
     ## 
     ## $kcity
-    ## Simple feature collection with 285 features and 11 fields
+    ## Simple feature collection with 266 features and 11 fields
     ## Geometry type: GEOMETRY
     ## Dimension:     XY
     ## Bounding box:  xmin: 132.0123 ymin: 32.88498 xmax: 133.6928 ymax: 34.30165
     ## Geodetic CRS:  JGD2000
-    ## # A tibble: 285 × 12
+    ## # A tibble: 266 × 12
     ##    key        pref_name city_name kcity_name pref_kana  city_kana  pref_romaji
-    ##  * <chr>      <chr>     <chr>     <chr>      <chr>      <chr>      <chr>      
+    ##  * <chr>      <fct>     <fct>     <fct>      <fct>      <fct>      <fct>      
     ##  1 3820101000 愛媛県    松山市    松山市     えひめけん まつやまし Ehime      
     ##  2 3820102000 愛媛県    松山市    興居島村   えひめけん まつやまし Ehime      
     ##  3 3820103000 愛媛県    松山市    余土村     えひめけん まつやまし Ehime      
@@ -323,8 +324,8 @@ db
     ##  8 3820108000 愛媛県    松山市    伊台村     えひめけん まつやまし Ehime      
     ##  9 3820109000 愛媛県    松山市    小野村     えひめけん まつやまし Ehime      
     ## 10 3820110000 愛媛県    松山市    石井村     えひめけん まつやまし Ehime      
-    ## # ℹ 275 more rows
-    ## # ℹ 5 more variables: city_romaji <chr>, geometry <GEOMETRY [°]>, fill <fct>,
+    ## # ℹ 256 more rows
+    ## # ℹ 5 more variables: city_romaji <fct>, geometry <GEOMETRY [°]>, fill <fct>,
     ## #   x <dbl>, y <dbl>
     ## 
     ## $city
@@ -335,27 +336,27 @@ db
     ## Geodetic CRS:  JGD2000
     ## # A tibble: 20 × 11
     ##    key        pref_name city_name  pref_kana  city_kana  pref_romaji city_romaji
-    ##  * <chr>      <chr>     <chr>      <chr>      <chr>      <chr>       <chr>      
-    ##  1 3820100000 愛媛県    松山市     えひめけん まつやまし Ehime       Matsuyama-…
-    ##  2 3820200000 愛媛県    今治市     えひめけん いまばりし Ehime       Imabari-shi
-    ##  3 3820300000 愛媛県    宇和島市   えひめけん うわじまし Ehime       Uwajima-shi
-    ##  4 3820400000 愛媛県    八幡浜市   えひめけん やわたはまし…… Ehime       Yawatahama…
-    ##  5 3820500000 愛媛県    新居浜市   えひめけん にいはまし Ehime       Niihama-shi
-    ##  6 3820600000 愛媛県    西条市     えひめけん さいじょうし…… Ehime       Saijo-shi  
-    ##  7 3820700000 愛媛県    大洲市     えひめけん おおずし   Ehime       Ozu-shi    
-    ##  8 3821000000 愛媛県    伊予市     えひめけん いよし     Ehime       Iyo-shi    
-    ##  9 3821300000 愛媛県    四国中央市 えひめけん しこくちゅうおうし… Ehime       Shikokuchu…
-    ## 10 3821400000 愛媛県    西予市     えひめけん せいよし   Ehime       Seiyo-shi  
-    ## 11 3821500000 愛媛県    東温市     えひめけん とうおんし Ehime       Toon-shi   
-    ## 12 3835600000 愛媛県    上島町     えひめけん かみじまちょう…… Ehime       Kamijima-c…
-    ## 13 3838600000 愛媛県    久万高原町 えひめけん くまこうげんちょう… Ehime       Kumakogen-…
-    ## 14 3840100000 愛媛県    松前町     えひめけん まさきちょう…… Ehime       Matsumae-c…
-    ## 15 3840200000 愛媛県    砥部町     えひめけん とべちょう Ehime       Tobe-cho   
-    ## 16 3842200000 愛媛県    内子町     えひめけん うちこちょう…… Ehime       Uchiko-cho 
-    ## 17 3844200000 愛媛県    伊方町     えひめけん いかたちょう…… Ehime       Ikata-cho  
-    ## 18 3848400000 愛媛県    松野町     えひめけん まつのちょう…… Ehime       Matsuno-cho
-    ## 19 3848800000 愛媛県    鬼北町     えひめけん きほくちょう…… Ehime       Kihoku-cho 
-    ## 20 3850600000 愛媛県    愛南町     えひめけん あいなんちょう…… Ehime       Ainan-cho  
+    ##  * <chr>      <fct>     <fct>      <fct>      <fct>      <fct>       <fct>      
+    ##  1 3820100000 愛媛県    松山市     えひめけん まつやまし Ehime       Matsuyama  
+    ##  2 3820200000 愛媛県    今治市     えひめけん いまばりし Ehime       Imabari    
+    ##  3 3820300000 愛媛県    宇和島市   えひめけん うわじまし Ehime       Uwajima    
+    ##  4 3820400000 愛媛県    八幡浜市   えひめけん やわたはまし…… Ehime       Yawatahama 
+    ##  5 3820500000 愛媛県    新居浜市   えひめけん にいはまし Ehime       Niihama    
+    ##  6 3820600000 愛媛県    西条市     えひめけん さいじょうし…… Ehime       Saijo      
+    ##  7 3820700000 愛媛県    大洲市     えひめけん おおずし   Ehime       Ozu        
+    ##  8 3821000000 愛媛県    伊予市     えひめけん いよし     Ehime       Iyo        
+    ##  9 3821300000 愛媛県    四国中央市 えひめけん しこくちゅうおうし… Ehime       Shikokuchuo
+    ## 10 3821400000 愛媛県    西予市     えひめけん せいよし   Ehime       Seiyo      
+    ## 11 3821500000 愛媛県    東温市     えひめけん とうおんし Ehime       Toon       
+    ## 12 3835600000 愛媛県    上島町     えひめけん かみじまちょう…… Ehime       Kamijima   
+    ## 13 3838600000 愛媛県    久万高原町 えひめけん くまこうげんちょう… Ehime       Kumakogen  
+    ## 14 3840100000 愛媛県    松前町     えひめけん まさきちょう…… Ehime       Matsumae   
+    ## 15 3840200000 愛媛県    砥部町     えひめけん とべちょう Ehime       Tobe       
+    ## 16 3842200000 愛媛県    内子町     えひめけん うちこちょう…… Ehime       Uchiko     
+    ## 17 3844200000 愛媛県    伊方町     えひめけん いかたちょう…… Ehime       Ikata      
+    ## 18 3848400000 愛媛県    松野町     えひめけん まつのちょう…… Ehime       Matsuno    
+    ## 19 3848800000 愛媛県    鬼北町     えひめけん きほくちょう…… Ehime       Kihoku     
+    ## 20 3850600000 愛媛県    愛南町     えひめけん あいなんちょう…… Ehime       Ainan      
     ## # ℹ 4 more variables: geometry <GEOMETRY [°]>, fill <fct>, x <dbl>, y <dbl>
     ## 
     ## $pref
@@ -364,10 +365,10 @@ db
     ## Dimension:     XY
     ## Bounding box:  xmin: 132.0123 ymin: 32.88498 xmax: 133.6928 ymax: 34.30165
     ## Geodetic CRS:  JGD2000
-    ##   pref pref_name  pref_kana pref_romaji                       geometry        x
-    ## 1   38    愛媛県 えひめけん       Ehime MULTIPOLYGON (((132.3561 33... 132.8534
-    ##          y
-    ## 1 33.62537
+    ## # A tibble: 1 × 7
+    ##   pref                      geometry pref_name pref_kana pref_romaji     x     y
+    ## * <chr>           <MULTIPOLYGON [°]> <chr>     <chr>     <chr>       <dbl> <dbl>
+    ## 1 38    (((132.3561 33.51534, 132.3… 愛媛県    えひめけん…… Ehime        133.  33.6
 
 ``` r
 
@@ -376,15 +377,15 @@ dbn
 ```
 
     ## $fude
-    ## Simple feature collection with 1566 features and 25 fields
+    ## Simple feature collection with 1566 features and 26 fields
     ## Active geometry column: geometry
     ## Geometry type: MULTIPOLYGON
     ## Dimension:     XY
     ## Bounding box:  xmin: 132.6565 ymin: 33.87055 xmax: 132.6991 ymax: 33.92544
     ## Geodetic CRS:  JGD2000
-    ## # A tibble: 1,566 × 27
+    ## # A tibble: 1,566 × 28
     ##    polygon_uuid                   land_type issue_year point_lng point_lat key  
-    ##  * <chr>                              <dbl>      <dbl>     <dbl>     <dbl> <chr>
+    ##  * <chr>                              <dbl>      <int>     <dbl>     <dbl> <chr>
     ##  1 c718cdbf-b34c-43fd-8c55-14e4f…       200       2026      133.      33.9 3820…
     ##  2 d02ca439-0046-4ff1-a558-69799…       200       2026      133.      33.9 3820…
     ##  3 15d0099d-b5db-426b-9e9e-da960…       200       2026      133.      33.9 3820…
@@ -396,12 +397,12 @@ dbn
     ##  9 2aeb9259-5354-4b6e-9224-2a21c…       200       2026      133.      33.9 3820…
     ## 10 bd6ea129-4750-4dce-801f-1ab95…       200       2026      133.      33.9 3820…
     ## # ℹ 1,556 more rows
-    ## # ℹ 21 more variables: geometry <MULTIPOLYGON [°]>, pref <chr>, city <chr>,
-    ## #   kcity <chr>, rcom <chr>, pref_name <fct>, city_name <fct>,
-    ## #   kcity_name <fct>, rcom_name <fct>, pref_kana <fct>, city_kana <fct>,
-    ## #   rcom_kana <fct>, pref_romaji <fct>, city_romaji <fct>, rcom_romaji <fct>,
-    ## #   hinintei <dbl>, boundary_data_year <dbl>, rcom_year <dbl>, x <dbl>,
-    ## #   y <dbl>, centroid <POINT [°]>
+    ## # ℹ 22 more variables: geometry <MULTIPOLYGON [°]>, local_government_cd <chr>,
+    ## #   rcom_year <int>, pref <chr>, city <chr>, kcity <chr>, rcom <chr>,
+    ## #   pref_name <fct>, city_name <fct>, kcity_name <fct>, rcom_name <fct>,
+    ## #   pref_kana <fct>, city_kana <fct>, rcom_kana <fct>, pref_romaji <fct>,
+    ## #   city_romaji <fct>, rcom_romaji <fct>, hinintei <dbl>,
+    ## #   boundary_data_year <int>, x <dbl>, y <dbl>, centroid <POINT [°]>
     ## 
     ## $rcom
     ## Simple feature collection with 8 features and 20 fields
@@ -422,7 +423,7 @@ dbn
     ## 8 3820102009 38    201   02    009   愛媛県    松山市    興居島村   馬磯     
     ## # ℹ 12 more variables: pref_kana <fct>, city_kana <fct>, rcom_kana <fct>,
     ## #   pref_romaji <fct>, city_romaji <fct>, rcom_romaji <fct>, hinintei <dbl>,
-    ## #   geometry <MULTIPOLYGON [°]>, boundary_data_year <dbl>, rcom_year <dbl>,
+    ## #   geometry <MULTIPOLYGON [°]>, boundary_data_year <int>, rcom_year <int>,
     ## #   x <dbl>, y <dbl>
     ## 
     ## $rcom_union
@@ -437,14 +438,14 @@ dbn
     ## 1 ((132.6829 33.90231, 132.6832 33.9023, 132.6832 33.90231, 132.683…  133.  33.9
     ## 
     ## $kcity
-    ## Simple feature collection with 285 features and 11 fields
+    ## Simple feature collection with 266 features and 11 fields
     ## Geometry type: GEOMETRY
     ## Dimension:     XY
     ## Bounding box:  xmin: 132.0123 ymin: 32.88498 xmax: 133.6928 ymax: 34.30165
     ## Geodetic CRS:  JGD2000
-    ## # A tibble: 285 × 12
+    ## # A tibble: 266 × 12
     ##    key        pref_name city_name kcity_name pref_kana  city_kana  pref_romaji
-    ##  * <chr>      <chr>     <chr>     <chr>      <chr>      <chr>      <chr>      
+    ##  * <chr>      <fct>     <fct>     <fct>      <fct>      <fct>      <fct>      
     ##  1 3820101000 愛媛県    松山市    松山市     えひめけん まつやまし Ehime      
     ##  2 3820102000 愛媛県    松山市    興居島村   えひめけん まつやまし Ehime      
     ##  3 3820103000 愛媛県    松山市    余土村     えひめけん まつやまし Ehime      
@@ -455,8 +456,8 @@ dbn
     ##  8 3820108000 愛媛県    松山市    伊台村     えひめけん まつやまし Ehime      
     ##  9 3820109000 愛媛県    松山市    小野村     えひめけん まつやまし Ehime      
     ## 10 3820110000 愛媛県    松山市    石井村     えひめけん まつやまし Ehime      
-    ## # ℹ 275 more rows
-    ## # ℹ 5 more variables: city_romaji <chr>, geometry <GEOMETRY [°]>, fill <fct>,
+    ## # ℹ 256 more rows
+    ## # ℹ 5 more variables: city_romaji <fct>, geometry <GEOMETRY [°]>, fill <fct>,
     ## #   x <dbl>, y <dbl>
     ## 
     ## $city
@@ -467,27 +468,27 @@ dbn
     ## Geodetic CRS:  JGD2000
     ## # A tibble: 20 × 11
     ##    key        pref_name city_name  pref_kana  city_kana  pref_romaji city_romaji
-    ##  * <chr>      <chr>     <chr>      <chr>      <chr>      <chr>       <chr>      
-    ##  1 3820100000 愛媛県    松山市     えひめけん まつやまし Ehime       Matsuyama-…
-    ##  2 3820200000 愛媛県    今治市     えひめけん いまばりし Ehime       Imabari-shi
-    ##  3 3820300000 愛媛県    宇和島市   えひめけん うわじまし Ehime       Uwajima-shi
-    ##  4 3820400000 愛媛県    八幡浜市   えひめけん やわたはまし…… Ehime       Yawatahama…
-    ##  5 3820500000 愛媛県    新居浜市   えひめけん にいはまし Ehime       Niihama-shi
-    ##  6 3820600000 愛媛県    西条市     えひめけん さいじょうし…… Ehime       Saijo-shi  
-    ##  7 3820700000 愛媛県    大洲市     えひめけん おおずし   Ehime       Ozu-shi    
-    ##  8 3821000000 愛媛県    伊予市     えひめけん いよし     Ehime       Iyo-shi    
-    ##  9 3821300000 愛媛県    四国中央市 えひめけん しこくちゅうおうし… Ehime       Shikokuchu…
-    ## 10 3821400000 愛媛県    西予市     えひめけん せいよし   Ehime       Seiyo-shi  
-    ## 11 3821500000 愛媛県    東温市     えひめけん とうおんし Ehime       Toon-shi   
-    ## 12 3835600000 愛媛県    上島町     えひめけん かみじまちょう…… Ehime       Kamijima-c…
-    ## 13 3838600000 愛媛県    久万高原町 えひめけん くまこうげんちょう… Ehime       Kumakogen-…
-    ## 14 3840100000 愛媛県    松前町     えひめけん まさきちょう…… Ehime       Matsumae-c…
-    ## 15 3840200000 愛媛県    砥部町     えひめけん とべちょう Ehime       Tobe-cho   
-    ## 16 3842200000 愛媛県    内子町     えひめけん うちこちょう…… Ehime       Uchiko-cho 
-    ## 17 3844200000 愛媛県    伊方町     えひめけん いかたちょう…… Ehime       Ikata-cho  
-    ## 18 3848400000 愛媛県    松野町     えひめけん まつのちょう…… Ehime       Matsuno-cho
-    ## 19 3848800000 愛媛県    鬼北町     えひめけん きほくちょう…… Ehime       Kihoku-cho 
-    ## 20 3850600000 愛媛県    愛南町     えひめけん あいなんちょう…… Ehime       Ainan-cho  
+    ##  * <chr>      <fct>     <fct>      <fct>      <fct>      <fct>       <fct>      
+    ##  1 3820100000 愛媛県    松山市     えひめけん まつやまし Ehime       Matsuyama  
+    ##  2 3820200000 愛媛県    今治市     えひめけん いまばりし Ehime       Imabari    
+    ##  3 3820300000 愛媛県    宇和島市   えひめけん うわじまし Ehime       Uwajima    
+    ##  4 3820400000 愛媛県    八幡浜市   えひめけん やわたはまし…… Ehime       Yawatahama 
+    ##  5 3820500000 愛媛県    新居浜市   えひめけん にいはまし Ehime       Niihama    
+    ##  6 3820600000 愛媛県    西条市     えひめけん さいじょうし…… Ehime       Saijo      
+    ##  7 3820700000 愛媛県    大洲市     えひめけん おおずし   Ehime       Ozu        
+    ##  8 3821000000 愛媛県    伊予市     えひめけん いよし     Ehime       Iyo        
+    ##  9 3821300000 愛媛県    四国中央市 えひめけん しこくちゅうおうし… Ehime       Shikokuchuo
+    ## 10 3821400000 愛媛県    西予市     えひめけん せいよし   Ehime       Seiyo      
+    ## 11 3821500000 愛媛県    東温市     えひめけん とうおんし Ehime       Toon       
+    ## 12 3835600000 愛媛県    上島町     えひめけん かみじまちょう…… Ehime       Kamijima   
+    ## 13 3838600000 愛媛県    久万高原町 えひめけん くまこうげんちょう… Ehime       Kumakogen  
+    ## 14 3840100000 愛媛県    松前町     えひめけん まさきちょう…… Ehime       Matsumae   
+    ## 15 3840200000 愛媛県    砥部町     えひめけん とべちょう Ehime       Tobe       
+    ## 16 3842200000 愛媛県    内子町     えひめけん うちこちょう…… Ehime       Uchiko     
+    ## 17 3844200000 愛媛県    伊方町     えひめけん いかたちょう…… Ehime       Ikata      
+    ## 18 3848400000 愛媛県    松野町     えひめけん まつのちょう…… Ehime       Matsuno    
+    ## 19 3848800000 愛媛県    鬼北町     えひめけん きほくちょう…… Ehime       Kihoku     
+    ## 20 3850600000 愛媛県    愛南町     えひめけん あいなんちょう…… Ehime       Ainan      
     ## # ℹ 4 more variables: geometry <GEOMETRY [°]>, fill <fct>, x <dbl>, y <dbl>
     ## 
     ## $pref
@@ -496,7 +497,7 @@ dbn
     ## Dimension:     XY
     ## Bounding box:  xmin: 132.0123 ymin: 32.88498 xmax: 133.6928 ymax: 34.30165
     ## Geodetic CRS:  JGD2000
-    ##   pref pref_name  pref_kana pref_romaji                       geometry        x
-    ## 1   38    愛媛県 えひめけん       Ehime MULTIPOLYGON (((132.3561 33... 132.8534
-    ##          y
-    ## 1 33.62537
+    ## # A tibble: 1 × 7
+    ##   pref                      geometry pref_name pref_kana pref_romaji     x     y
+    ## * <chr>           <MULTIPOLYGON [°]> <chr>     <chr>     <chr>       <dbl> <dbl>
+    ## 1 38    (((132.3561 33.51534, 132.3… 愛媛県    えひめけん…… Ehime        133.  33.6

@@ -6,8 +6,9 @@
 #' The target prefectures are determined from `data`.
 #'
 #' @param data
-#'   Either a Fude Polygon data object returned by [read_fude()], or a prefecture
-#'   code or Japanese prefecture name.
+#'   A Fude Polygon data object returned by [read_fude()], a vector of numeric
+#'   prefecture codes, or a character vector of prefecture codes, Japanese
+#'   prefecture names, municipality codes, or ten-character boundary keys.
 #' @param boundary_data_year
 #'   The year of the boundary dataset. If `NULL`, `rcom_year` is used.
 #' @param rcom_year
@@ -41,7 +42,7 @@
 get_boundary <- function(
   data,
   boundary_data_year = NULL,
-  rcom_year = 2025,
+  rcom_year = 2025L,
   boundary_type = 1,
   path = NULL,
   suffix = FALSE,
@@ -63,7 +64,7 @@ get_boundary <- function(
     pref_codes,
     \(d) {
       read_boundary(
-        get_pref_code(d),
+        d,
         boundary_data_year,
         rcom_year,
         boundary_type,
@@ -81,7 +82,7 @@ get_boundary <- function(
         boundary_type,
         boundary_data_year,
         rcom_year,
-        vapply(pref_codes, get_pref_code, character(1))
+        pref_codes
       )
     )
 
@@ -99,8 +100,6 @@ read_boundary <- function(
   encoding,
   quiet
 ) {
-  pref_code <- get_pref_code(pref_code)
-
   url <- sprintf(
     ifelse(
       rcom_year %in% c(2020, 2015, 2010),
@@ -193,74 +192,7 @@ read_boundary <- function(
         d
       }
     })() |>
-    (\(d) {
-      if (boundary_type == 1 && !("rcom_kana" %in% names(d))) {
-        d |>
-          dplyr::left_join(
-            fude::rcom_year_id |>
-              dplyr::filter(.data$rcom_year == !!rcom_year) |>
-              dplyr::left_join(fude::rcom_id_table, by = "id") |>
-              dplyr::select(
-                .data$key,
-                .data$pref_kana,
-                .data$city_kana,
-                .data$rcom_kana,
-                .data$pref_romaji,
-                .data$city_romaji,
-                .data$rcom_romaji
-              ),
-            by = "key"
-          )
-      } else if (boundary_type == 1) {
-        d |>
-          dplyr::left_join(
-            fude::rcom_year_id |>
-              dplyr::filter(.data$rcom_year == !!rcom_year) |>
-              dplyr::left_join(fude::rcom_id_table, by = "id") |>
-              dplyr::select(
-                .data$key,
-                .data$pref_kana,
-                .data$city_kana,
-                .data$pref_romaji,
-                .data$city_romaji,
-                .data$rcom_romaji
-              ),
-            by = "key"
-          )
-      } else if (boundary_type == 2) {
-        d |>
-          dplyr::left_join(
-            fude::kcity_year_id |>
-              dplyr::filter(.data$rcom_year == !!rcom_year) |>
-              dplyr::left_join(fude::kcity_id_table, by = "id") |>
-              dplyr::select(
-                .data$key,
-                .data$pref_kana,
-                .data$city_kana,
-                .data$pref_romaji,
-                .data$city_romaji
-              ),
-            by = "key"
-          )
-      } else if (boundary_type == 3) {
-        d |>
-          dplyr::left_join(
-            fude::city_year_id |>
-              dplyr::filter(.data$rcom_year == !!rcom_year) |>
-              dplyr::left_join(fude::city_id_table, by = "id") |>
-              dplyr::select(
-                .data$key,
-                .data$pref_kana,
-                .data$city_kana,
-                .data$pref_romaji,
-                .data$city_romaji
-              ),
-            by = "key"
-          )
-      } else {
-        d
-      }
-    })() |>
+    add_boundary_names(boundary_type, rcom_year) |>
     dplyr::mutate(
       dplyr::across(
         dplyr::any_of(c(
@@ -291,97 +223,78 @@ read_boundary <- function(
       remove_romaji_suffix()
   }
 
-  if (!is.null(crs) && sf::st_crs(x)$epsg != crs) {
-    x <- sf::st_transform(x, crs = crs)
-  }
-
-  return(x)
+  transform_fude_crs(x, crs)
 }
 
-fude_to_lg_code <- function(data) {
-  if (is.character(data)) {
+add_boundary_names <- function(
+  data,
+  boundary_type,
+  rcom_year
+) {
+  data <- normalize_fude_keys(data, "the boundary file")
+  tables <- switch(
+    as.character(boundary_type),
+    "1" = list(years = fude::rcom_year_id, names = fude::rcom_id_table),
+    "2" = list(years = fude::kcity_year_id, names = fude::kcity_id_table),
+    "3" = list(years = fude::city_year_id, names = fude::city_id_table),
+    stop("`boundary_type` must be 1, 2, or 3.", call. = FALSE)
+  )
+
+  name_cols <- c("pref_kana", "city_kana", "pref_romaji", "city_romaji")
+  if (boundary_type == 1L) {
+    name_cols <- c(name_cols, "rcom_kana", "rcom_romaji")
+  }
+  name_cols <- setdiff(name_cols, names(data))
+  if (!length(name_cols)) {
     return(data)
   }
 
-  if (is.data.frame(data)) {
-    if (!("local_government_cd" %in% names(data))) {
-      return(character())
-    }
-    return(data[["local_government_cd"]])
+  lookup <- tables$years |>
+    dplyr::filter(.data$rcom_year == !!rcom_year) |>
+    dplyr::left_join(tables$names, by = "id") |>
+    dplyr::select(dplyr::all_of(c("key", name_cols))) |>
+    normalize_fude_keys("the boundary name lookup") |>
+    dplyr::filter(.data$key %in% data[["key"]]) |>
+    collapse_boundary_names()
+
+  assert_unique_fude_keys(lookup$key, "the boundary name lookup")
+  dplyr::left_join(data, lookup, by = "key", na_matches = "never")
+}
+
+collapse_boundary_names <- function(
+  lookup
+) {
+  lookup <- lookup |>
+    dplyr::mutate(
+      dplyr::across(-dplyr::all_of("key"), \(col) dplyr::na_if(trimws(as.character(col)), ""))
+    ) |>
+    dplyr::distinct()
+
+  duplicate_keys <- unique(lookup$key[duplicated(lookup$key)])
+  if (!length(duplicate_keys)) {
+    return(lookup)
   }
 
-  if (is.list(data)) {
-    x <- unlist(
-      lapply(
-        data,
-        \(d) {
-          if (!is.data.frame(d)) {
-            return(NULL)
+  repeated <- lookup$key %in% duplicate_keys
+  resolved <- lookup[repeated, , drop = FALSE] |>
+    dplyr::group_by(.data$key) |>
+    dplyr::summarise(
+      dplyr::across(
+        dplyr::everything(),
+        \(col) {
+          values <- unique(col[!is.na(col)])
+          if (length(values) > 1L) {
+            stop(
+              "Conflicting values in `", dplyr::cur_column(), "` for key ",
+              dplyr::cur_group()[["key"]], ".",
+              call. = FALSE
+            )
           }
-          if (!("local_government_cd" %in% names(d))) {
-            return(NULL)
-          }
-          d[["local_government_cd"]]
+          dplyr::first(values)
         }
       ),
-      use.names = FALSE
+      .groups = "drop"
     )
 
-    return(x)
-  }
-
-  return(character())
-}
-
-fude_to_pref_code <- function(data) {
-  data <- add_local_government_cd(data)
-  local_government_cd <- fude_to_lg_code(data)
-
-  x <- local_government_cd |>
-    substr(start = 1, stop = 2) |>
-    stats::na.omit() |>
-    unique()
-
-  x <- x[nzchar(x)]
-
-  return(x)
-}
-
-get_pref_code <- function(data) {
-  data_chr <- as.character(data)
-
-  if (grepl("^\\d+$", data_chr)) {
-    data_chr <- sprintf("%02d", as.integer(data_chr))
-  }
-
-  if (data_chr %in% fude::pref_code_table$pref) {
-    x <- data_chr
-  } else if (data_chr %in% fude::pref_code_table$pref_name) {
-    x <- fude::pref_code_table$pref[
-      match(data_chr, fude::pref_code_table$pref_name)
-    ]
-  } else if (
-    data_chr %in%
-      sub("(\u90FD|\u5E9C|\u770C)$", "", fude::pref_code_table$pref_name)
-  ) {
-    x <- fude::pref_code_table$pref[
-      match(
-        data_chr,
-        sub("(\u90FD|\u5E9C|\u770C)$", "", fude::pref_code_table$pref_name)
-      )
-    ]
-  } else {
-    stop("Invalid input. Please enter a valid prefecture name or code.")
-  }
-
-  return(x)
-}
-
-remove_romaji_suffix <- function(x) {
-  gsub(
-    "-SHI|-KU|-CHO|-MACHI|-SON|-MURA",
-    "",
-    x,
-    ignore.case = TRUE
-  )
+  dplyr::bind_rows(lookup[!repeated, , drop = FALSE], resolved)
 }

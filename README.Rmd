@@ -4,13 +4,35 @@ output: github_document
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-```{r, include = FALSE}
+```{r setup, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   fig.path = "man/figures/README-",
   out.width = "100%"
 )
+
+# Build the figures from local files without evaluating the download examples.
+data_dir <- path.expand("~")
+boundary_dirs <- c(file.path(data_dir, "ma"), data_dir)
+find_boundary_dir <- function(filename) {
+  matches <- boundary_dirs[file.exists(file.path(boundary_dirs, filename))]
+  if (length(matches)) matches[[1L]] else NULL
+}
+
+parcel_paths <- file.path(data_dir, c(
+  "MB0001_2026_2025_38.zip",
+  "MB0001_2026_2025_38.zip.001"
+))
+parcel_paths <- parcel_paths[file.exists(parcel_paths)]
+boundary_2025_dir <- find_boundary_dir("MA0001_2025_2025_38.zip")
+boundary_2020_dir <- find_boundary_dir("MA0001_2020_2020_38.zip")
+statistics_path <- file.path(data_dir, "IA0001_2023_2020_38.xlsx")
+
+has_parcels <- length(parcel_paths) > 0L
+has_ggplot2 <- requireNamespace("ggplot2", quietly = TRUE)
+build_parcel_map <- has_parcels && !is.null(boundary_2025_dir) && has_ggplot2
+build_statistics_map <- file.exists(statistics_path) && !is.null(boundary_2020_dir) && has_ggplot2
 ```
 
 # fude
@@ -20,128 +42,129 @@ knitr::opts_chunk$set(
 [![CRAN status](https://www.r-pkg.org/badges/version/fude)](https://CRAN.R-project.org/package=fude)
 <!-- badges: end -->
 
-The fude package provides utilities to facilitate the handling of the Fude Polygon data downloadable from the Ministry of Agriculture, Forestry and Fisheries (MAFF) website. The word "fude" is a Japanese counter suffix used to denote land parcels.
+`fude` is an R package for working with agricultural parcel boundaries published by Japan's Ministry of Agriculture, Forestry and Fisheries (MAFF). It helps you read and filter Fude Polygon data, link parcels to agricultural community boundaries, and visualize the results. In Japanese, *fude* (筆) is a counter used for land parcels.
 
-## Obtain data
-Fude Polygon data can now be downloaded from two different MAFF websites (both available only in Japanese):
+## Installation
 
-1. **GeoJSON format**:  
-   <https://open.fude.maff.go.jp>
+Install the released version from CRAN.
 
-2. **FlatGeobuf format**:  
-   <https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/>
-
-## Install the package
-
-You can install the released version of fude from CRAN with:
 ```r
 install.packages("fude")
 ```
 
-Or the development version from GitHub with:
-```{r eval = FALSE}
+To try the development version, install it from GitHub.
+
+```r
+if (!requireNamespace("pak", quietly = TRUE)) {
+  install.packages("pak")
+}
 pak::pak("takeshinishimura/fude")
 ```
 
-## Usage
+## Read your own Fude Polygon data
 
-### Read Fude Polygon data
-
-There are two ways to load Fude Polygon data, depending on how the data was obtained:
-
-1. **From a locally saved ZIP file**:  
-This method works for both GeoJSON (from Obtaining Data #1) and FlatGeobuf (from Obtaining Data #2) formats. You can load a ZIP file saved on your computer without unzipping it.
-```{r eval = FALSE}
+```{r load-package}
 library(fude)
-d <- read_fude("~/2022_38.zip")
-```
-```{r echo = FALSE}
-library(fude)
-d <- read_fude("~/2022_38.zip", quiet = TRUE, supplementary = TRUE)
 ```
 
-2. **By specifying a prefecture name or code**:  
-This method is available only for FlatGeobuf data (from Obtaining Data #2). Provide the name of a prefecture (e.g., "愛媛") or its corresponding prefecture code (e.g., "38"), and the required FlatGeobuf format ZIP file will be automatically downloaded and loaded.
-```{r eval = FALSE}
-d2 <- read_fude(pref = "愛媛")
-# d2 <- read_fude("~/MB0001_2026_2025_38.zip.001")
+### Download data by prefecture
+
+The example below downloads the 2026 Fude Polygon release for Ehime Prefecture using the 2025 agricultural community reference year. These are also the default years for automatic downloads.
+
+```r
+d <- read_fude(pref = "愛媛県", year = 2026, rcom_year = 2025)
+ls_fude(d)
 ```
-```{r echo = FALSE}
-d2 <- read_fude("~/MB0001_2026_2025_38.zip.001", quiet = TRUE)
+
+```{r read-local-parcels, include = FALSE, eval = has_parcels}
+d <- read_fude(parcel_paths[[1L]], quiet = TRUE)
+ls_fude(d)
 ```
 
-### Merging ZIP Files
+### Read a local ZIP archive
 
-Since the 2026 release, Fude Polygon data provided by the MAFF have been distributed as split ZIP archives (e.g., .zip.001, .zip.002, and .zip.003).
+`read_fude()` reads ZIP archives containing GeoJSON or FlatGeobuf files. For a split archive, keep all parts in the same directory and pass the path to the first part (`.zip.001`).
 
-After downloading all parts of the archive, you can merge them into a single ZIP file using the following function:
+```r
+d <- read_fude("~/MB0001_2026_2025_38.zip.001")
+```
+
+MAFF provides [GeoJSON downloads](https://open.fude.maff.go.jp) and [FlatGeobuf downloads](https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/) on its Japanese-language data pages.
+
+To save a merged ZIP separately, use `merge_split_zip()`.
 
 ```{r}
-merge_split_zip("~/MB0001_2026_2025_38.zip.001", output_dir = "~")
+merge_split_zip("~/MB0001_2026_2025_38.zip.001")
 ```
 ```{r echo = FALSE}
 invisible(file.remove("~/MB0001_2026_2025_38.zip"))
 ```
 
-### Get agricultural community boundary data
+## Filter parcels and link them to community boundaries
 
-Download the agricultural community boundary data, which corresponds to the Fude Polygon data, from the MAFF website:
-<https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/ma/> (available only in Japanese).
-```{r eval = FALSE}
-b <- get_boundary(d)
-```
-```{r echo = FALSE, warning = FALSE}
-b <- get_boundary(d, path = "~/ma", quiet = TRUE)
+Use `extract_fude()` to filter parcels by municipality. With community keys in the data, you can also filter by former municipality (`kcity`) or agricultural community (`rcom`).
+
+```{r filter-parcels, eval = has_parcels}
+gogoshima <- extract_fude(d, city = "松山市", kcity = "興居島")
 ```
 
-### Combine Fude Polygons with agricultural community boundaries
+Use `get_boundary()` to download community boundaries for the prefectures represented in `d`. Set `rcom_year` to match the reference year of the parcel data. If you have already downloaded the boundary ZIP files, pass their directory as `path`. [農業集落境界データ（2025年農業集落基準）](https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/ma/)
 
-You can easily combine Fude Polygons with agricultural community boundaries to create enriched spatial analyses or maps.
+```r
+b <- get_boundary(d, rcom_year = 2025)
+```
 
-```{r gogoshima, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150}
+```{r read-local-boundaries-2025, include = FALSE, eval = build_parcel_map}
+b <- get_boundary(d, rcom_year = 2025, path = boundary_2025_dir, quiet = TRUE)
+```
+
+`combine_fude()` links parcels to the selected agricultural communities. The example below maps parcels in eight communities on Gogoshima, Matsuyama.
+
+```{r gogoshima, eval = build_parcel_map, message = FALSE, dpi = 150}
 library(ggplot2)
 
-db <- combine_fude(d2, b, city = "松山市", rcom = "由良|北浦|鷲ケ巣|門田|馬磯|泊|御手洗|船越")
+map_data <- combine_fude(d, b, city = "松山市", rcom = "由良|北浦|鷲ケ巣|門田|馬磯|泊|御手洗|船越")
 
-ggplot() +
-  geom_sf(data = db$fude, aes(fill = rcom_name), alpha = .8) +
+ggplot(map_data$fude) +
+  geom_sf(aes(fill = rcom_name), alpha = 0.8) +
   guides(fill = guide_legend(reverse = TRUE, title = "興居島の集落別耕地")) +
   theme_void() +
-  theme(legend.position = "bottom") +
-  theme(text = element_text(family = "Hiragino Sans"))
+  theme(
+    legend.position = "bottom",
+    text = element_text(family = "Hiragino Sans")
+  )
 ```
 
-**出典**：`r cite_fude(db)$ja`
+`r if (build_parcel_map) cite_fude(map_data)$ja else ""`
 
-Data enables extraction based on municipality names, former municipality names, and agricultural community names.
+### Explore the map interactively
 
-**Note:** This feature is available only for data obtained from FlatGeobuf (Obtaining Data #2).
+`shiny_fude()` uses the optional packages `shiny`, `leaflet`, and `DT`. To launch the viewer in an interactive R session, uncomment the last line.
 
-```{r message = FALSE}
-extract_fude(d2, city = "松山市", kcity = "興居島")
+```r
+viewer <- shiny_fude(map_data, rcom = TRUE)
+# shiny::shinyApp(ui = viewer$ui, server = viewer$server)
 ```
 
-### Explore Fude Polygon data
+## Join MAFF statistics to community boundaries
 
-You can explore Fude Polygon data interactively.
-```{r warning = FALSE, message = FALSE}
-library(shiny)
+`read_ikasudb()` joins an Excel or CSV table to agricultural community boundaries by community key. The example uses an Ehime table with a 2020 community reference year, so it requests 2020 boundaries. Download the Excel file from [地域の農業を見て・知って・活かすDB](https://www.maff.go.jp/j/tokei/census/shuraku_data/) and adjust the local file path.
 
-s <- shiny_fude(db, rcom = TRUE)
-# shinyApp(ui = s$ui, server = s$server)
+```r
+b1 <- get_boundary("愛媛県", rcom_year = 2020)
+# b2 <- get_boundary(d, rcom_year = 2020, boundary_type = 2)
+# b3 <- get_boundary(d, rcom_year = 2020, boundary_type = 3)
 ```
 
-### Read data from the MAFF database
+```{r read-local-boundaries-2020, include = FALSE, eval = build_statistics_map}
+b1 <- get_boundary("愛媛県", rcom_year = 2020, path = boundary_2020_dir, quiet = TRUE)
+```
 
-You can read data from the MAFF database ([地域の農業を見て・知って・活かすDB](https://www.maff.go.jp/j/tokei/census/shuraku_data/)).
-```{r ikasu, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150}
+```{r ikasu, eval = build_statistics_map, message = FALSE, dpi = 150}
 library(dplyr)
+library(ggplot2)
 
-b1 <- get_boundary(d2, path = "~", boundary_type = 1, quiet = TRUE)
-# b2 <- get_boundary(d2, path = "~", boundary_type = 2, quiet = TRUE)
-# b3 <- get_boundary(d2, path = "~", boundary_type = 3, quiet = TRUE)
-
-m1 <- b1 |>
+community_stats <- b1 |>
   read_ikasudb("~/IA0001_2023_2020_38.xlsx") |>
   mutate(
     地域類型1次分類 = factor(
@@ -151,11 +174,11 @@ m1 <- b1 |>
     )
   )
 
-ggplot() +
-  geom_sf(data = m1, aes(fill = 地域類型1次分類)) +
+ggplot(community_stats) +
+  geom_sf(aes(fill = 地域類型1次分類)) +
   scale_fill_brewer(palette = "BuGn", na.translate = FALSE) +
   theme_void() +
   theme(text = element_text(family = "Hiragino Sans"))
 ```
 
-**資料**：`r cite_fude(m1)$ja`
+`r if (build_statistics_map) cite_fude(community_stats)$ja else ""`

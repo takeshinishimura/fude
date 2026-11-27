@@ -58,7 +58,8 @@ municipality, former municipality, and/or agricultural community.</p>
 
 
 <dt id="arg-boundary">boundary<a class="anchor" aria-label="anchor" href="#arg-boundary"></a></dt>
-<dd><p>Agricultural community boundary data returned by <code><a href="get_boundary.html">get_boundary()</a></code>.</p></dd>
+<dd><p>Agricultural community boundary data returned by <code><a href="get_boundary.html">get_boundary()</a></code>.
+Both datasets must use the same defined coordinate reference system.</p></dd>
 
 
 <dt id="arg-city">city<a class="anchor" aria-label="anchor" href="#arg-city"></a></dt>
@@ -77,8 +78,9 @@ community names in Japanese.</p></dd>
 
 
 <dt id="arg-year">year<a class="anchor" aria-label="anchor" href="#arg-year"></a></dt>
-<dd><p>Numeric scalar or <code>NULL</code>. When multiple Fude Polygon datasets match the
-specified municipality, <code>year</code> is used to choose the target dataset.</p></dd>
+<dd><p>Numeric scalar or <code>NULL</code>. If supplied, keep only polygons released in that
+year. For polygons without community keys, specify a year if multiple
+release years match the target municipality.</p></dd>
 
 </dl></div>
     <div class="section level2">

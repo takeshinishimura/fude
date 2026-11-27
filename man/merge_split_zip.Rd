@@ -4,13 +4,13 @@
 \alias{merge_split_zip}
 \title{Merge Split ZIP Files of MAFF Fude Polygon Data}
 \usage{
-merge_split_zip(path, output_dir = getwd(), quiet = FALSE)
+merge_split_zip(path, output_dir = "", quiet = FALSE)
 }
 \arguments{
 \item{path}{Path to the first part (\code{.zip.001}) of a split ZIP archive.}
 
 \item{output_dir}{Directory in which to save the merged ZIP file.
-Defaults to the current working directory.}
+Defaults to the same directory as \code{path}.}
 
 \item{quiet}{Logical. If \code{TRUE}, suppress progress messages.}
 }
@@ -28,12 +28,13 @@ and \code{.zip.003}) must be downloaded to the same directory before
 running this function.
 
 The files are concatenated in numerical order to reconstruct
-the original ZIP archive. The resulting ZIP file is not extracted.
-The original split files are preserved.
+the original ZIP archive. Its file listing is checked before it is saved.
+The resulting ZIP file is not extracted. The original split files are
+preserved.
 }
 \examples{
 \dontrun{
-merge_fude_zip("MB0001_2026_2025_38.zip.001")
+merge_split_zip("MB0001_2026_2025_38.zip.001")
 }
 
 }

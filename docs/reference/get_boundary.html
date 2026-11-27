@@ -49,7 +49,7 @@ The target prefectures are determined from <code>data</code>.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">get_boundary</span><span class="op">(</span></span>
 <span>  <span class="va">data</span>,</span>
 <span>  boundary_data_year <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  rcom_year <span class="op">=</span> <span class="fl">2025</span>,</span>
+<span>  rcom_year <span class="op">=</span> <span class="fl">2025L</span>,</span>
 <span>  boundary_type <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  suffix <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -64,8 +64,9 @@ The target prefectures are determined from <code>data</code>.</p>
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>Either a Fude Polygon data object returned by <code><a href="read_fude.html">read_fude()</a></code>, or a prefecture
-code or Japanese prefecture name.</p></dd>
+<dd><p>A Fude Polygon data object returned by <code><a href="read_fude.html">read_fude()</a></code>, a vector of numeric
+prefecture codes, or a character vector of prefecture codes, Japanese
+prefecture names, municipality codes, or ten-character boundary keys.</p></dd>
 
 
 <dt id="arg-boundary-data-year">boundary_data_year<a class="anchor" aria-label="anchor" href="#arg-boundary-data-year"></a></dt>

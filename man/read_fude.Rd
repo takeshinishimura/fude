@@ -22,9 +22,12 @@ the file is downloaded automatically from the MAFF website using \code{pref},
 \item{pref}{Prefecture name or prefecture code used when downloading data. Ignored if
 \code{path} is supplied.}
 
-\item{year}{The Fude Polygon data year used in the download file name.}
+\item{year}{The Fude Polygon data year used in the download file name.
+Defaults to 2026 when downloading.}
 
-\item{rcom_year}{The agricultural community boundary year used in the download file name.}
+\item{rcom_year}{The agricultural community boundary year used in the download file name.
+Defaults to 2025 for the default release. Supply this argument when
+downloading another release.}
 
 \item{crs}{Coordinate reference system to transform the output layers to. If \code{NULL}, the
 original CRS is kept.}
@@ -35,7 +38,8 @@ polygon area.}
 \item{quiet}{Logical. If \code{TRUE}, suppress messages during download and reading.}
 }
 \value{
-A named list of \code{\link[sf:sf]{sf::sf()}} objects.
+A named list of \code{\link[sf:sf]{sf::sf()}} objects. Missing issue years are taken from
+recognised layer names or, when available, the official archive name.
 }
 \description{
 \code{read_fude()} reads MAFF Fude Polygon data from a ZIP file and returns the

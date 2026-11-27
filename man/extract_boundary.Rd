@@ -31,6 +31,11 @@ If \code{layer = FALSE}, an \code{\link[sf:sf]{sf::sf()}} object. If \code{layer
 returned by \code{\link[=get_boundary]{get_boundary()}} by municipality, former municipality, and/or
 agricultural community.
 }
+\details{
+Names are matched using the agricultural community reference year (\code{rcom_year})
+recorded in \code{boundary}. Use boundaries from a single reference year. If no
+reference year is recorded, the 2020 lookup is used for compatibility.
+}
 \seealso{
 \code{\link[=get_boundary]{get_boundary()}}
 }

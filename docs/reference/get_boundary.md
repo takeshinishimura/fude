@@ -11,7 +11,7 @@ The target prefectures are determined from `data`.
 get_boundary(
   data,
   boundary_data_year = NULL,
-  rcom_year = 2025,
+  rcom_year = 2025L,
   boundary_type = 1,
   path = NULL,
   suffix = FALSE,
@@ -25,9 +25,11 @@ get_boundary(
 
 - data:
 
-  Either a Fude Polygon data object returned by
+  A Fude Polygon data object returned by
   [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md),
-  or a prefecture code or Japanese prefecture name.
+  a vector of numeric prefecture codes, or a character vector of
+  prefecture codes, Japanese prefecture names, municipality codes, or
+  ten-character boundary keys.
 
 - boundary_data_year:
 

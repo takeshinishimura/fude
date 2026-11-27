@@ -47,6 +47,13 @@ If `layer = FALSE`, an
 If `layer = TRUE`, a named list of
 [`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html) objects.
 
+## Details
+
+Names are matched using the agricultural community reference year
+(`rcom_year`) recorded in `boundary`. Use boundaries from a single
+reference year. If no reference year is recorded, the 2020 lookup is
+used for compatibility.
+
 ## See also
 
 [`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md)

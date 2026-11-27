@@ -9,7 +9,8 @@ combine_fude(data, boundary, city, kcity = "", rcom = "", year = NULL)
 \arguments{
 \item{data}{A Fude Polygon data object returned by \code{\link[=read_fude]{read_fude()}}.}
 
-\item{boundary}{Agricultural community boundary data returned by \code{\link[=get_boundary]{get_boundary()}}.}
+\item{boundary}{Agricultural community boundary data returned by \code{\link[=get_boundary]{get_boundary()}}.
+Both datasets must use the same defined coordinate reference system.}
 
 \item{city}{A character vector of municipality names or local government codes used to
 identify target municipalities. If \code{NULL}, all municipalities are kept.}
@@ -20,8 +21,9 @@ municipality names in Japanese.}
 \item{rcom}{A character vector of regular expression patterns used to match agricultural
 community names in Japanese.}
 
-\item{year}{Numeric scalar or \code{NULL}. When multiple Fude Polygon datasets match the
-specified municipality, \code{year} is used to choose the target dataset.}
+\item{year}{Numeric scalar or \code{NULL}. If supplied, keep only polygons released in that
+year. For polygons without community keys, specify a year if multiple
+release years match the target municipality.}
 }
 \value{
 A named list of \code{\link[sf:sf]{sf::sf()}} objects.

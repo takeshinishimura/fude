@@ -35,96 +35,50 @@ extract_fude <- function(
 ) {
   validate_fude(data)
 
-  target_key <- find_key(
-    city = city,
-    kcity = kcity,
-    rcom = rcom
+  x <- fude_by_issue_year(data, year)
+
+  has_location_filter <- any(
+    nzchar(c(city, kcity, rcom), keepNA = TRUE),
+    na.rm = TRUE
   )
-
-  if (is.data.frame(data)) {
-    x <- data
-  } else if (is.list(data)) {
-    x <- dplyr::bind_rows(data)
-  } else {
-    stop("`data` must be a data.frame or a list.")
+  if (!has_location_filter || nrow(x) == 0L) {
+    return(x)
   }
 
-  if (!is.null(year) && "issue_year" %in% names(x)) {
-    x <- x |>
-      dplyr::filter(.data$issue_year %in% year)
+  reference_year <- rep("2020", nrow(x))
+  if ("rcom_year" %in% names(x)) {
+    known_year <- !is.na(x$rcom_year)
+    reference_year[known_year] <- as.character(x$rcom_year[known_year])
   }
 
-  if (length(target_key) == 0) {
-    return(x[0, , drop = FALSE])
+  has_key <- "key" %in% names(x)
+  has_lg_code <- "local_government_cd" %in% names(x)
+  keep <- rep(FALSE, nrow(x))
+
+  for (basis_year in unique(reference_year)) {
+    rows <- which(reference_year == basis_year)
+    target_key <- find_key(
+      city = city,
+      kcity = kcity,
+      rcom = rcom,
+      rcom_year = basis_year
+    )
+
+    if (length(target_key) == 0L) {
+      next
+    }
+
+    if (has_key) {
+      keep[rows] <- x$key[rows] %in% target_key
+      rows <- rows[is.na(x$key[rows])]
+    } else if (!has_lg_code) {
+      keep[rows] <- TRUE
+    }
+
+    if (has_lg_code && length(rows) > 0L) {
+      keep[rows] <- x$local_government_cd[rows] %in% modulus11(target_key)
+    }
   }
 
-  if ("key" %in% names(x)) {
-    x <- x |>
-      dplyr::filter(.data$key %in% target_key)
-  } else if ("local_government_cd" %in% names(x)) {
-    x <- x |>
-      dplyr::filter(.data$local_government_cd %in% unique(modulus11(target_key)))
-  }
-
-  return(x)
-}
-
-find_key <- function(
-  city = NULL,
-  kcity = "",
-  rcom = ""
-) {
-  strip_jp_suffix <- function(x) {
-    sub("(\u5e02|\u533a|\u753a|\u6751)$", "", x)
-  }
-
-  strip_kana_suffix <- function(x) {
-    sub("(\u3057|\u304f|\u3061\u3087\u3046|\u307e\u3061|\u305d\u3093|\u3080\u3089)$", "", x)
-  }
-
-  has_text <- function(x) {
-    !is.null(x) && length(x) > 0 && any(nzchar(x))
-  }
-
-  city_vec <- if (has_text(city)) city[nzchar(city)] else character()
-  kcity_vec <- if (has_text(kcity)) kcity[nzchar(kcity)] else character()
-  rcom_vec <- if (has_text(rcom)) rcom[nzchar(rcom)] else character()
-
-  city_code <- city_vec[grepl("^\\d+$", city_vec)]
-  city_jp <- strip_jp_suffix(city_vec)
-  city_kana <- strip_kana_suffix(city_vec)
-  city_romaji <- remove_romaji_suffix(city_vec)
-
-  x <- fude::rcom_year_id |>
-    dplyr::filter(.data$rcom_year == 2020) |>
-    dplyr::left_join(fude::rcom_id_table, by = "id") |>
-    dplyr::filter(
-      if (length(city_vec) == 0) {
-        TRUE
-      } else {
-        (.data$local_government_cd %in% city_code) |
-          (strip_jp_suffix(.data$city_name) %in% city_jp) |
-          (strip_kana_suffix(.data$city_kana) %in% city_kana) |
-          (remove_romaji_suffix(.data$city_romaji) %in% city_romaji)
-      },
-      if (length(kcity_vec) == 0) {
-        TRUE
-      } else {
-        Reduce(
-          `|`,
-          lapply(kcity_vec, \(i) grepl(i, .data$kcity_name, perl = TRUE))
-        )
-      },
-      if (length(rcom_vec) == 0) {
-        TRUE
-      } else {
-        Reduce(
-          `|`,
-          lapply(rcom_vec, \(i) grepl(i, .data$rcom_name, perl = TRUE))
-        )
-      }
-    ) |>
-    dplyr::pull(.data$key)
-
-  return(x)
+  x[keep, , drop = FALSE]
 }

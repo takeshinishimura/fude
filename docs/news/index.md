@@ -2,8 +2,9 @@
 
 ## fude (development version)
 
-- Added support for reading 2026 Fude polygon data.
-- Added support for reading boundary data from 2010, 2015 and 2025.
+- Added support for the 2026 Fude Polygon release.
+- Added support for agricultural community boundaries for the 2010,
+  2015, and 2025 reference years.
 
 ## fude 0.4.1
 
@@ -20,8 +21,7 @@ CRAN release: 2026-04-05
 
 CRAN release: 2026-03-01
 
-- Added support for processing data without requiring the local
-  government code to be pre-written.
+- Added support for processing data that lack a local government code.
 - Renamed the `community` argument to `rcom` in several functions.
 - Standardized column names to lowercase.
 - Added support for reading data from the MAFF database
@@ -41,7 +41,7 @@ CRAN release: 2024-12-22
 
 CRAN release: 2024-05-18
 
-- Added columns for additional information on each farmland.
+- Added columns with additional information for each parcel.
 
 ## fude 0.3.5
 

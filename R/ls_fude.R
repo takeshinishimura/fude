@@ -15,33 +15,19 @@
 #' @seealso [read_fude()]
 #'
 #' @export
-ls_fude <- function(data) {
+ls_fude <- function(
+  data
+) {
   validate_fude(data)
 
-  data <- add_local_government_cd(data)
-
-  if (is.data.frame(data)) {
-    x <- process_ls_fude(data)
-  } else if (is.list(data)) {
-    data_names <- names(data)
-
-    if (is.null(data_names)) {
-      data_names <- rep(NA_character_, length(data))
-    }
-
-    x <- lapply(
-      seq_along(data),
-      \(i) {
-        process_ls_fude(data[[i]], name = data_names[[i]])
-      }
-    )
-
-    x <- dplyr::bind_rows(x)
-  } else {
-    stop("`data` must be a data.frame or a list.")
+  layers <- normalize_fude_layers(data)
+  layer_names <- names(layers)
+  if (is.null(layer_names)) {
+    layer_names <- rep(NA_character_, length(layers))
   }
 
-  x <- x |>
+  x <- Map(process_ls_fude, layers, layer_names) |>
+    dplyr::bind_rows() |>
     dplyr::arrange(.data$name, .data$issue_year, .data$local_government_cd)
 
   return(x)

@@ -13,7 +13,9 @@
 #'   English citation text.
 #'
 #' @export
-cite_fude <- function(data) {
+cite_fude <- function(
+  data
+) {
   issue_year <- NULL
   boundary_data_year <- NULL
 

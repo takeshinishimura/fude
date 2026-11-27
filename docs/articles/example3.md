@@ -14,6 +14,9 @@ d <- read_fude("~/MB0001_2026_2025_38.zip.001", quiet = TRUE, supplementary = TR
 b <- get_boundary(d, path = "~", quiet = TRUE)
 db <- combine_fude(d, b, city = "松山市", kcity = "興居島", rcom = "^(?!釣島)")
 bbox <- sf::st_bbox(db$fude)
+```
+
+``` r
 
 ggplot() +
   geom_sf(data = db$rcom, fill = NA) +
@@ -51,8 +54,6 @@ ggplot() +
   theme_void() +
   theme(legend.position = "none")
 ```
-
-![](example3_files/figure-html/gogoshima_en-1.png)
 
 **Source**: Created by processing data from the Ministry of Agriculture,
 Forestry and Fisheries, “Fude Polygon Data (released in FY 2026)” and

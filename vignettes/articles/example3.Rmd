@@ -10,7 +10,7 @@ vignette: >
 
 # Using `ggforce` package
 
-```{r gogoshima_en, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150, fig.width = 12, fig.height = 8}
+```{r, echo = TRUE, warning = FALSE, message = FALSE}
 library(fude)
 library(dplyr)
 library(sf)
@@ -21,7 +21,9 @@ d <- read_fude("~/MB0001_2026_2025_38.zip.001", quiet = TRUE, supplementary = TR
 b <- get_boundary(d, path = "~", quiet = TRUE)
 db <- combine_fude(d, b, city = "松山市", kcity = "興居島", rcom = "^(?!釣島)")
 bbox <- sf::st_bbox(db$fude)
+```
 
+```{r gogoshima_en, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150, fig.width = 12, fig.height = 8, eval = FALSE}
 ggplot() +
   geom_sf(data = db$rcom, fill = NA) +
   geom_sf(data = db$fude, aes(fill = rcom_romaji)) +

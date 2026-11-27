@@ -9,6 +9,7 @@
 #'   A Fude Polygon data object returned by [read_fude()].
 #' @param boundary
 #'   Agricultural community boundary data returned by [get_boundary()].
+#'   Both datasets must use the same defined coordinate reference system.
 #' @param city
 #'   A character vector of municipality names or local government codes used to
 #'   identify target municipalities. If `NULL`, all municipalities are kept.
@@ -19,8 +20,9 @@
 #'   A character vector of regular expression patterns used to match agricultural
 #'   community names in Japanese.
 #' @param year
-#'   Numeric scalar or `NULL`. When multiple Fude Polygon datasets match the
-#'   specified municipality, `year` is used to choose the target dataset.
+#'   Numeric scalar or `NULL`. If supplied, keep only polygons released in that
+#'   year. For polygons without community keys, specify a year if multiple
+#'   release years match the target municipality.
 #'
 #' @returns
 #'   A named list of [sf::sf()] objects.
@@ -44,138 +46,139 @@ combine_fude <- function(
 ) {
   validate_fude(data)
 
-  x <- if (is.data.frame(data)) {
-    data
-  } else if (is.list(data)) {
-    dplyr::bind_rows(data)
-  } else {
-    stop("`data` must be a data.frame or a list.")
+  if (!is.null(year) && (!is.numeric(year) || length(year) != 1L || !is.finite(year))) {
+    stop("`year` must be a single issue year or NULL.", call. = FALSE)
+  }
+
+  x <- fude_by_issue_year(data, year)
+  if (nrow(x) == 0L) {
+    msg <- if (is.null(year)) "No Fude polygons found." else paste("No Fude polygons found for issue year", year)
+    stop(msg, call. = FALSE)
   }
 
   boundary_all <- dplyr::bind_rows(boundary)
 
-  if (sf::st_crs(x)$epsg != sf::st_crs(boundary_all)$epsg) {
-    stop("CRS of `data` and `boundary` are inconsistent.")
+  polygon_crs <- sf::st_crs(x)
+  boundary_crs <- sf::st_crs(boundary_all)
+  if (is.na(polygon_crs) || is.na(boundary_crs)) {
+    stop("Both `data` and `boundary` must have a defined CRS.", call. = FALSE)
+  }
+  if (polygon_crs != boundary_crs) {
+    stop("CRS of `data` and `boundary` are inconsistent.", call. = FALSE)
   }
 
   extracted <- extract_boundary(
-    boundary = boundary,
+    boundary = boundary_all,
     city = city,
     kcity = kcity,
     rcom = rcom,
     layer = TRUE
   )
+  rcom_boundary <- extracted$rcom
+  boundary_attributes <- sf::st_drop_geometry(rcom_boundary)
+  target_key <- unique(rcom_boundary$key)
 
-  boundary_crs <- sf::st_crs(extracted$rcom)
-
-  location_info <- find_pref_name(city)
-  lg_code <- find_lg_code(location_info$pref, location_info$city)
-
-  if ("key" %in% names(x)) {
-    target_key <- unique(extracted$rcom$key)
-
-    join_data <- extracted$rcom |>
-      sf::st_set_geometry(NULL)
-
-    fude_original <- x |>
-      dplyr::filter(.data$key %in% target_key) |>
-      dplyr::left_join(join_data, by = "key") |>
-      dplyr::mutate(
-        centroid = sf::st_sfc(
-          mapply(
-            \(lng, lat) sf::st_point(c(lng, lat)),
-            .data$point_lng,
-            .data$point_lat,
-            SIMPLIFY = FALSE
-          ),
-          crs = boundary_crs
-        )
-      )
-
-    result <- list(
-      fude = fude_original,
-      rcom = extracted$rcom,
-      rcom_union = extracted$rcom_union,
-      kcity = extracted$kcity,
-      city = extracted$city,
-      pref = extracted$pref
-    )
+  has_key <- if ("key" %in% names(x)) {
+    !is.na(x$key) & nzchar(x$key)
   } else {
-    local_government_cd <- unlist(
-      lapply(data, \(i) unique(i$local_government_cd)),
-      use.names = FALSE
-    )
-
-    data_no <- which(local_government_cd %in% lg_code)
-
-    if (length(data_no) != 1) {
-      if (is.null(year)) {
-        stop(
-          "Specify `year` because multiple applicable local government codes were found."
-        )
-      }
-
-      target_names <- names(data)[data_no]
-      matched <- sub("(_.*)", "", target_names) == as.character(year)
-      data_no <- data_no[matched]
-
-      if (length(data_no) != 1) {
-        stop("Specify the correct `year`.")
-      }
-    }
-
-    target_fude <- data[[data_no]]
-
-    intersection_fude <- target_fude |>
-      sf::st_intersection(extracted$rcom)
-
-    fude_original <- target_fude[
-      target_fude$polygon_uuid %in% unique(intersection_fude$polygon_uuid),
-    ]
-
-    fude_filtered <- intersection_fude |>
-      dplyr::filter(!duplicated(.data$polygon_uuid))
-
-    common_cols <- setdiff(
-      intersect(names(fude_original), names(fude_filtered)),
-      "polygon_uuid"
-    )
-
-    fude_selected <- fude_filtered |>
-      dplyr::select(-dplyr::any_of(common_cols)) |>
-      sf::st_set_geometry(NULL)
-
-    fude_original <- fude_original |>
-      dplyr::left_join(fude_selected, by = "polygon_uuid") |>
-      dplyr::mutate(
-        centroid = sf::st_sfc(
-          mapply(
-            \(lng, lat) sf::st_point(c(lng, lat)),
-            .data$point_lng,
-            .data$point_lat,
-            SIMPLIFY = FALSE
-          ),
-          crs = sf::st_crs(fude_original)
-        )
-      )
-
-    intersection_fude <- intersection_fude |>
-      dplyr::mutate(
-        centroid = sf::st_centroid(.data$geometry),
-        point_lng = sf::st_coordinates(.data$centroid)[, 1],
-        point_lat = sf::st_coordinates(.data$centroid)[, 2]
-      )
-
-    result <- list(
-      fude = fude_original,
-      fude_split = intersection_fude,
-      rcom = extracted$rcom,
-      rcom_union = extracted$rcom_union,
-      kcity = extracted$kcity,
-      city = extracted$city,
-      pref = extracted$pref
-    )
+    rep(FALSE, nrow(x))
   }
 
-  return(result)
+  result <- list()
+  if (any(has_key)) {
+    keyed <- x[has_key & x$key %in% target_key, , drop = FALSE]
+    if ("rcom_year" %in% intersect(names(keyed), names(boundary_attributes))) {
+      polygon_years <- unique(stats::na.omit(keyed$rcom_year))
+      boundary_years <- unique(stats::na.omit(boundary_attributes$rcom_year))
+      if (length(boundary_years) > 1L || (length(boundary_years) == 1L &&
+          any(!polygon_years %in% boundary_years))) {
+        stop("Select boundary data for the same agricultural community reference year as the polygon keys.", call. = FALSE)
+      }
+
+      boundary_attributes <- dplyr::select(boundary_attributes, -dplyr::all_of("rcom_year"))
+    }
+
+    result$fude <- keyed |>
+      dplyr::left_join(boundary_attributes, by = "key") |>
+      add_fude_centroid()
+  }
+
+  if (any(!has_key)) {
+    target_lg <- modulus11(target_key)
+    legacy <- x[!has_key & x$local_government_cd %in% target_lg, , drop = FALSE]
+
+    if (is.null(year) && length(unique(legacy$issue_year)) > 1L) {
+      stop("Specify `year` because polygons without community keys match multiple issue years.", call. = FALSE)
+    }
+
+    if (nrow(legacy) > 0L) {
+      legacy_result <- intersect_legacy_fude(legacy, rcom_boundary)
+      result$fude <- dplyr::bind_rows(result$fude, legacy_result$fude)
+      result$fude_split <- legacy_result$fude_split
+    }
+  }
+
+  if (is.null(result$fude)) {
+    stop("No Fude polygons found for the target municipality.", call. = FALSE)
+  }
+
+  c(result, extracted)
+}
+
+intersect_legacy_fude <- function(
+  data,
+  boundary
+) {
+  intersection <- sf::st_intersection(sf::st_geometry(data), sf::st_geometry(boundary))
+  pairs <- attr(intersection, "idx")
+  polygon_rows <- sort(unique(pairs[, 1L]))
+  first_match <- match(polygon_rows, pairs[, 1L])
+
+  # The assigned keys and reference years come from the intersected boundaries.
+  boundary_attributes <- sf::st_drop_geometry(boundary)
+  replace_columns <- intersect(c("key", "rcom_year"), names(boundary_attributes))
+  data <- dplyr::select(data, -dplyr::any_of(replace_columns))
+  boundary_attributes <- boundary_attributes[, setdiff(names(boundary_attributes), names(data)), drop = FALSE]
+
+  original <- dplyr::bind_cols(
+    data[polygon_rows, , drop = FALSE],
+    boundary_attributes[pairs[first_match, 2L], , drop = FALSE]
+  ) |>
+    add_fude_centroid()
+
+  clipped <- dplyr::bind_cols(
+    data[pairs[, 1L], , drop = FALSE],
+    boundary_attributes[pairs[, 2L], , drop = FALSE]
+  ) |>
+    sf::st_set_geometry(intersection) |>
+    add_fude_centroid(recalculate = TRUE)
+
+  list(fude = original, fude_split = clipped)
+}
+
+add_fude_centroid <- function(
+  data,
+  recalculate = FALSE
+) {
+  from_attributes <- rep(FALSE, nrow(data))
+  if (!recalculate && all(c("point_lng", "point_lat") %in% names(data))) {
+    from_attributes <- is.finite(data$point_lng) & is.finite(data$point_lat)
+  }
+
+  points <- vector("list", nrow(data))
+  points[from_attributes] <- Map(
+    \(lng, lat) sf::st_point(c(lng, lat)),
+    data[["point_lng"]][from_attributes],
+    data[["point_lat"]][from_attributes]
+  )
+  points[!from_attributes] <- sf::st_centroid(sf::st_geometry(data)[!from_attributes])
+  data$centroid <- sf::st_sfc(points, crs = sf::st_crs(data))
+
+  if (recalculate) {
+    coords <- sf::st_coordinates(data$centroid)
+    data$point_lng <- coords[, 1L]
+    data$point_lat <- coords[, 2L]
+  }
+
+  data
 }

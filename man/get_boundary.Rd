@@ -7,7 +7,7 @@
 get_boundary(
   data,
   boundary_data_year = NULL,
-  rcom_year = 2025,
+  rcom_year = 2025L,
   boundary_type = 1,
   path = NULL,
   suffix = FALSE,
@@ -17,8 +17,9 @@ get_boundary(
 )
 }
 \arguments{
-\item{data}{Either a Fude Polygon data object returned by \code{\link[=read_fude]{read_fude()}}, or a prefecture
-code or Japanese prefecture name.}
+\item{data}{A Fude Polygon data object returned by \code{\link[=read_fude]{read_fude()}}, a vector of numeric
+prefecture codes, or a character vector of prefecture codes, Japanese
+prefecture names, municipality codes, or ten-character boundary keys.}
 
 \item{boundary_data_year}{The year of the boundary dataset. If \code{NULL}, \code{rcom_year} is used.}
 

@@ -1,8 +1,10 @@
 #' Read a shuraku excel file
 #'
 #' @description
-#' `read_ikasudb()` reads a shuraku Excel file provided by MAFF and joins its
-#' tabular contents to agricultural community boundary data.
+#' `read_ikasudb()` reads a shuraku Excel or CSV file provided by MAFF and joins its
+#' tabular contents to agricultural community boundary data. The input file
+#' must contain a unique ten-character `key` for each row. Numeric Excel keys
+#' are padded to restore the leading zero where applicable.
 #'
 #' @param boundary
 #'   Agricultural community boundary data, typically returned by [get_boundary()].
@@ -15,9 +17,19 @@
 #' @param zero
 #'   Logical. If `TRUE`, treat masked values (`"x"` and `"X"`) as zero before
 #'   numeric conversion.
+#' @param rcom_year
+#'   A single four-digit agricultural community reference year for the input
+#'   statistics. If `NULL`, use the reference year in a recognised MAFF file name.
+#'
+#' @details
+#' In a file name such as `IA0001_2023_2020_38.xlsx`, the reference year is 2020.
+#' An explicit `rcom_year` must agree with the year in a recognised file name.
+#' Supply boundaries from a single reference year. The statistics and boundary
+#' reference years must match when both are known. If either year is unknown,
+#' the join uses `key` without a reference-year check.
 #'
 #' @returns
-#'   An [sf::sf()] object created by joining the Excel data to `boundary`.
+#'   An [sf::sf()] object created by joining the input data to `boundary`.
 #'
 #' @seealso [get_boundary()]
 #'
@@ -26,7 +38,8 @@ read_ikasudb <- function(
   boundary,
   path,
   na = c("-", "\u2026"),
-  zero = TRUE
+  zero = TRUE,
+  rcom_year = NULL
 ) {
   common_cols <- c(
     "key",
@@ -34,21 +47,7 @@ read_ikasudb <- function(
     "pref_name", "city_name", "kcity_name", "rcom_name"
   )
 
-  path_ext <- tolower(tools::file_ext(path))
-
-  new_df <- switch(
-    path_ext,
-    "xlsx" = readxl::read_excel(
-      path,
-      na = na
-    ),
-    "csv" = readr::read_csv(
-      file = path,
-      na = na,
-      col_types = "ccccc"
-    ),
-    stop("`path` must have extension '.xlsx' or '.csv'.")
-  ) |>
+  new_df <- read_ikasudb_table(path, na) |>
     dplyr::rename_with(tolower, dplyr::any_of(toupper(common_cols))) |>
     dplyr::mutate(
       dplyr::across(
@@ -71,36 +70,95 @@ read_ikasudb <- function(
       )
     )
 
-  boundary_df <- dplyr::bind_rows(boundary)
+  layers <- if (is.data.frame(boundary)) list(boundary) else boundary
+  if (!length(layers)) {
+    stop("`boundary` must contain a `key` column.", call. = FALSE)
+  }
+  boundary_df <- dplyr::bind_rows(lapply(layers, normalize_fude_keys, source = "`boundary`"))
+  check_ikasudb_reference_year(boundary_df, path, rcom_year)
 
-  join_keys <- "key"
-  missing_boundary <- setdiff(join_keys, names(boundary_df))
-  missing_new_df <- setdiff(join_keys, names(new_df))
+  assert_unique_fude_keys(new_df$key, "the input file")
+  attributes <- dplyr::select(new_df, -dplyr::any_of(setdiff(common_cols, "key")))
+  dplyr::left_join(boundary_df, attributes, by = "key", na_matches = "never")
+}
 
-  if (length(missing_boundary) > 0) {
+check_ikasudb_reference_year <- function(boundary, path, rcom_year) {
+  filename <- basename(path)
+  pattern <- "^[A-Z]{2}[0-9]{4}_[0-9]{4}_([1-9][0-9]{3})_[0-9]{2}\\.(xlsx|csv)$"
+  filename_match <- regmatches(filename, regexec(pattern, filename, ignore.case = TRUE))[[1L]]
+  file_year <- if (length(filename_match)) filename_match[[2L]] else NULL
+
+  if (is.null(rcom_year)) {
+    rcom_year <- file_year
+  } else {
+    if ((!is.numeric(rcom_year) && !is.character(rcom_year)) ||
+        length(rcom_year) != 1L || is.na(rcom_year) ||
+        !grepl("^[1-9][0-9]{3}$", rcom_year)) {
+      stop("`rcom_year` must be a single four-digit year.", call. = FALSE)
+    }
+
+    rcom_year <- as.character(rcom_year)
+    if (!is.null(file_year) && rcom_year != file_year) {
+      stop(
+        "`rcom_year` (", rcom_year, ") conflicts with the reference year in ",
+        filename, " (", file_year, ").",
+        call. = FALSE
+      )
+    }
+  }
+
+  boundary_years <- unique(as.character(stats::na.omit(boundary[["rcom_year"]])))
+  if (length(boundary_years) > 1L) {
     stop(
-      "`boundary` is missing required columns: ",
-      paste(missing_boundary, collapse = ", ")
+      "Supply boundaries for a single agricultural community reference year. Found: ",
+      paste(sort(boundary_years), collapse = ", "), ".",
+      call. = FALSE
     )
   }
 
-  if (length(missing_new_df) > 0) {
+  if (length(boundary_years) && !is.null(rcom_year) && rcom_year != boundary_years[[1L]]) {
     stop(
-      "Input file is missing required columns: ",
-      paste(missing_new_df, collapse = ", ")
+      "The statistics use the ", rcom_year, " agricultural community reference year, ",
+      "but `boundary` uses ", boundary_years[[1L]], ". ",
+      "Use boundaries for the ", rcom_year, " reference year.",
+      call. = FALSE
     )
   }
+}
 
-  drop_cols <- intersect(
-    common_cols[common_cols != "key"],
-    names(new_df)
+read_ikasudb_table <- function(
+  path,
+  na
+) {
+  path_ext <- tolower(tools::file_ext(path))
+  header <- switch(
+    path_ext,
+    "xlsx" = readxl::read_excel(path, n_max = 0L, .name_repair = "minimal"),
+    "csv" = readr::read_csv(path, n_max = 0L, name_repair = "minimal", show_col_types = FALSE),
+    stop("`path` must have extension '.xlsx' or '.csv'.", call. = FALSE)
   )
 
-  x <- boundary_df |>
-    dplyr::left_join(
-      dplyr::select(new_df, -dplyr::any_of(drop_cols)),
-      by = join_keys
-    )
+  key <- which(tolower(names(header)) == "key")
+  if (length(key) != 1L) {
+    stop("The input file must contain exactly one `KEY` column.", call. = FALSE)
+  }
 
-  return(x)
+  if (path_ext == "xlsx") {
+    # Keep Excel cell types so that a missing leading zero can be restored
+    # only for a number cell.
+    col_types <- rep("guess", ncol(header))
+    col_types[key] <- "list"
+    data <- readxl::read_excel(path, na = na, col_types = col_types)
+  } else {
+    col_types <- stats::setNames(list(readr::col_character()), names(header)[key])
+    data <- readr::read_csv(
+      path,
+      na = na,
+      col_types = do.call(readr::cols, col_types),
+      show_col_types = FALSE
+     )
+   }
+
+  names(data)[key] <- "key"
+  normalize_fude_keys(data, "the input file")
 }

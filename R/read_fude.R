@@ -20,8 +20,11 @@
 #'   `path` is supplied.
 #' @param year
 #'   The Fude Polygon data year used in the download file name.
+#'   Defaults to 2026 when downloading.
 #' @param rcom_year
 #'   The agricultural community boundary year used in the download file name.
+#'   Defaults to 2025 for the default release. Supply this argument when
+#'   downloading another release.
 #' @param crs
 #'   Coordinate reference system to transform the output layers to. If `NULL`, the
 #'   original CRS is kept.
@@ -32,7 +35,8 @@
 #'   Logical. If `TRUE`, suppress messages during download and reading.
 #'
 #' @returns
-#'   A named list of [sf::sf()] objects.
+#'   A named list of [sf::sf()] objects. Missing issue years are taken from
+#'   recognised layer names or, when available, the official archive name.
 #'
 #' @examples
 #' path <- system.file("extdata", "castle.zip", package = "fude")
@@ -48,22 +52,44 @@ read_fude <- function(
   supplementary = FALSE,
   quiet = FALSE
 ) {
+  if (!is.null(rcom_year)) {
+    if (
+      length(rcom_year) != 1L || is.na(rcom_year) ||
+        !grepl("^[0-9]{4}$", rcom_year)
+    ) {
+      stop("`rcom_year` must be a single four-digit year.", call. = FALSE)
+    }
+    rcom_year <- as.integer(rcom_year)
+  }
+
   if (is.null(path)) {
     if (is.null(pref) || identical(pref, "")) {
-      stop("Please specify either `path` or `pref`.")
+      stop("Please specify either `path` or `pref`.", call. = FALSE)
     }
 
     pref_code <- get_pref_code(pref)
 
     if (is.null(pref_code) || is.na(pref_code)) {
-      stop("Invalid `pref`.")
+      stop("Invalid `pref`.", call. = FALSE)
     }
 
-    path <- get_fude(pref_code, year, rcom_year, quiet)
+    release <- resolve_fude_release(year, rcom_year)
+    path <- get_fude(pref_code, release$year, release$rcom_year, quiet)
   }
 
   if (!grepl("\\.zip$|\\.001$", path, ignore.case = TRUE)) {
     stop(path, " is not a ZIP file.")
+  }
+
+  archive_pattern <- "^MB0001_([0-9]{4})_([0-9]{4})_[0-9]{2}\\.zip(\\.001)?$"
+  archive_match <- regmatches(
+    basename(path),
+    regexec(archive_pattern, basename(path), ignore.case = TRUE)
+  )[[1L]]
+  archive_year <- if (length(archive_match)) as.integer(archive_match[2L]) else NA_integer_
+
+  if (is.null(rcom_year)) {
+    rcom_year <- if (length(archive_match)) as.integer(archive_match[3L]) else NA_integer_
   }
 
   exdir <- tempfile()
@@ -74,7 +100,14 @@ read_fude <- function(
     path <- merge_split_zip(path, exdir, quiet)
   }
 
-  utils::unzip(path, exdir = exdir)
+  extraction_failed <- function(cnd) {
+    stop("Could not extract ZIP archive ", path, ": ", conditionMessage(cnd), call. = FALSE)
+  }
+  tryCatch(
+    utils::unzip(path, exdir = exdir),
+    warning = extraction_failed,
+    error = extraction_failed
+  )
 
   geojson_files <- list.files(
     exdir,
@@ -92,25 +125,29 @@ read_fude <- function(
     ignore.case = TRUE
   )
 
-  if (length(geojson_files) > 0) {
-    x <- lapply(
-      geojson_files,
-      sf::read_sf,
-      quiet = quiet
-    )
-    names(x) <- tools::file_path_sans_ext(basename(geojson_files))
-  } else if (length(flatgeobuf_files) > 0) {
-    x <- lapply(
-      flatgeobuf_files,
-      sf::read_sf,
-      quiet = quiet
-    )
-    names(x) <- tools::file_path_sans_ext(basename(flatgeobuf_files))
-  } else {
-    stop("No GeoJSON or FlatGeobuf file found in ", path, ".")
+  spatial_files <- c(geojson_files, flatgeobuf_files)
+  if (!length(spatial_files)) {
+    stop("No GeoJSON or FlatGeobuf file found in ", path, ".", call. = FALSE)
   }
 
+  x <- lapply(spatial_files, sf::read_sf, quiet = quiet)
+  names(x) <- tools::file_path_sans_ext(basename(spatial_files))
+
   validate_fude(x)
+  x <- normalize_fude_layers(x, archive_year)
+
+  x <- lapply(
+    x,
+    \(d) {
+      if ("rcom_year" %in% names(d)) {
+        d$rcom_year <- as.integer(as.character(d$rcom_year))
+        d$rcom_year[is.na(d$rcom_year)] <- rcom_year
+      } else {
+        d$rcom_year <- rep(rcom_year, nrow(d))
+      }
+      d
+    }
+  )
 
   if (isTRUE(supplementary)) {
     x <- lapply(
@@ -162,21 +199,11 @@ read_fude <- function(
       )
     }
 
-    if (length(pref_codes) != 1) {
-      stop("Could not determine a unique prefecture code for supplementary area calculation.")
-    }
-
-    target_crs <- get_plane_rectangular_cs(pref_codes)
-
-    if (is.null(target_crs) || is.na(target_crs)) {
-      stop("Failed to determine plane rectangular CRS from prefecture code.")
-    }
-
     x <- lapply(
       x,
       \(d) {
-        d$area <- d |>
-          sf::st_transform(crs = target_crs) |>
+        d$area <- sf::st_geometry(d) |>
+          sf::st_transform(crs = 6933L) |>
           sf::st_area()
 
         d$a <- as.numeric(units::set_units(d$area, "a"))
@@ -186,210 +213,68 @@ read_fude <- function(
   }
 
   if (!is.null(crs)) {
-    x <- lapply(x, sf::st_transform, crs = crs)
+    x <- lapply(x, transform_fude_crs, crs = crs)
   }
 
   return(x)
 }
 
-get_fude <- function(
-  pref_code,
-  year,
-  rcom_year,
-  quiet
-) {
-  pref_code <- sprintf("%02d", as.integer(pref_code))
+# get_plane_rectangular_cs <- function(
+#   pref_code
+# ) {
+#   cs_mapping <- c(
+#     "01" = 2454,
+#     "02" = 2452,
+#     "03" = 2452,
+#     "04" = 2452,
+#     "05" = 2452,
+#     "06" = 2452,
+#     "07" = 2451,
+#     "08" = 2451,
+#     "09" = 2451,
+#     "10" = 2451,
+#     "11" = 2451,
+#     "12" = 2451,
+#     "13" = 2451,
+#     "14" = 2451,
+#     "15" = 2450,
+#     "16" = 2449,
+#     "17" = 2449,
+#     "18" = 2448,
+#     "19" = 2450,
+#     "20" = 2450,
+#     "21" = 2449,
+#     "22" = 2450,
+#     "23" = 2449,
+#     "24" = 2448,
+#     "25" = 2448,
+#     "26" = 2448,
+#     "27" = 2448,
+#     "28" = 2447,
+#     "29" = 2448,
+#     "30" = 2448,
+#     "31" = 2447,
+#     "32" = 2445,
+#     "33" = 2447,
+#     "34" = 2445,
+#     "35" = 2445,
+#     "36" = 2446,
+#     "37" = 2446,
+#     "38" = 2446,
+#     "39" = 2446,
+#     "40" = 2444,
+#     "41" = 2444,
+#     "42" = 2443,
+#     "43" = 2444,
+#     "44" = 2444,
+#     "45" = 2444,
+#     "46" = 2444,
+#     "47" = 2457
+#   )
 
-  url <- sprintf(
-    ifelse(
-      year %in% c(2024, 2025),
-      "https://www.machimura.maff.go.jp/shurakudata/%s/mb/MB0001_%s_%s_%s.zip",
-      "https://www.maff.go.jp/j/tokei/census/shuraku_data/%s/mb/MB0001_%s_%s_%s.zip.001"
-    ),
-    rcom_year,
-    year,
-    rcom_year,
-    pref_code
-  )
-
-  homepath <- file.path(getwd(), basename(url))
-
-  if (!file.exists(homepath)) {
-    if (grepl("zip$", url)) {
-      utils::download.file(url, homepath, mode = "wb", quiet = quiet)
-    } else {
-      i <- 1
-      while (TRUE) {
-        ext <- sprintf(".%03d", i)
-        current_url <- paste0(sub("\\.001$", "", url), ext)
-        current_path <- paste0(sub("\\.001$", "", homepath), ext)
-
-        if (!file.exists(current_path)) {
-          res <- tryCatch(
-            {
-              suppressWarnings(
-                utils::download.file(current_url, current_path, mode = "wb", quiet = quiet)
-              )
-            },
-            error = function(e) {
-              return(1)
-            }
-          )
-          if (res != 0) {
-            if (file.exists(current_path)) file.remove(current_path)
-            break
-          }
-        }
-      
-        i <- i + 1
-      }
-    }
-  }
-
-  return(homepath)
-}
-
-modulus11 <- function(data) {
-  code5 <- substr(as.character(data), start = 1, stop = 5)
-
-  invalid <- is.na(code5) | !grepl("^\\d{5}$", code5)
-
-  digits <- strsplit(code5, "", fixed = TRUE)
-  digits[invalid] <- list(rep(NA_character_, 5))
-
-  digits <- do.call(rbind, lapply(digits, as.numeric))
-  weights <- c(6, 5, 4, 3, 2)
-
-  remainder <- as.vector((digits %*% weights) %% 11)
-
-  check_digit <- ifelse(
-    is.na(remainder),
-    NA_integer_,
-    ifelse(
-      remainder == 0,
-      1,
-      ifelse(remainder == 1, 0, ifelse(remainder == 10, 1, 11 - remainder))
-    )
-  )
-
-  return(paste0(code5, check_digit))
-}
-
-add_local_government_cd_to_df <- function(data) {
-  if (!is.data.frame(data)) {
-    return(data)
-  }
-
-  if ("local_government_cd" %in% names(data)) {
-    return(data)
-  }
-
-  key_col <- names(data)[tolower(names(data)) == "key"]
-
-  if (length(key_col) == 0) {
-    return(data)
-  }
-
-  data$local_government_cd <- modulus11(data[[key_col]])
-
-  return(data)
-}
-
-add_local_government_cd <- function(data) {
-  if (is.data.frame(data)) {
-    return(add_local_government_cd_to_df(data))
-  }
-
-  if (is.list(data)) {
-    return(lapply(data, add_local_government_cd_to_df))
-  }
-
-  return(data)
-}
-
-get_plane_rectangular_cs <- function(pref_code) {
-  cs_mapping <- c(
-    "01" = 2454,
-    "02" = 2452,
-    "03" = 2452,
-    "04" = 2452,
-    "05" = 2452,
-    "06" = 2452,
-    "07" = 2451,
-    "08" = 2451,
-    "09" = 2451,
-    "10" = 2451,
-    "11" = 2451,
-    "12" = 2451,
-    "13" = 2451,
-    "14" = 2451,
-    "15" = 2450,
-    "16" = 2449,
-    "17" = 2449,
-    "18" = 2448,
-    "19" = 2450,
-    "20" = 2450,
-    "21" = 2449,
-    "22" = 2450,
-    "23" = 2449,
-    "24" = 2448,
-    "25" = 2448,
-    "26" = 2448,
-    "27" = 2448,
-    "28" = 2447,
-    "29" = 2448,
-    "30" = 2448,
-    "31" = 2447,
-    "32" = 2445,
-    "33" = 2447,
-    "34" = 2445,
-    "35" = 2445,
-    "36" = 2446,
-    "37" = 2446,
-    "38" = 2446,
-    "39" = 2446,
-    "40" = 2444,
-    "41" = 2444,
-    "42" = 2443,
-    "43" = 2444,
-    "44" = 2444,
-    "45" = 2444,
-    "46" = 2444,
-    "47" = 2457
-  )
-
-  pref_code <- sprintf("%02d", as.integer(pref_code))
-  unname(cs_mapping[[pref_code]])
-}
-
-validate_fude <- function(data) {
-  if (is.data.frame(data)) {
-    if (!("polygon_uuid" %in% names(data))) {
-      stop("The data frame must contain a `polygon_uuid` column.")
-    }
-    return(invisible(TRUE))
-  }
-
-  if (is.list(data)) {
-    if (length(data) == 0) {
-      stop("The list must not be empty.")
-    }
-
-    ok <- vapply(
-      data,
-      \(x) is.data.frame(x) && ("polygon_uuid" %in% names(x)),
-      logical(1)
-    )
-
-    if (!all(ok)) {
-      stop("All data frames in the list must contain a `polygon_uuid` column.")
-    }
-
-    return(invisible(TRUE))
-  }
-
-  stop("Input must be a Fude Polygon data.")
-}
+#   pref_code <- sprintf("%02d", as.integer(pref_code))
+#   unname(cs_mapping[[pref_code]])
+# }
 
 .onLoad <- function(libname, pkgname) {
   utils::globalVariables(c(".data"))

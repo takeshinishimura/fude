@@ -4,7 +4,7 @@
 \alias{read_ikasudb}
 \title{Read a shuraku excel file}
 \usage{
-read_ikasudb(boundary, path, na = c("-", "…"), zero = TRUE)
+read_ikasudb(boundary, path, na = c("-", "…"), zero = TRUE, rcom_year = NULL)
 }
 \arguments{
 \item{boundary}{Agricultural community boundary data, typically returned by \code{\link[=get_boundary]{get_boundary()}}.
@@ -17,13 +17,25 @@ This can be a single boundary object or a list of boundary objects.}
 
 \item{zero}{Logical. If \code{TRUE}, treat masked values (\code{"x"} and \code{"X"}) as zero before
 numeric conversion.}
+
+\item{rcom_year}{A single four-digit agricultural community reference year for the input
+statistics. If \code{NULL}, use the reference year in a recognised MAFF file name.}
 }
 \value{
-An \code{\link[sf:sf]{sf::sf()}} object created by joining the Excel data to \code{boundary}.
+An \code{\link[sf:sf]{sf::sf()}} object created by joining the input data to \code{boundary}.
 }
 \description{
-\code{read_ikasudb()} reads a shuraku Excel file provided by MAFF and joins its
-tabular contents to agricultural community boundary data.
+\code{read_ikasudb()} reads a shuraku Excel or CSV file provided by MAFF and joins its
+tabular contents to agricultural community boundary data. The input file
+must contain a unique ten-character \code{key} for each row. Numeric Excel keys
+are padded to restore the leading zero where applicable.
+}
+\details{
+In a file name such as \code{IA0001_2023_2020_38.xlsx}, the reference year is 2020.
+An explicit \code{rcom_year} must agree with the year in a recognised file name.
+Supply boundaries from a single reference year. The statistics and boundary
+reference years must match when both are known. If either year is unknown,
+the join uses \code{key} without a reference-year check.
 }
 \seealso{
 \code{\link[=get_boundary]{get_boundary()}}

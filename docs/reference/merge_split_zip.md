@@ -6,7 +6,7 @@ provided by MAFF into a single ZIP archive.
 ## Usage
 
 ``` r
-merge_split_zip(path, output_dir = getwd(), quiet = FALSE)
+merge_split_zip(path, output_dir = "", quiet = FALSE)
 ```
 
 ## Arguments
@@ -17,8 +17,8 @@ merge_split_zip(path, output_dir = getwd(), quiet = FALSE)
 
 - output_dir:
 
-  Directory in which to save the merged ZIP file. Defaults to the
-  current working directory.
+  Directory in which to save the merged ZIP file. Defaults to the same
+  directory as `path`.
 
 - quiet:
 
@@ -36,13 +36,14 @@ All parts of the split ZIP archive (e.g., `.zip.001`, `.zip.002`, and
 function.
 
 The files are concatenated in numerical order to reconstruct the
-original ZIP archive. The resulting ZIP file is not extracted. The
-original split files are preserved.
+original ZIP archive. Its file listing is checked before it is saved.
+The resulting ZIP file is not extracted. The original split files are
+preserved.
 
 ## Examples
 
 ``` r
 if (FALSE) { # \dontrun{
-merge_fude_zip("MB0001_2026_2025_38.zip.001")
+merge_split_zip("MB0001_2026_2025_38.zip.001")
 } # }
 ```

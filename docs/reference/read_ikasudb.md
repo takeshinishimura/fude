@@ -1,12 +1,15 @@
 # Read a shuraku excel file
 
-`read_ikasudb()` reads a shuraku Excel file provided by MAFF and joins
-its tabular contents to agricultural community boundary data.
+`read_ikasudb()` reads a shuraku Excel or CSV file provided by MAFF and
+joins its tabular contents to agricultural community boundary data. The
+input file must contain a unique ten-character `key` for each row.
+Numeric Excel keys are padded to restore the leading zero where
+applicable.
 
 ## Usage
 
 ``` r
-read_ikasudb(boundary, path, na = c("-", "…"), zero = TRUE)
+read_ikasudb(boundary, path, na = c("-", "…"), zero = TRUE, rcom_year = NULL)
 ```
 
 ## Arguments
@@ -31,10 +34,25 @@ read_ikasudb(boundary, path, na = c("-", "…"), zero = TRUE)
   Logical. If `TRUE`, treat masked values (`"x"` and `"X"`) as zero
   before numeric conversion.
 
+- rcom_year:
+
+  A single four-digit agricultural community reference year for the
+  input statistics. If `NULL`, use the reference year in a recognised
+  MAFF file name.
+
 ## Value
 
 An [`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html) object
-created by joining the Excel data to `boundary`.
+created by joining the input data to `boundary`.
+
+## Details
+
+In a file name such as `IA0001_2023_2020_38.xlsx`, the reference year is
+2020. An explicit `rcom_year` must agree with the year in a recognised
+file name. Supply boundaries from a single reference year. The
+statistics and boundary reference years must match when both are known.
+If either year is unknown, the join uses `key` without a reference-year
+check.
 
 ## See also
 

@@ -69,29 +69,3 @@ rename_fude <- function(
 
   return(data)
 }
-
-get_lg_name <- function(
-  matching_codes,
-  romaji = NULL
-) {
-  matching_idx <- match(matching_codes, fude::lg_code_table$lg_code)
-
-  if (is.null(romaji)) {
-    x <- fude::lg_code_table$city_kanji[matching_idx]
-  } else {
-    x <- fude::lg_code_table$romaji[matching_idx]
-
-    if (identical(romaji, "lower")) {
-      x <- tolower(x)
-    } else if (identical(romaji, "title")) {
-      unique_string <- "uniquestring"
-      tmp <- gsub("-", unique_string, x)
-      tmp <- gsub("_", " ", tmp)
-      x <- tools::toTitleCase(tolower(tmp))
-      x <- gsub(unique_string, "-", x)
-      x <- gsub(" ", "_", x)
-    }
-  }
-
-  return(x)
-}

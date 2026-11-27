@@ -8,9 +8,10 @@ Authors@R:
            email = "takenishi@gmail.com",
            role = c("aut", "cph", "cre"),
            comment = c(ORCID = "0000-0003-1761-4300"))
-Description: Provides utilities to facilitate handling of Fude Polygon data 
-    downloadable from the Ministry of Agriculture, Forestry and Fisheries 
-    website <https://open.fude.maff.go.jp>.
+Description: Provides tools for reading and filtering Fude Polygon data
+    published by Japan's Ministry of Agriculture, Forestry and Fisheries.
+    The package also links land parcels to agricultural community boundaries
+    and joins those boundaries with agricultural statistics.
 License: MIT + file LICENSE
 URL: https://github.com/takeshinishimura/fude,
     https://takeshinishimura.github.io/fude/
@@ -21,7 +22,7 @@ LazyDataCompression: xz
 Depends:
     R (>= 4.2.0)
 Imports:
-    dplyr,
+    dplyr (>= 1.1.0),
     readr,
     readxl,
     sf,

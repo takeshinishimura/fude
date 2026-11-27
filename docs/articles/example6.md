@@ -125,7 +125,7 @@ lw <- spdep::nb2listw(nb, style = "W", zero.policy = TRUE)
     ## alternative hypothesis: greater
     ## sample estimates:
     ## Moran I statistic       Expectation          Variance 
-    ##      0.2355111574     -0.0006393862      0.0002306092
+    ##      0.2355104899     -0.0006393862      0.0002306091
 
 ``` r
 
@@ -214,7 +214,7 @@ lw1 <- spdep::nb2listw(nb1, style = "W")
     ## alternative hypothesis: greater
     ## sample estimates:
     ## Moran I statistic       Expectation          Variance 
-    ##      0.2380790713     -0.0006389776      0.0002818491
+    ##      0.2380781561     -0.0006389776      0.0002818491
 
 ``` r
 
@@ -232,7 +232,7 @@ lw2 <- spdep::nb2listw(nb2, style = "W")
     ## alternative hypothesis: greater
     ## sample estimates:
     ## Moran I statistic       Expectation          Variance 
-    ##      0.2356407187     -0.0006389776      0.0002803354
+    ##      0.2356399025     -0.0006389776      0.0002803354
 
 ``` r
 

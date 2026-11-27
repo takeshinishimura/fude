@@ -21,6 +21,7 @@ combine_fude(data, boundary, city, kcity = "", rcom = "", year = NULL)
 
   Agricultural community boundary data returned by
   [`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md).
+  Both datasets must use the same defined coordinate reference system.
 
 - city:
 
@@ -40,9 +41,9 @@ combine_fude(data, boundary, city, kcity = "", rcom = "", year = NULL)
 
 - year:
 
-  Numeric scalar or `NULL`. When multiple Fude Polygon datasets match
-  the specified municipality, `year` is used to choose the target
-  dataset.
+  Numeric scalar or `NULL`. If supplied, keep only polygons released in
+  that year. For polygons without community keys, specify a year if
+  multiple release years match the target municipality.
 
 ## Value
 

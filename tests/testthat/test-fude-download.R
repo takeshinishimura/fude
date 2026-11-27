@@ -1,0 +1,129 @@
+with_fude_download_cache <- function(code) {
+  cache <- tempfile("fude-cache-")
+  dir.create(cache)
+  on.exit(unlink(cache, recursive = TRUE), add = TRUE)
+
+  path <- system.file("extdata", "castle.zip", package = "fude")
+  bytes <- readBin(path, "raw", n = file.size(path))
+  parts <- list(bytes[1:100], bytes[101:200], bytes[-(1:200)])
+  code(cache, bytes, parts)
+}
+
+test_that("automatic downloads resolve the default release and reference year", {
+  expect_identical(resolve_fude_release(NULL, NULL), list(year = 2026L, rcom_year = 2025L))
+  expect_identical(resolve_fude_release(2026, NULL), list(year = 2026L, rcom_year = 2025L))
+  expect_error(resolve_fude_release(2025, NULL), "Specify.*rcom_year")
+  expect_error(resolve_fude_release(c(2025, 2026), NULL), "four-digit year")
+
+  with_fude_download_cache(function(cache, bytes, parts) {
+    old_wd <- setwd(cache)
+    on.exit(setwd(old_wd), add = TRUE)
+    writeBin(bytes, "MB0001_2026_2025_38.zip")
+
+    d <- read_fude(pref = "38", quiet = TRUE)
+    expect_true(all(vapply(d, \(layer) all(layer$rcom_year == 2025L), logical(1))))
+  })
+})
+
+test_that("merge_split_zip() keeps incomplete archives out of the destination", {
+  with_fude_download_cache(function(cache, bytes, parts) {
+    target <- file.path(cache, "fixture.zip")
+    part_paths <- paste0(target, sprintf(".%03d", seq_along(parts)))
+
+    writeBin(parts[[1L]], part_paths[1L])
+    expect_error(merge_split_zip(part_paths[1L], quiet = TRUE), "incomplete or invalid")
+    expect_false(file.exists(target))
+    expect_true(file.exists(part_paths[1L]))
+    expect_error(merge_split_zip(part_paths[1L], output_dir = NA), "output_dir")
+
+    writeBin(parts[[3L]], part_paths[3L])
+    expect_error(merge_split_zip(part_paths[1L], quiet = TRUE), "missing or not consecutive")
+
+    writeBin(parts[[2L]], part_paths[2L])
+    result <- merge_split_zip(part_paths[1L], quiet = TRUE)
+    expect_identical(readBin(result, "raw", n = file.size(result)), bytes)
+    expect_true(all(file.exists(part_paths)))
+  })
+})
+
+test_that("automatic downloads fill a gap and reuse the completed ZIP", {
+  with_fude_download_cache(function(cache, bytes, parts) {
+    target <- file.path(cache, "MB0001_2026_2025_38.zip")
+    writeBin(parts[[1L]], paste0(target, ".001"))
+    writeBin(parts[[3L]], paste0(target, ".003"))
+
+    requested <- character()
+    download <- function(url, destfile, mode, quiet) {
+      requested <<- c(requested, basename(url))
+      writeBin(parts[[2L]], destfile)
+      0L
+    }
+
+    result <- get_fude("38", 2026L, 2025L, TRUE, cache, download)
+    expect_identical(requested, paste0(basename(target), ".002"))
+    expect_identical(readBin(result, "raw", n = file.size(result)), bytes)
+
+    no_download <- function(...) stop("Cache should be reused")
+    expect_identical(get_fude("38", 2026L, 2025L, TRUE, cache, no_download), result)
+
+    unlink(result)
+    result <- get_fude("38", 2026L, 2025L, TRUE, cache, no_download)
+    expect_identical(readBin(result, "raw", n = file.size(result)), bytes)
+  })
+})
+
+test_that("interrupted downloads leave completed parts available for the next call", {
+  with_fude_download_cache(function(cache, bytes, parts) {
+    target <- file.path(cache, "MB0001_2026_2025_38.zip")
+    requested <- integer()
+    fail <- TRUE
+    download <- function(url, destfile, mode, quiet) {
+      index <- as.integer(sub("^.*\\.", "", url))
+      requested <<- c(requested, index)
+      if (fail && index == 2L) {
+        writeBin(parts[[index]][1:10], destfile)
+        stop("Connection interrupted")
+      }
+      writeBin(parts[[index]], destfile)
+      0L
+    }
+
+    expect_error(
+      get_fude("38", 2026L, 2025L, TRUE, cache, download),
+      "\\.002: Connection interrupted"
+    )
+    expect_true(file.exists(paste0(target, ".001")))
+    expect_false(file.exists(paste0(target, ".002")))
+    expect_false(file.exists(target))
+
+    fail <- FALSE
+    result <- get_fude("38", 2026L, 2025L, TRUE, cache, download)
+    expect_identical(requested, c(1L, 2L, 2L, 3L))
+    expect_identical(readBin(result, "raw", n = file.size(result)), bytes)
+  })
+})
+
+test_that("a regular ZIP is checked before replacing a cached file", {
+  with_fude_download_cache(function(cache, bytes, parts) {
+    target <- file.path(cache, "MB0001_2025_2020_38.zip")
+    writeBin(parts[[1L]], target)
+    expect_error(read_fude(target, quiet = TRUE), "Could not extract ZIP archive")
+
+    bad_download <- function(url, destfile, mode, quiet) {
+      writeBin(parts[[2L]], destfile)
+      0L
+    }
+    expect_error(
+      get_fude("38", 2025L, 2020L, TRUE, cache, bad_download),
+      "downloaded ZIP could not be read"
+    )
+    expect_identical(readBin(target, "raw", n = file.size(target)), parts[[1L]])
+
+    download <- function(url, destfile, mode, quiet) {
+      writeBin(bytes, destfile)
+      0L
+    }
+    result <- get_fude("38", 2025L, 2020L, TRUE, cache, download)
+    expect_identical(readBin(result, "raw", n = file.size(result)), bytes)
+  })
+})
