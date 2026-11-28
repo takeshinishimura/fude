@@ -1,4 +1,4 @@
-# fude (development version)
+# fude 0.4.2
 
 * Added support for the 2026 Fude Polygon release.
 * Added support for agricultural community boundaries for the 2010, 2015, and 2025 reference years.
