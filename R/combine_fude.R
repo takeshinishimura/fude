@@ -24,6 +24,14 @@
 #'   year. For polygons without community keys, specify a year if multiple
 #'   release years match the target municipality.
 #'
+#' @details
+#' Polygons with agricultural community keys are matched to the selected
+#' boundaries by `key`. If the matched polygons and boundaries have different
+#' known reference years, the function warns and returns the matches. The same
+#' key can refer to different communities across reference years.
+#' An error is raised if the input has keyed polygons, but none of the polygons
+#' match the selected boundaries.
+#'
 #' @returns
 #'   A named list of [sf::sf()] objects.
 #'
@@ -90,9 +98,13 @@ combine_fude <- function(
     if ("rcom_year" %in% intersect(names(keyed), names(boundary_attributes))) {
       polygon_years <- unique(stats::na.omit(keyed$rcom_year))
       boundary_years <- unique(stats::na.omit(boundary_attributes$rcom_year))
-      if (length(boundary_years) > 1L || (length(boundary_years) == 1L &&
-          any(!polygon_years %in% boundary_years))) {
-        stop("Select boundary data for the same agricultural community reference year as the polygon keys.", call. = FALSE)
+      if (length(boundary_years) == 1L && any(!polygon_years %in% boundary_years)) {
+        warning(
+          "Agricultural community reference years differ. Fude Polygon data: ",
+          paste(sort(polygon_years), collapse = ", "), ". Boundaries: ", boundary_years,
+          ". Joining by `key`. Matching keys may refer to different communities.",
+          call. = FALSE
+        )
       }
 
       boundary_attributes <- dplyr::select(boundary_attributes, -dplyr::all_of("rcom_year"))
@@ -120,6 +132,9 @@ combine_fude <- function(
 
   if (is.null(result$fude)) {
     stop("No Fude polygons found for the target municipality.", call. = FALSE)
+  }
+  if (any(has_key) && nrow(result$fude) == 0L) {
+    stop("No Fude Polygon keys match the selected boundaries.", call. = FALSE)
   }
 
   c(result, extracted)

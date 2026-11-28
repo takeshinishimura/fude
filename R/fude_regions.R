@@ -117,7 +117,9 @@ add_local_government_cd_to_df <- function(
   return(data)
 }
 
-add_local_government_cd <- function(data) {
+add_local_government_cd <- function(
+  data
+) {
   if (is.data.frame(data)) {
     return(add_local_government_cd_to_df(data))
   }

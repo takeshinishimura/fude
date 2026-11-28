@@ -61,9 +61,7 @@
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"fude"</span><span class="op">)</span></span></code></pre></div>
 <p>To try the development version, install it from GitHub.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"pak"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"pak"</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
+<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"takeshinishimura/fude"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -108,7 +106,7 @@
 <p><code><a href="reference/read_fude.html">read_fude()</a></code> reads ZIP archives containing GeoJSON or FlatGeobuf files. For a split archive, keep all parts in the same directory and pass the path to the first part (<code>.zip.001</code>).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_fude.html">read_fude</a></span><span class="op">(</span><span class="st">"~/MB0001_2026_2025_38.zip.001"</span><span class="op">)</span></span></code></pre></div>
-<p>MAFF provides <a href="https://open.fude.maff.go.jp" class="external-link">GeoJSON downloads</a> and <a href="https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/" class="external-link">FlatGeobuf downloads</a> on its Japanese-language data pages.</p>
+<p>MAFF provides <a href="https://open.fude.maff.go.jp" class="external-link">GeoJSON format</a> (<a href="https://open.fude.maff.go.jp" class="external-link uri">https://open.fude.maff.go.jp</a>) and <a href="https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/" class="external-link">FlatGeobuf format</a> (<a href="https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/" class="external-link uri">https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/</a>) on its Japanese-language data pages.</p>
 <p>To save a merged ZIP separately, use <code><a href="reference/merge_split_zip.html">merge_split_zip()</a></code>.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/merge_split_zip.html">merge_split_zip</a></span><span class="op">(</span><span class="st">"~/MB0001_2026_2025_38.zip.001"</span><span class="op">)</span></span>
@@ -126,10 +124,16 @@
 <p>Use <code><a href="reference/extract_fude.html">extract_fude()</a></code> to filter parcels by municipality. With community keys in the data, you can also filter by former municipality (<code>kcity</code>) or agricultural community (<code>rcom</code>).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gogoshima</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/extract_fude.html">extract_fude</a></span><span class="op">(</span><span class="va">d</span>, city <span class="op">=</span> <span class="st">"松山市"</span>, kcity <span class="op">=</span> <span class="st">"興居島"</span><span class="op">)</span></span></code></pre></div>
-<p>Use <code><a href="reference/get_boundary.html">get_boundary()</a></code> to download community boundaries for the prefectures represented in <code>d</code>. Set <code>rcom_year</code> to match the reference year of the parcel data. If you have already downloaded the boundary ZIP files, pass their directory as <code>path</code>. <a href="https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/ma/" class="external-link">農業集落境界データ（2025年農業集落基準）</a></p>
+<p>Use <code><a href="reference/get_boundary.html">get_boundary()</a></code> to download community boundaries for the prefectures represented in <code>d</code>. Set <code>rcom_year</code> to match the reference year of the parcel data. If you have already downloaded the boundary ZIP files, pass their directory as <code>path</code>.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_boundary.html">get_boundary</a></span><span class="op">(</span><span class="va">d</span>, rcom_year <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
-<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_boundary.html">get_boundary</a></span><span class="op">(</span><span class="va">d</span>, path <span class="op">=</span> <span class="st">"~"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># b &lt;- get_boundary(d, path = "~")</span></span></code></pre></div>
+<ul>
+<li><a href="https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/ma/" class="external-link">農業集落境界データ（2025年農業集落基準）</a></li>
+<li><a href="https://www.maff.go.jp/j/tokei/census/shuraku_data/2020/ma/" class="external-link">農業集落境界データ（2020年農業集落基準）</a></li>
+<li><a href="https://www.maff.go.jp/j/tokei/census/shuraku_data/2015/ma/" class="external-link">農業集落境界データ（2015年農業集落基準）</a></li>
+<li><a href="https://www.maff.go.jp/j/tokei/census/shuraku_data/2010/ma/" class="external-link">農業集落境界データ（2010年農業集落基準）</a></li>
+</ul>
 <p><code><a href="reference/combine_fude.html">combine_fude()</a></code> links parcels to the selected agricultural communities. The example below maps parcels in eight communities on Gogoshima, Matsuyama.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
@@ -145,14 +149,14 @@
 <span>    text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>family <span class="op">=</span> <span class="st">"Hiragino Sans"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-gogoshima-1.png" alt="" width="100%"></p>
-<p>農林水産省「筆ポリゴンデータ（2026年度公開）」および「農業集落境界データ（2025年度）」を加工して作成。</p>
+<p><em>Source</em>: Created by processing data from the Ministry of Agriculture, Forestry and Fisheries, “Fude Polygon Data (released in FY 2026)” and “Agricultural Community Boundary Data (FY 2025)”.</p>
 <div class="section level3">
 <h3 id="explore-the-map-interactively">Explore the map interactively<a class="anchor" aria-label="anchor" href="#explore-the-map-interactively"></a>
 </h3>
 <p><code><a href="reference/shiny_fude.html">shiny_fude()</a></code> uses the optional packages <code>shiny</code>, <code>leaflet</code>, and <code>DT</code>. To launch the viewer in an interactive R session, uncomment the last line.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">viewer</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/shiny_fude.html">shiny_fude</a></span><span class="op">(</span><span class="va">map_data</span>, rcom <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co"># shiny::shinyApp(ui = viewer$ui, server = viewer$server)</span></span></code></pre></div>
+<span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/shinyApp.html" class="external-link">shinyApp</a></span><span class="op">(</span>ui <span class="op">=</span> <span class="va">viewer</span><span class="op">$</span><span class="va">ui</span>, server <span class="op">=</span> <span class="va">viewer</span><span class="op">$</span><span class="va">server</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -183,7 +187,7 @@
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>family <span class="op">=</span> <span class="st">"Hiragino Sans"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-ikasu-1.png" alt="" width="100%"></p>
-<p>農林水産省「農業集落境界データ（2020年度）」を加工して作成。</p>
+<p><em>Source</em>: `Created by processing data from the Ministry of Agriculture, Forestry and Fisheries, “Agricultural Community Boundary Data (FY 2020)”.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

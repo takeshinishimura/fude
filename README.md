@@ -27,9 +27,7 @@ install.packages("fude")
 To try the development version, install it from GitHub.
 
 ``` r
-if (!requireNamespace("pak", quietly = TRUE)) {
-  install.packages("pak")
-}
+# install.packages("pak")
 pak::pak("takeshinishimura/fude")
 ```
 
@@ -84,10 +82,11 @@ path to the first part (`.zip.001`).
 d <- read_fude("~/MB0001_2026_2025_38.zip.001")
 ```
 
-MAFF provides [GeoJSON downloads](https://open.fude.maff.go.jp) and
-[FlatGeobuf
-downloads](https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/)
-on its Japanese-language data pages.
+MAFF provides [GeoJSON format](https://open.fude.maff.go.jp)
+(<https://open.fude.maff.go.jp>) and [FlatGeobuf
+format](https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/)
+(<https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/>) on its
+Japanese-language data pages.
 
 To save a merged ZIP separately, use `merge_split_zip()`.
 
@@ -115,12 +114,16 @@ Use `get_boundary()` to download community boundaries for the
 prefectures represented in `d`. Set `rcom_year` to match the reference
 year of the parcel data. If you have already downloaded the boundary ZIP
 files, pass their directory as `path`.
-[農業集落境界データ（2025年農業集落基準）](https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/ma/)
 
 ``` r
 b <- get_boundary(d, rcom_year = 2025)
-b <- get_boundary(d, path = "~")
+# b <- get_boundary(d, path = "~")
 ```
+
+- [農業集落境界データ（2025年農業集落基準）](https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/ma/)
+- [農業集落境界データ（2020年農業集落基準）](https://www.maff.go.jp/j/tokei/census/shuraku_data/2020/ma/)
+- [農業集落境界データ（2015年農業集落基準）](https://www.maff.go.jp/j/tokei/census/shuraku_data/2015/ma/)
+- [農業集落境界データ（2010年農業集落基準）](https://www.maff.go.jp/j/tokei/census/shuraku_data/2010/ma/)
 
 `combine_fude()` links parcels to the selected agricultural communities.
 The example below maps parcels in eight communities on Gogoshima,
@@ -143,7 +146,9 @@ ggplot(map_data$fude) +
 
 <img src="man/figures/README-gogoshima-1.png" alt="" width="100%" />
 
-農林水産省「筆ポリゴンデータ（2026年度公開）」および「農業集落境界データ（2025年度）」を加工して作成。
+*Source*: Created by processing data from the Ministry of Agriculture,
+Forestry and Fisheries, “Fude Polygon Data (released in FY 2026)” and
+“Agricultural Community Boundary Data (FY 2025)”.
 
 ### Explore the map interactively
 
@@ -153,7 +158,7 @@ line.
 
 ``` r
 viewer <- shiny_fude(map_data, rcom = TRUE)
-# shiny::shinyApp(ui = viewer$ui, server = viewer$server)
+shiny::shinyApp(ui = viewer$ui, server = viewer$server)
 ```
 
 ## Join MAFF statistics to community boundaries
@@ -194,4 +199,6 @@ ggplot(community_stats) +
 
 <img src="man/figures/README-ikasu-1.png" alt="" width="100%" />
 
-農林水産省「農業集落境界データ（2020年度）」を加工して作成。
+*Source*: \`Created by processing data from the Ministry of Agriculture,
+Forestry and Fisheries, “Agricultural Community Boundary Data (FY
+2020)”.

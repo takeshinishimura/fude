@@ -33,6 +33,14 @@ A named list of \code{\link[sf:sf]{sf::sf()}} objects.
 boundary data and returns the polygons associated with the specified
 municipality, former municipality, and/or agricultural community.
 }
+\details{
+Polygons with agricultural community keys are matched to the selected
+boundaries by \code{key}. If the matched polygons and boundaries have different
+known reference years, the function warns and returns the matches. The same
+key can refer to different communities across reference years.
+An error is raised if the input has keyed polygons, but none of the polygons
+match the selected boundaries.
+}
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 path <- system.file("extdata", "castle.zip", package = "fude")

@@ -13,6 +13,7 @@
 #'   The year of the boundary dataset. If `NULL`, `rcom_year` is used.
 #' @param rcom_year
 #'   The agricultural community reference year used in the MAFF file name.
+#'   Supply a single numeric or character year listed in [rcom_year_id].
 #' @param boundary_type
 #'   Integer specifying the boundary level to read: `1` for agricultural
 #'   community, `2` for former municipality, and `3` for municipality.
@@ -50,6 +51,18 @@ get_boundary <- function(
   encoding = "CP932",
   quiet = FALSE
 ) {
+  supported_years <- sort(unique(fude::rcom_year_id$rcom_year))
+  if (
+    length(rcom_year) != 1L ||
+    !(is.numeric(rcom_year) || is.character(rcom_year)) ||
+    !rcom_year %in% supported_years
+  ) {
+    stop(
+      "`rcom_year` must be one of: ", paste(supported_years, collapse = ", "), ".",
+      call. = FALSE
+    )
+  }
+
   pref_codes <- fude_to_pref_code(data)
 
   if (length(pref_codes) == 0) {
@@ -103,7 +116,8 @@ read_boundary <- function(
   url <- sprintf(
     ifelse(
       rcom_year %in% c(2020, 2015, 2010),
-      "https://www.machimura.maff.go.jp/shurakudata/%s/ma/MA000%s_%s_%s_%s.zip",
+#     "https://www.machimura.maff.go.jp/shurakudata/%s/ma/MA000%s_%s_%s_%s.zip",
+      "https://www.maff.go.jp/j/tokei/census/shuraku_data/%s/ma/MA000%s_%s_%s_%s.zip",
       "https://www.maff.go.jp/j/tokei/census/shuraku_data/%s/ma/MA000%s_%s_%s_%s.zip"
     ),
     rcom_year,

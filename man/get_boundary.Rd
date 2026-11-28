@@ -23,7 +23,8 @@ prefecture names, municipality codes, or ten-character boundary keys.}
 
 \item{boundary_data_year}{The year of the boundary dataset. If \code{NULL}, \code{rcom_year} is used.}
 
-\item{rcom_year}{The agricultural community reference year used in the MAFF file name.}
+\item{rcom_year}{The agricultural community reference year used in the MAFF file name.
+Supply a single numeric or character year listed in \link{rcom_year_id}.}
 
 \item{boundary_type}{Integer specifying the boundary level to read: \code{1} for agricultural
 community, \code{2} for former municipality, and \code{3} for municipality.}

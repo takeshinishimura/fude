@@ -47,7 +47,10 @@ format_numeric_fude_keys <- function(
   formatted
 }
 
-assert_unique_fude_keys <- function(key, source) {
+assert_unique_fude_keys <- function(
+  key,
+  source
+) {
   duplicates <- unique(key[duplicated(key)])
   if (length(duplicates)) {
     stop(

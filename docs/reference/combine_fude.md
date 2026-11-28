@@ -50,6 +50,15 @@ combine_fude(data, boundary, city, kcity = "", rcom = "", year = NULL)
 A named list of
 [`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html) objects.
 
+## Details
+
+Polygons with agricultural community keys are matched to the selected
+boundaries by `key`. If the matched polygons and boundaries have
+different known reference years, the function warns and returns the
+matches. The same key can refer to different communities across
+reference years. An error is raised if the input has keyed polygons, but
+none of the polygons match the selected boundaries.
+
 ## See also
 
 [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md),

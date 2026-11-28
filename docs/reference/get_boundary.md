@@ -38,6 +38,8 @@ get_boundary(
 - rcom_year:
 
   The agricultural community reference year used in the MAFF file name.
+  Supply a single numeric or character year listed in
+  [rcom_year_id](https://takeshinishimura.github.io/fude/reference/rcom_year_id.md).
 
 - boundary_type:
 

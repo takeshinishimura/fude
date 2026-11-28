@@ -88,6 +88,15 @@ release years match the target municipality.</p></dd>
     <p>A named list of <code><a href="https://r-spatial.github.io/sf/reference/sf.html" class="external-link">sf::sf()</a></code> objects.</p>
     </div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Polygons with agricultural community keys are matched to the selected
+boundaries by <code>key</code>. If the matched polygons and boundaries have different
+known reference years, the function warns and returns the matches. The same
+key can refer to different communities across reference years.
+An error is raised if the input has keyed polygons, but none of the polygons
+match the selected boundaries.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="read_fude.html">read_fude()</a></code>, <code><a href="get_boundary.html">get_boundary()</a></code></p></div>
     </div>

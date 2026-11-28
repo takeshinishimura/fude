@@ -68,7 +68,10 @@ test_that("merge_split_zip() replaces an existing file only after successful ass
     writeBin(parts[[2L]], part_paths[2L])
     writeBin(parts[[3L]], part_paths[3L])
     result <- merge_split_zip(part_paths[1L], quiet = TRUE, overwrite = TRUE)
-    expect_identical(result, target)
+    expect_identical(
+      normalizePath(result, winslash = "/", mustWork = TRUE),
+      normalizePath(target, winslash = "/", mustWork = TRUE)
+    )
     expect_identical(readBin(target, "raw", n = file.size(target)), bytes)
   })
 })
