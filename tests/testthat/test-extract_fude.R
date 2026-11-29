@@ -48,3 +48,68 @@ test_that("extract_fude() matches community names within each reference year", {
   expect_identical(new_name$polygon_uuid, "new-basis")
   expect_identical(new_name$rcom_year, 2025L)
 })
+
+test_that("extract_fude() normalizes community keys before combining layers", {
+  numeric_layer <- data.frame(
+    polygon_uuid = c("target", "other-community"),
+    KEY = c(110101001, 110101002),
+    rcom_year = 2025L
+  )
+  text_layer <- data.frame(
+    polygon_uuid = "target-text",
+    key = " 0110101001 ",
+    rcom_year = 2025L
+  )
+
+  expect_warning(
+    result <- extract_fude(list(numeric_layer, text_layer), city = "011011", rcom = "^幌南$"),
+    NA
+  )
+  expect_identical(result$polygon_uuid, c("target", "target-text"))
+  expect_identical(result$key, rep("0110101001", 2L))
+  expect_identical(result$local_government_cd, rep("011011", 2L))
+})
+
+test_that("extract_fude() warns only when a fine search returns unkeyed parcels", {
+  keyed <- data.frame(
+    polygon_uuid = c("target", "other-community", "blank", "missing", "no-code"),
+    KeY = c("0110101001", "0110101002", " \t", NA, "\u3000"),
+    local_government_cd = c(11011, 11011, 11011, 11011, NA),
+    rcom_year = 2025L
+  )
+  legacy <- data.frame(
+    polygon_uuid = c("legacy", "other-city"),
+    local_government_cd = c("011011", "011029"),
+    rcom_year = 2025L
+  )
+  layers <- list(keyed, legacy)
+
+  expect_warning(
+    result <- extract_fude(layers, city = "011011", rcom = "^幌南$"),
+    "filtered only by municipality"
+  )
+  expect_identical(result$polygon_uuid, c("target", "blank", "missing", "legacy"))
+  expect_identical(result$key, c("0110101001", NA, NA, NA))
+
+  expect_warning(city_result <- extract_fude(layers, city = "011011"), NA)
+  expect_identical(city_result$polygon_uuid, c("target", "other-community", "blank", "missing", "legacy"))
+
+  expect_warning(
+    empty <- extract_fude(layers, city = "011011", rcom = "^no matching community$"),
+    NA
+  )
+  expect_equal(nrow(empty), 0L)
+})
+
+test_that("extract_fude() identifies ambiguous and invalid keys", {
+  data <- data.frame(
+    polygon_uuid = "parcel",
+    key = 110101001.5,
+    local_government_cd = "011011",
+    rcom_year = 2025L
+  )
+  expect_error(extract_fude(data, city = "011011"), "ten-character.*row")
+
+  data$KEY <- "0110101001"
+  expect_error(extract_fude(data, city = "011011"), "only one `key` column")
+})

@@ -22,7 +22,8 @@
 #'   statistics. If `NULL`, use the reference year in a recognised MAFF file name.
 #'
 #' @details
-#' In a file name such as `IA0001_2023_2020_38.xlsx`, the reference year is 2020.
+#' In a file name such as `IA0001_2023_2020_38.xlsx`, the source data year is
+#' 2023 and the agricultural community reference year is 2020.
 #' An explicit `rcom_year` must agree with the year in a recognised file name.
 #' Supply boundaries from a single reference year. If the statistics and
 #' boundaries use different known reference years, the function warns and joins
@@ -31,8 +32,11 @@
 #'
 #' @returns
 #'   An [sf::sf()] object created by joining the input data to `boundary`.
+#'   The `ikasudb_sources` attribute records the file name (without its
+#'   directory), source data year, and community reference year for use by
+#'   [cite_fude()]. Unknown years are recorded as `NA`.
 #'
-#' @seealso [get_boundary()]
+#' @seealso [get_boundary()], [cite_fude()]
 #'
 #' @export
 read_ikasudb <- function(
@@ -76,21 +80,32 @@ read_ikasudb <- function(
     stop("`boundary` must contain a `key` column.", call. = FALSE)
   }
   boundary_df <- dplyr::bind_rows(lapply(layers, normalize_fude_keys, source = "`boundary`"))
-  check_ikasudb_reference_year(boundary_df, path, rcom_year)
+  source <- ikasudb_source(path, rcom_year)
+  check_ikasudb_reference_year(boundary_df, source$rcom_year)
 
   assert_unique_fude_keys(new_df$key, "the input file")
   attributes <- dplyr::select(new_df, -dplyr::any_of(setdiff(common_cols, "key")))
-  dplyr::left_join(boundary_df, attributes, by = "key", na_matches = "never")
+  result <- dplyr::left_join(boundary_df, attributes, by = "key", na_matches = "never")
+  prior_sources <- lapply(layers, attr, which = "ikasudb_sources", exact = TRUE)
+  attr(result, "ikasudb_sources") <- unique(dplyr::bind_rows(prior_sources, source))
+  result
 }
 
-check_ikasudb_reference_year <- function(boundary, path, rcom_year) {
+ikasudb_source <- function(
+  path,
+  rcom_year
+) {
   filename <- basename(path)
-  pattern <- "^[A-Z]{2}[0-9]{4}_[0-9]{4}_([1-9][0-9]{3})_[0-9]{2}\\.(xlsx|csv)$"
-  filename_match <- regmatches(filename, regexec(pattern, filename, ignore.case = TRUE))[[1L]]
-  file_year <- if (length(filename_match)) filename_match[[2L]] else NULL
+  pattern <- "^[A-Z]{2}[0-9]{4}_([0-9]{4})_([1-9][0-9]{3})_[0-9]{2}\\.(xlsx|csv)$"
+  parts <- regmatches(filename, regexec(pattern, filename, ignore.case = TRUE))[[1L]]
+  data_year <- as.integer(parts[2L])
+  if (!is.na(data_year) && data_year < 1000L) {
+    data_year <- NA_integer_
+  }
+  file_reference_year <- as.integer(parts[3L])
 
   if (is.null(rcom_year)) {
-    rcom_year <- file_year
+    rcom_year <- file_reference_year
   } else {
     if ((!is.numeric(rcom_year) && !is.character(rcom_year)) ||
         length(rcom_year) != 1L || is.na(rcom_year) ||
@@ -98,16 +113,23 @@ check_ikasudb_reference_year <- function(boundary, path, rcom_year) {
       stop("`rcom_year` must be a single four-digit year.", call. = FALSE)
     }
 
-    rcom_year <- as.character(rcom_year)
-    if (!is.null(file_year) && rcom_year != file_year) {
+    rcom_year <- as.integer(rcom_year)
+    if (!is.na(file_reference_year) && rcom_year != file_reference_year) {
       stop(
         "`rcom_year` (", rcom_year, ") conflicts with the reference year in ",
-        filename, " (", file_year, ").",
+        filename, " (", file_reference_year, ").",
         call. = FALSE
       )
     }
   }
 
+  data.frame(filename = filename, data_year = data_year, rcom_year = rcom_year)
+}
+
+check_ikasudb_reference_year <- function(
+  boundary,
+  rcom_year
+) {
   boundary_years <- unique(as.character(stats::na.omit(boundary[["rcom_year"]])))
   if (length(boundary_years) > 1L) {
     stop(
@@ -117,7 +139,7 @@ check_ikasudb_reference_year <- function(boundary, path, rcom_year) {
     )
   }
 
-  if (length(boundary_years) && !is.null(rcom_year) && rcom_year != boundary_years[[1L]]) {
+  if (length(boundary_years) && !is.na(rcom_year) && rcom_year != boundary_years[[1L]]) {
     warning(
       "Agricultural community reference years differ. Statistics: ", rcom_year,
       ". Boundaries: ", boundary_years[[1L]],

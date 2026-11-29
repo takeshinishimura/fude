@@ -25,9 +25,9 @@ the file is downloaded automatically from the MAFF website using \code{pref},
 \item{year}{The Fude Polygon data year used in the download file name.
 Defaults to 2026 when downloading.}
 
-\item{rcom_year}{The agricultural community boundary year used in the download file name.
-Defaults to 2025 for the default release. Supply this argument when
-downloading another release.}
+\item{rcom_year}{The agricultural community reference year used in the download file name
+and to fill missing reference years in local files. Defaults to 2025 for
+the default download. Supply this argument when downloading another release.}
 
 \item{crs}{Coordinate reference system to transform the output layers to. If \code{NULL}, the
 original CRS is kept.}
@@ -38,8 +38,7 @@ polygon area.}
 \item{quiet}{Logical. If \code{TRUE}, suppress messages during download and reading.}
 }
 \value{
-A named list of \code{\link[sf:sf]{sf::sf()}} objects. Missing issue years are taken from
-recognised layer names or, when available, the official archive name.
+A named list of \code{\link[sf:sf]{sf::sf()}} objects with \code{issue_year} and \code{rcom_year} columns.
 }
 \description{
 \code{read_fude()} reads MAFF Fude Polygon data from a ZIP file and returns the
@@ -51,6 +50,15 @@ The ZIP archive may contain one or more supported spatial files in GeoJSON
 (\code{.json} or \code{.geojson}) or FlatGeobuf (\code{.fgb}) format. The function also
 works with ZIP files created manually, provided that the original file names
 are preserved.
+}
+\details{
+Recorded years are retained. Missing issue years are taken first from the
+member name and then from the ZIP name. Missing reference years are taken
+from \code{rcom_year}, the member name, or the ZIP name, in that order. For example,
+\code{MB0001_2026_2025_38.fgb} supplies an issue year of 2026 and a reference year
+of 2025 even when the enclosing ZIP has a custom name. When an \code{MB0001}
+member has conflicting year information, the function warns and applies
+the same precedence.
 }
 \examples{
 path <- system.file("extdata", "castle.zip", package = "fude")

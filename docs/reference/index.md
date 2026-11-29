@@ -7,7 +7,7 @@
 - [`boundary_tree()`](https://takeshinishimura.github.io/fude/reference/boundary_tree.md)
   : Format agricultural community boundaries as a text tree
 - [`cite_fude()`](https://takeshinishimura.github.io/fude/reference/cite_fude.md)
-  : Generate citation text for Fude Polygon data
+  : Generate citation text for Fude Polygon and related data
 - [`city_id_table`](https://takeshinishimura.github.io/fude/reference/city_id_table.md)
   : City ID/name correspondence table
 - [`city_year_id`](https://takeshinishimura.github.io/fude/reference/city_year_id.md)

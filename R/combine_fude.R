@@ -31,6 +31,18 @@
 #' key can refer to different communities across reference years.
 #' An error is raised if the input has keyed polygons, but none of the polygons
 #' match the selected boundaries.
+#' Selected boundary parts with the same `key` are dissolved before matching.
+#' Conflicting non-missing attributes for the same key cause an error.
+#'
+#' For polygons without community keys, `fude_split` contains the intersections
+#' with positive area. The `area` and `a` columns, when present, are recalculated
+#' for these pieces. Each original parcel in `fude` is assigned to the selected
+#' community with the largest overlap. Ties are broken by the smallest `key`.
+#'
+#' The `centroid` geometry uses the same CRS as the parcel geometry. Existing
+#' `point_lng` and `point_lat` values are interpreted as WGS 84 longitude and
+#' latitude in degrees. For split parcels, the recalculated `point_lng` and
+#' `point_lat` are also returned in degrees.
 #'
 #' @returns
 #'   A named list of [sf::sf()] objects.
@@ -82,9 +94,11 @@ combine_fude <- function(
     rcom = rcom,
     layer = TRUE
   )
-  rcom_boundary <- extracted$rcom
+  rcom_boundary <- collapse_boundary_parts(extracted$rcom)
+  extracted$rcom <- rcom_boundary
   boundary_attributes <- sf::st_drop_geometry(rcom_boundary)
-  target_key <- unique(rcom_boundary$key)
+  target_key <- boundary_attributes$key
+  assert_unique_fude_keys(target_key, "the selected boundaries")
 
   has_key <- if ("key" %in% names(x)) {
     !is.na(x$key) & nzchar(x$key)
@@ -140,14 +154,57 @@ combine_fude <- function(
   c(result, extracted)
 }
 
+collapse_boundary_parts <- function(
+  boundary
+) {
+  repeated <- duplicated(boundary$key) | duplicated(boundary$key, fromLast = TRUE)
+  if (!any(repeated)) {
+    return(boundary)
+  }
+
+  geometry_column <- attr(boundary, "sf_column")
+  dissolved <- boundary[repeated, , drop = FALSE] |>
+    dplyr::select(-dplyr::any_of(c("x", "y"))) |>
+    dplyr::group_by(.data$key) |>
+    dplyr::summarise(
+      dplyr::across(-dplyr::any_of(geometry_column), resolve_boundary_attribute),
+      .groups = "drop"
+    ) |>
+    add_xy()
+
+  dplyr::bind_rows(boundary[!repeated, , drop = FALSE], dissolved) |>
+    dplyr::arrange(.data$key)
+}
+
 intersect_legacy_fude <- function(
   data,
   boundary
 ) {
   intersection <- sf::st_intersection(sf::st_geometry(data), sf::st_geometry(boundary))
   pairs <- attr(intersection, "idx")
-  polygon_rows <- sort(unique(pairs[, 1L]))
-  first_match <- match(polygon_rows, pairs[, 1L])
+
+  areal <- which(sf::st_dimension(intersection) == 2L)
+  intersection <- intersection[areal]
+  pairs <- pairs[areal, , drop = FALSE]
+  collections <- which(sf::st_geometry_type(intersection) == "GEOMETRYCOLLECTION")
+  if (length(collections)) {
+    intersection[collections] <- lapply(collections, function(i) {
+      polygons <- sf::st_collection_extract(intersection[i], "POLYGON")
+      sf::st_union(polygons)[[1L]]
+    })
+  }
+
+  areas <- fude_polygon_area(intersection)
+  positive <- is.finite(areas) & as.numeric(areas) > 0
+  intersection <- intersection[positive]
+  pairs <- pairs[positive, , drop = FALSE]
+  areas <- areas[positive]
+
+  ranked <- order(
+    pairs[, 1L], -as.numeric(areas), boundary$key[pairs[, 2L]], method = "radix"
+  )
+  primary_match <- ranked[!duplicated(pairs[ranked, 1L])]
+  polygon_rows <- pairs[primary_match, 1L]
 
   # The assigned keys and reference years come from the intersected boundaries.
   boundary_attributes <- sf::st_drop_geometry(boundary)
@@ -157,7 +214,7 @@ intersect_legacy_fude <- function(
 
   original <- dplyr::bind_cols(
     data[polygon_rows, , drop = FALSE],
-    boundary_attributes[pairs[first_match, 2L], , drop = FALSE]
+    boundary_attributes[pairs[primary_match, 2L], , drop = FALSE]
   ) |>
     add_fude_centroid()
 
@@ -168,6 +225,17 @@ intersect_legacy_fude <- function(
     sf::st_set_geometry(intersection) |>
     add_fude_centroid(recalculate = TRUE)
 
+  if ("area" %in% names(data)) {
+    clipped$area <- if (inherits(data$area, "units")) {
+      units::set_units(areas, units::deparse_unit(data$area), mode = "standard")
+    } else {
+      as.numeric(areas)
+    }
+  }
+  if ("a" %in% names(data)) {
+    clipped$a <- as.numeric(units::set_units(areas, "a"))
+  }
+
   list(fude = original, fude_split = clipped)
 }
 
@@ -175,22 +243,31 @@ add_fude_centroid <- function(
   data,
   recalculate = FALSE
 ) {
+  parcel_crs <- sf::st_crs(data)
+  lonlat_crs <- "OGC:CRS84"
   from_attributes <- rep(FALSE, nrow(data))
   if (!recalculate && all(c("point_lng", "point_lat") %in% names(data))) {
     from_attributes <- is.finite(data$point_lng) & is.finite(data$point_lat)
   }
 
   points <- vector("list", nrow(data))
-  points[from_attributes] <- Map(
-    \(lng, lat) sf::st_point(c(lng, lat)),
-    data[["point_lng"]][from_attributes],
-    data[["point_lat"]][from_attributes]
-  )
-  points[!from_attributes] <- sf::st_centroid(sf::st_geometry(data)[!from_attributes])
-  data$centroid <- sf::st_sfc(points, crs = sf::st_crs(data))
+  if (any(from_attributes)) {
+    lonlat_points <- Map(
+      \(lng, lat) sf::st_point(c(lng, lat)),
+      data[["point_lng"]][from_attributes],
+      data[["point_lat"]][from_attributes]
+    ) |>
+      sf::st_sfc(crs = lonlat_crs)
+    points[from_attributes] <- transform_fude_crs(lonlat_points, parcel_crs)
+  }
+  if (any(!from_attributes)) {
+    points[!from_attributes] <- sf::st_centroid(sf::st_geometry(data)[!from_attributes])
+  }
+  data$centroid <- sf::st_sfc(points, crs = parcel_crs)
 
   if (recalculate) {
-    coords <- sf::st_coordinates(data$centroid)
+    lonlat_points <- transform_fude_crs(data$centroid, lonlat_crs)
+    coords <- sf::st_coordinates(lonlat_points)
     data$point_lng <- coords[, 1L]
     data$point_lat <- coords[, 2L]
   }

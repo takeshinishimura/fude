@@ -20,10 +20,24 @@
 #'   A character vector of regular expression patterns used to match agricultural
 #'   community names in Japanese.
 #'
-#' @returns
-#'   An [sf::sf()] object containing the extracted subset.
+#' @details
+#' The community key column name is matched case-insensitively and standardized
+#' to `key`. Keys are stored as ten-character strings, with leading zeros
+#' restored for numeric keys and blank values treated as missing. Community
+#' names are looked up using each parcel's `rcom_year`, with 2020 used when that
+#' year is missing. Multiple key columns in a layer or a nonblank key with an
+#' invalid format cause an error.
 #'
-#' @seealso [read_fude()]
+#' Parcels without a community key can only be filtered by municipality code.
+#' A warning is issued if `kcity` or `rcom` is specified and the result includes
+#' these parcels. Use [combine_fude()] with community boundaries for spatial
+#' matching of parcels without keys.
+#'
+#' @returns
+#'   A data frame containing the extracted subset, returned as an [sf::sf()]
+#'   object for spatial input.
+#'
+#' @seealso [read_fude()], [combine_fude()]
 #'
 #' @export
 extract_fude <- function(
@@ -35,12 +49,11 @@ extract_fude <- function(
 ) {
   validate_fude(data)
 
-  x <- fude_by_issue_year(data, year)
+  layers <- if (is.data.frame(data)) list(data) else data
+  x <- fude_by_issue_year(lapply(layers, normalize_extract_fude_keys), year)
 
-  has_location_filter <- any(
-    nzchar(c(city, kcity, rcom), keepNA = TRUE),
-    na.rm = TRUE
-  )
+  has_kcity_or_rcom <- any(nzchar(c(kcity, rcom), keepNA = TRUE), na.rm = TRUE)
+  has_location_filter <- has_kcity_or_rcom || any(nzchar(city, keepNA = TRUE), na.rm = TRUE)
   if (!has_location_filter || nrow(x) == 0L) {
     return(x)
   }
@@ -51,8 +64,10 @@ extract_fude <- function(
     reference_year[known_year] <- as.character(x$rcom_year[known_year])
   }
 
-  has_key <- "key" %in% names(x)
-  has_lg_code <- "local_government_cd" %in% names(x)
+  key <- x[["key"]]
+  if (is.null(key)) {
+    key <- rep(NA_character_, nrow(x))
+  }
   keep <- rep(FALSE, nrow(x))
 
   for (basis_year in unique(reference_year)) {
@@ -68,17 +83,34 @@ extract_fude <- function(
       next
     }
 
-    if (has_key) {
-      keep[rows] <- x$key[rows] %in% target_key
-      rows <- rows[is.na(x$key[rows])]
-    } else if (!has_lg_code) {
-      keep[rows] <- TRUE
-    }
-
-    if (has_lg_code && length(rows) > 0L) {
-      keep[rows] <- x$local_government_cd[rows] %in% modulus11(target_key)
+    keep[rows] <- key[rows] %in% target_key
+    unkeyed <- rows[is.na(key[rows])]
+    if (length(unkeyed)) {
+      keep[unkeyed] <- x$local_government_cd[unkeyed] %in% modulus11(target_key)
     }
   }
 
+  if (has_kcity_or_rcom && any(keep & is.na(key))) {
+    warning(
+      "Results include parcels without community keys that were filtered only by municipality. ",
+      "Use `combine_fude()` with community boundaries to match these parcels spatially.",
+      call. = FALSE
+    )
+  }
+
   x[keep, , drop = FALSE]
+}
+
+normalize_extract_fude_keys <- function(
+  layer
+) {
+  key_col <- which(tolower(names(layer)) == "key")
+  if (length(key_col) > 1L) {
+    stop("Each layer in `data` can contain only one `key` column (case-insensitive).", call. = FALSE)
+  }
+  if (length(key_col) == 1L) {
+    names(layer)[key_col] <- "key"
+    layer <- normalize_fude_keys(layer, "`data`", allow_missing = TRUE)
+  }
+  layer
 }

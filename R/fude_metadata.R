@@ -31,44 +31,51 @@ validate_fude <- function(
 
 normalize_fude_layers <- function(
   data,
-  archive_year = NA_integer_
+  archive_name = NULL,
+  rcom_year = NULL
 ) {
   layers <- if (is.data.frame(data)) list(data) else data
   layer_names <- names(layers)
   layer_pattern <- "^([0-9]{4})_([0-9]{6})$"
+  archive_years <- fude_mb_years(archive_name)
 
   for (i in seq_along(layers)) {
     layer <- layers[[i]]
+    layer_name <- layer_names[i]
     layer_match <- character()
-    if (!is.null(layer_names) && !is.na(layer_names[i])) {
+    if (length(layer_name) && !is.na(layer_name)) {
       layer_match <- regmatches(
-        layer_names[i],
-        regexec(layer_pattern, layer_names[i])
+        layer_name,
+        regexec(layer_pattern, layer_name)
       )[[1L]]
     }
 
-    inferred_year <- if (length(layer_match)) as.integer(layer_match[2L]) else archive_year
-    recorded_year <- layer[["issue_year"]]
-    if (is.null(recorded_year)) {
-      recorded_year <- rep(NA_integer_, nrow(layer))
-    }
-    if (!is.integer(recorded_year)) {
-      recorded_year <- as.integer(as.character(recorded_year))
-    }
-    recorded_year[is.na(recorded_year)] <- inferred_year
-    layer$issue_year <- recorded_year
+    member_years <- fude_mb_years(layer_name)
+    issue_years <- c(
+      as.integer(layer_match[2L]), member_years[["issue_year"]], archive_years[["issue_year"]]
+    )
+    reference_years <- c(rcom_year, member_years[["rcom_year"]], archive_years[["rcom_year"]])
 
-    codes <- layer[["local_government_cd"]]
-    if (is.null(codes)) {
-      codes <- rep(NA_character_, nrow(layer))
+    recorded_issue <- layer[["issue_year"]]
+    recorded_reference <- layer[["rcom_year"]]
+    if (!is.null(archive_name) && !is.na(member_years[["issue_year"]])) {
+      warn_fude_year_conflict("issue_year", c(as.character(unique(recorded_issue)), issue_years), layer_name)
+      warn_fude_year_conflict("rcom_year", c(as.character(unique(recorded_reference)), reference_years), layer_name)
     }
-    codes <- as.character(codes)
+
+    layer$issue_year <- fill_missing_fude_year(recorded_issue, issue_years, nrow(layer))
+    if (!is.null(archive_name) || any(!is.na(reference_years))) {
+      layer$rcom_year <- fill_missing_fude_year(recorded_reference, reference_years, nrow(layer))
+    }
+
+    codes <- rep_len(fude_to_lg_code(layer), nrow(layer))
+    codes <- trimws(codes, whitespace = "[\\h\\v]")
 
     missing_code <- which(is.na(codes) | codes == "")
     key_column <- match("key", tolower(names(layer)))
     if (length(missing_code) && !is.na(key_column)) {
       keys <- layer[[key_column]]
-      valid_key <- missing_code[grepl("^[0-9]{10}$", keys[missing_code])]
+      valid_key <- missing_code[is_fude_key(keys[missing_code])]
       if (length(valid_key)) {
         codes[valid_key] <- modulus11(keys[valid_key])
       }
@@ -82,6 +89,45 @@ normalize_fude_layers <- function(
   }
 
   layers
+}
+
+fude_mb_years <- function(
+  name
+) {
+  if (!length(name) || is.na(name)) {
+    return(c(issue_year = NA_integer_, rcom_year = NA_integer_))
+  }
+  pattern <- "^MB0001_([0-9]{4})_([0-9]{4})_[0-9]{2}$"
+  parts <- regmatches(name, regexec(pattern, name, ignore.case = TRUE))[[1L]]
+  c(issue_year = as.integer(parts[2L]), rcom_year = as.integer(parts[3L]))
+}
+
+fill_missing_fude_year <- function(recorded, candidates, n) {
+  fallback <- candidates[!is.na(candidates)][1L]
+  if (is.null(recorded)) {
+    return(rep(fallback, n))
+  }
+  if (!is.integer(recorded) || is.factor(recorded)) {
+    recorded <- as.integer(as.character(recorded))
+  }
+  recorded[is.na(recorded)] <- fallback
+  recorded
+}
+
+warn_fude_year_conflict <- function(
+  column,
+  values,
+  layer_name
+) {
+  values <- trimws(values)
+  known <- unique(values[!is.na(values) & nzchar(values)])
+  if (length(known) > 1L) {
+    warning(
+      "Conflicting `", column, "` values for layer ", layer_name,
+      " (", paste(known, collapse = ", "), "). Using recorded values where available.",
+      call. = FALSE
+    )
+  }
 }
 
 fude_by_issue_year <- function(
@@ -120,4 +166,10 @@ transform_fude_crs <- function(
   }
 
   data
+}
+
+fude_polygon_area <- function(
+  geometry
+) {
+  sf::st_area(sf::st_transform(geometry, 6933L))
 }

@@ -57,7 +57,20 @@ boundaries by `key`. If the matched polygons and boundaries have
 different known reference years, the function warns and returns the
 matches. The same key can refer to different communities across
 reference years. An error is raised if the input has keyed polygons, but
-none of the polygons match the selected boundaries.
+none of the polygons match the selected boundaries. Selected boundary
+parts with the same `key` are dissolved before matching. Conflicting
+non-missing attributes for the same key cause an error.
+
+For polygons without community keys, `fude_split` contains the
+intersections with positive area. The `area` and `a` columns, when
+present, are recalculated for these pieces. Each original parcel in
+`fude` is assigned to the selected community with the largest overlap.
+Ties are broken by the smallest `key`.
+
+The `centroid` geometry uses the same CRS as the parcel geometry.
+Existing `point_lng` and `point_lat` values are interpreted as WGS 84
+longitude and latitude in degrees. For split parcels, the recalculated
+`point_lng` and `point_lat` are also returned in degrees.
 
 ## See also
 

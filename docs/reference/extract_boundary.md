@@ -15,8 +15,10 @@ extract_boundary(boundary, city = "", kcity = "", rcom = "", layer = FALSE)
 
 - boundary:
 
-  Agricultural community boundary data returned by
-  [`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md).
+  Boundary data returned by
+  [`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md),
+  or an [`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html)
+  object or list of such objects with ten-character region keys.
 
 - city:
 
@@ -52,7 +54,10 @@ If `layer = TRUE`, a named list of
 Names are matched using the agricultural community reference year
 (`rcom_year`) recorded in `boundary`. Use boundaries from a single
 reference year. If no reference year is recorded, the 2020 lookup is
-used for compatibility.
+used for compatibility. With no search criteria, all supplied boundaries
+are returned. For filtered searches, a coarser boundary can match when
+its region has no finer boundaries in the input. Aggregated layers
+retain a recorded year when the contributing features agree on it.
 
 ## See also
 

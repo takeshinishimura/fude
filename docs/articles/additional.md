@@ -103,10 +103,10 @@ db$fude |>
     ## # A tibble: 6 × 4
     ##   polygon_uuid                         kcity_name rcom_name rcom_romaji
     ##   <chr>                                <fct>      <fct>     <fct>      
-    ## 1 8085bc47-9af5-440f-89e9-f188d3b95746 興居島村   泊        Tomari     
-    ## 2 26920da0-b63e-4994-a9eb-175e2982fe21 興居島村   門田      Kadota     
+    ## 1 8085bc47-9af5-440f-89e9-f188d3b95746 興居島村   船越      Funakoshi  
+    ## 2 26920da0-b63e-4994-a9eb-175e2982fe21 興居島村   馬磯      Umaiso     
     ## 3 ac2e7293-6c2f-4feb-a95f-4729dc8d0aec 興居島村   由良      Yura       
-    ## 4 ea130038-7035-4cf3-b71c-091783090d74 興居島村   船越      Funakoshi  
+    ## 4 ea130038-7035-4cf3-b71c-091783090d74 興居島村   鷲ケ巣    Washigasu  
     ## 5 4aba8229-1b14-4eab-8a91-e10d9e841180 興居島村   船越      Funakoshi  
     ## 6 156a3459-25cb-494c-824f-9ba6b0fb6f23 興居島村   由良      Yura
 

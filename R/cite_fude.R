@@ -1,14 +1,20 @@
-#' Generate citation text for Fude Polygon data
+#' Generate citation text for Fude Polygon and related data
 #'
 #' @description
 #' `cite_fude()` generates citation text in Japanese and English from Fude
-#' Polygon data and related boundary data.
+#' Polygon data, agricultural community boundary data, and statistics joined by
+#' [read_ikasudb()].
 #'
 #' @param data
 #'   A data frame or a list, possibly nested, of data frames containing
-#'   `issue_year` or `boundary_data_year`. Use `list(polygons, boundaries)`
-#'   to cite both datasets together. Missing and blank years are ignored.
-#'   Supply at least one known year.
+#'   a known `issue_year` or `boundary_data_year`, or the statistics source
+#'   metadata recorded by [read_ikasudb()]. Use a list to cite multiple objects
+#'   together. Missing and blank years are ignored.
+#'
+#' @details
+#' Statistics from [MAFF's local agriculture database](https://www.maff.go.jp/j/tokei/census/shuraku_data/)
+#' are identified by their file name. The citation also includes the source
+#' data year and agricultural community reference year when available.
 #'
 #' @returns
 #'   A list with two elements: `ja` for Japanese citation text and `en` for
@@ -27,21 +33,31 @@ cite_fude <- function(
     stop("`data` must be a data frame or a list.", call. = FALSE)
   }
 
-  collect_years <- function(x, column) {
+  collect_frames <- function(x) {
     if (is.data.frame(x)) {
-      years <- trimws(as.character(x[[column]]))
-      return(years[!is.na(years) & nzchar(years)])
+      return(list(x))
     }
     if (is.list(x)) {
-      return(unlist(lapply(x, collect_years, column = column), use.names = FALSE))
+      return(unlist(lapply(x, collect_frames), recursive = FALSE, use.names = FALSE))
     }
-    character()
+    list()
   }
 
-  issue_years <- sort(unique(collect_years(data, "issue_year")))
-  boundary_years <- sort(unique(collect_years(data, "boundary_data_year")))
-  if (!length(issue_years) && !length(boundary_years)) {
-    stop("`data` must contain at least one known `issue_year` or `boundary_data_year`.", call. = FALSE)
+  frames <- collect_frames(data)
+  collect_years <- function(column) {
+    years <- unlist(lapply(frames, \(x) trimws(as.character(x[[column]]))), use.names = FALSE)
+    sort(unique(years[!is.na(years) & nzchar(years)]))
+  }
+
+  issue_years <- collect_years("issue_year")
+  boundary_years <- collect_years("boundary_data_year")
+  sources <- unique(dplyr::bind_rows(lapply(frames, attr, which = "ikasudb_sources", exact = TRUE)))
+  if (!length(issue_years) && !length(boundary_years) && !nrow(sources)) {
+    stop(
+      "`data` must contain at least one known `issue_year` or `boundary_data_year`, ",
+      "or statistics source metadata from `read_ikasudb()`.",
+      call. = FALSE
+    )
   }
 
   parts_ja <- parts_en <- character()
@@ -69,6 +85,18 @@ cite_fude <- function(
     parts_en <- c(parts_en, boundary_en)
   }
 
+  if (nrow(sources)) {
+    statistics <- format_ikasudb_citations(sources)
+    parts_ja <- c(parts_ja, statistics$ja)
+    parts_en <- c(parts_en, statistics$en)
+  }
+
+  source_text_en <- if (length(parts_en) > 2L) {
+    paste0(paste(utils::head(parts_en, -1L), collapse = ", "), ", and ", utils::tail(parts_en, 1L))
+  } else {
+    paste(parts_en, collapse = " and ")
+  }
+
   list(
     ja = paste0(
       "\u8FB2\u6797\u6C34\u7523\u7701",
@@ -76,8 +104,29 @@ cite_fude <- function(
       "\u3092\u52A0\u5DE5\u3057\u3066\u4F5C\u6210\u3002"
     ),
     en = paste0(
-      "Adapted from ", paste(parts_en, collapse = " and "),
+      "Adapted from ", source_text_en,
       ", published by the Ministry of Agriculture, Forestry and Fisheries."
+    )
+  )
+}
+
+format_ikasudb_citations <- function(
+  sources
+) {
+  has_data_year <- !is.na(sources$data_year)
+  has_reference_year <- !is.na(sources$rcom_year)
+  list(
+    ja = paste0(
+      "\u300C\u5730\u57DF\u306E\u8FB2\u696D\u3092\u898B\u3066\u30FB\u77E5\u3063\u3066\u30FB\u6D3B\u304B\u3059DB\uFF08", sources$filename,
+      ifelse(has_data_year, paste0("\u3001\u539F\u5178\u5E74\u6B21 ", sources$data_year, "\u5E74"), ""),
+      ifelse(has_reference_year, paste0("\u3001", sources$rcom_year, "\u5E74\u8FB2\u696D\u96C6\u843D\u57FA\u6E96"), ""),
+      "\uFF09\u300D"
+    ),
+    en = paste0(
+      "\"Local Agriculture Database (Ikasu DB, ", sources$filename,
+      ifelse(has_data_year, paste0(", source data year ", sources$data_year), ""),
+      ifelse(has_reference_year, paste0(", agricultural community reference year ", sources$rcom_year), ""),
+      ")\""
     )
   )
 }

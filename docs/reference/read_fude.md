@@ -45,9 +45,10 @@ read_fude(
 
 - rcom_year:
 
-  The agricultural community boundary year used in the download file
-  name. Defaults to 2025 for the default release. Supply this argument
-  when downloading another release.
+  The agricultural community reference year used in the download file
+  name and to fill missing reference years in local files. Defaults to
+  2025 for the default download. Supply this argument when downloading
+  another release.
 
 - crs:
 
@@ -66,9 +67,18 @@ read_fude(
 ## Value
 
 A named list of
-[`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html) objects.
-Missing issue years are taken from recognised layer names or, when
-available, the official archive name.
+[`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html) objects
+with `issue_year` and `rcom_year` columns.
+
+## Details
+
+Recorded years are retained. Missing issue years are taken first from
+the member name and then from the ZIP name. Missing reference years are
+taken from `rcom_year`, the member name, or the ZIP name, in that order.
+For example, `MB0001_2026_2025_38.fgb` supplies an issue year of 2026
+and a reference year of 2025 even when the enclosing ZIP has a custom
+name. When an `MB0001` member has conflicting year information, the
+function warns and applies the same precedence.
 
 ## Examples
 
@@ -76,7 +86,7 @@ available, the official archive name.
 path <- system.file("extdata", "castle.zip", package = "fude")
 d <- read_fude(path)
 #> Reading layer `2021_382019' from data source 
-#>   `/private/var/folders/34/cc5j3spj0xs23b_r3j27pcr00000gn/T/RtmpoQMqnP/file52a714c3c493/castle/2021_382019.json' 
+#>   `/private/var/folders/34/cc5j3spj0xs23b_r3j27pcr00000gn/T/RtmpYWmHYs/filebebb315e6675/castle/2021_382019.json' 
 #>   using driver `GeoJSON'
 #> Simple feature collection with 1 feature and 7 fields
 #> Geometry type: POLYGON
@@ -84,7 +94,7 @@ d <- read_fude(path)
 #> Bounding box:  xmin: 132.7653 ymin: 33.84506 xmax: 132.7662 ymax: 33.84575
 #> Geodetic CRS:  WGS 84
 #> Reading layer `2022_382019' from data source 
-#>   `/private/var/folders/34/cc5j3spj0xs23b_r3j27pcr00000gn/T/RtmpoQMqnP/file52a714c3c493/castle/2022_382019.json' 
+#>   `/private/var/folders/34/cc5j3spj0xs23b_r3j27pcr00000gn/T/RtmpYWmHYs/filebebb315e6675/castle/2022_382019.json' 
 #>   using driver `GeoJSON'
 #> Simple feature collection with 1 feature and 7 fields
 #> Geometry type: POLYGON
@@ -92,7 +102,7 @@ d <- read_fude(path)
 #> Bounding box:  xmin: 132.7653 ymin: 33.84506 xmax: 132.7662 ymax: 33.84575
 #> Geodetic CRS:  WGS 84
 #> Reading layer `2022_382078' from data source 
-#>   `/private/var/folders/34/cc5j3spj0xs23b_r3j27pcr00000gn/T/RtmpoQMqnP/file52a714c3c493/castle/2022_382078.json' 
+#>   `/private/var/folders/34/cc5j3spj0xs23b_r3j27pcr00000gn/T/RtmpYWmHYs/filebebb315e6675/castle/2022_382078.json' 
 #>   using driver `GeoJSON'
 #> Simple feature collection with 1 feature and 7 fields
 #> Geometry type: POLYGON

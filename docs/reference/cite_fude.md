@@ -1,7 +1,9 @@
-# Generate citation text for Fude Polygon data
+# Generate citation text for Fude Polygon and related data
 
 `cite_fude()` generates citation text in Japanese and English from Fude
-Polygon data and related boundary data.
+Polygon data, agricultural community boundary data, and statistics
+joined by
+[`read_ikasudb()`](https://takeshinishimura.github.io/fude/reference/read_ikasudb.md).
 
 ## Usage
 
@@ -13,15 +15,24 @@ cite_fude(data)
 
 - data:
 
-  A data frame or a list, possibly nested, of data frames containing
-  `issue_year` or `boundary_data_year`. Use `list(polygons, boundaries)`
-  to cite both datasets together. Missing and blank years are ignored.
-  Supply at least one known year.
+  A data frame or a list, possibly nested, of data frames containing a
+  known `issue_year` or `boundary_data_year`, or the statistics source
+  metadata recorded by
+  [`read_ikasudb()`](https://takeshinishimura.github.io/fude/reference/read_ikasudb.md).
+  Use a list to cite multiple objects together. Missing and blank years
+  are ignored.
 
 ## Value
 
 A list with two elements: `ja` for Japanese citation text and `en` for
 English citation text.
+
+## Details
+
+Statistics from [MAFF's local agriculture
+database](https://www.maff.go.jp/j/tokei/census/shuraku_data/) are
+identified by their file name. The citation also includes the source
+data year and agricultural community reference year when available.
 
 ## Examples
 

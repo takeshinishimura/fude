@@ -174,7 +174,7 @@ Japanese names.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dn</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "polygon_uuid"        "land_type"           "issue_year"         </span></span>
 <span><span class="co">## [4] "point_lng"           "point_lat"           "key"                </span></span>
-<span><span class="co">## [7] "geometry"            "local_government_cd" "rcom_year"</span></span></code></pre>
+<span><span class="co">## [7] "geometry"            "rcom_year"           "local_government_cd"</span></span></code></pre>
 <p>For prefecture-level FlatGeobuf layers, <code><a href="../reference/rename_fude.html">rename_fude()</a></code>
 replaces the prefecture code with the prefecture name.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
@@ -326,80 +326,82 @@ work with.</p>
 <span><span class="co">## <span style="color: #949494;">#   x &lt;dbl&gt;, y &lt;dbl&gt;</span></span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $rcom_union</span></span>
-<span><span class="co">## Simple feature collection with 1 feature and 2 fields</span></span>
+<span><span class="co">## Simple feature collection with 1 feature and 4 fields</span></span>
 <span><span class="co">## Geometry type: POLYGON</span></span>
 <span><span class="co">## Dimension:     XY</span></span>
 <span><span class="co">## Bounding box:  xmin: 132.653 ymin: 33.87033 xmax: 132.7028 ymax: 33.92698</span></span>
 <span><span class="co">## Geodetic CRS:  JGD2000</span></span>
-<span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 3</span></span></span>
-<span><span class="co">##                                                             geometry     x     y</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">*</span>                                                      <span style="color: #949494; font-style: italic;">&lt;POLYGON [°]&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> ((132.6829 33.90231, 132.6832 33.9023, 132.6832 33.90231, 132.683…  133.  33.9</span></span>
+<span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 5</span></span></span>
+<span><span class="co">##                                geometry     x     y rcom_year boundary_data_year</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">*</span>                         <span style="color: #949494; font-style: italic;">&lt;POLYGON [°]&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> ((132.6829 33.90231, 132.6832 33.902…  133.  33.9      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $kcity</span></span>
-<span><span class="co">## Simple feature collection with 266 features and 11 fields</span></span>
+<span><span class="co">## Simple feature collection with 266 features and 13 fields</span></span>
 <span><span class="co">## Geometry type: GEOMETRY</span></span>
 <span><span class="co">## Dimension:     XY</span></span>
 <span><span class="co">## Bounding box:  xmin: 132.0123 ymin: 32.88498 xmax: 133.6928 ymax: 34.30165</span></span>
 <span><span class="co">## Geodetic CRS:  JGD2000</span></span>
-<span><span class="co">## <span style="color: #949494;"># A tibble: 266 × 12</span></span></span>
-<span><span class="co">##    key        pref_name city_name kcity_name pref_kana  city_kana  pref_romaji</span></span>
-<span><span class="co">##  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 1</span> 3820101000 愛媛県    松山市    松山市     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 2</span> 3820102000 愛媛県    松山市    興居島村   えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> 3820103000 愛媛県    松山市    余土村     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> 3820104000 愛媛県    松山市    浮穴村     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 5</span> 3820105000 愛媛県    松山市    久米村     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 6</span> 3820106000 愛媛県    松山市    湯山村     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 7</span> 3820107000 愛媛県    松山市    五明村     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 8</span> 3820108000 愛媛県    松山市    伊台村     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 9</span> 3820109000 愛媛県    松山市    小野村     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">10</span> 3820110000 愛媛県    松山市    石井村     えひめけん まつやまし Ehime      </span></span>
+<span><span class="co">## <span style="color: #949494;"># A tibble: 266 × 14</span></span></span>
+<span><span class="co">##    key     rcom_year boundary_data_year pref_name city_name kcity_name pref_kana</span></span>
+<span><span class="co">##  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 1</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    松山市     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 2</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    興居島村   えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    余土村     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    浮穴村     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 5</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    久米村     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 6</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    湯山村     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 7</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    五明村     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 8</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    伊台村     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 9</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    小野村     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">10</span> 382011…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    石井村     えひめけん……</span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 256 more rows</span></span></span>
-<span><span class="co">## <span style="color: #949494;"># ℹ 5 more variables: city_romaji &lt;fct&gt;, geometry &lt;GEOMETRY [°]&gt;, fill &lt;fct&gt;,</span></span></span>
-<span><span class="co">## <span style="color: #949494;">#   x &lt;dbl&gt;, y &lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #949494;"># ℹ 7 more variables: city_kana &lt;fct&gt;, pref_romaji &lt;fct&gt;, city_romaji &lt;fct&gt;,</span></span></span>
+<span><span class="co">## <span style="color: #949494;">#   geometry &lt;GEOMETRY [°]&gt;, fill &lt;fct&gt;, x &lt;dbl&gt;, y &lt;dbl&gt;</span></span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $city</span></span>
-<span><span class="co">## Simple feature collection with 20 features and 10 fields</span></span>
+<span><span class="co">## Simple feature collection with 20 features and 12 fields</span></span>
 <span><span class="co">## Geometry type: GEOMETRY</span></span>
 <span><span class="co">## Dimension:     XY</span></span>
 <span><span class="co">## Bounding box:  xmin: 132.0123 ymin: 32.88498 xmax: 133.6928 ymax: 34.30165</span></span>
 <span><span class="co">## Geodetic CRS:  JGD2000</span></span>
-<span><span class="co">## <span style="color: #949494;"># A tibble: 20 × 11</span></span></span>
-<span><span class="co">##    key        pref_name city_name  pref_kana  city_kana  pref_romaji city_romaji</span></span>
-<span><span class="co">##  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 1</span> 3820100000 愛媛県    松山市     えひめけん まつやまし Ehime       Matsuyama  </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 2</span> 3820200000 愛媛県    今治市     えひめけん いまばりし Ehime       Imabari    </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> 3820300000 愛媛県    宇和島市   えひめけん うわじまし Ehime       Uwajima    </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> 3820400000 愛媛県    八幡浜市   えひめけん やわたはまし…… Ehime       Yawatahama </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 5</span> 3820500000 愛媛県    新居浜市   えひめけん にいはまし Ehime       Niihama    </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 6</span> 3820600000 愛媛県    西条市     えひめけん さいじょうし…… Ehime       Saijo      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 7</span> 3820700000 愛媛県    大洲市     えひめけん おおずし   Ehime       Ozu        </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 8</span> 3821000000 愛媛県    伊予市     えひめけん いよし     Ehime       Iyo        </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 9</span> 3821300000 愛媛県    四国中央市 えひめけん しこくちゅうおうし… Ehime       Shikokuchuo</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">10</span> 3821400000 愛媛県    西予市     えひめけん せいよし   Ehime       Seiyo      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">11</span> 3821500000 愛媛県    東温市     えひめけん とうおんし Ehime       Toon       </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">12</span> 3835600000 愛媛県    上島町     えひめけん かみじまちょう…… Ehime       Kamijima   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">13</span> 3838600000 愛媛県    久万高原町 えひめけん くまこうげんちょう… Ehime       Kumakogen  </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">14</span> 3840100000 愛媛県    松前町     えひめけん まさきちょう…… Ehime       Matsumae   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">15</span> 3840200000 愛媛県    砥部町     えひめけん とべちょう Ehime       Tobe       </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">16</span> 3842200000 愛媛県    内子町     えひめけん うちこちょう…… Ehime       Uchiko     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">17</span> 3844200000 愛媛県    伊方町     えひめけん いかたちょう…… Ehime       Ikata      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">18</span> 3848400000 愛媛県    松野町     えひめけん まつのちょう…… Ehime       Matsuno    </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">19</span> 3848800000 愛媛県    鬼北町     えひめけん きほくちょう…… Ehime       Kihoku     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">20</span> 3850600000 愛媛県    愛南町     えひめけん あいなんちょう…… Ehime       Ainan      </span></span>
-<span><span class="co">## <span style="color: #949494;"># ℹ 4 more variables: geometry &lt;GEOMETRY [°]&gt;, fill &lt;fct&gt;, x &lt;dbl&gt;, y &lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #949494;"># A tibble: 20 × 13</span></span></span>
+<span><span class="co">##    key      rcom_year boundary_data_year pref_name city_name pref_kana city_kana</span></span>
+<span><span class="co">##  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 1</span> 3820100…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    えひめけん…… まつやまし……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 2</span> 3820200…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    今治市    えひめけん…… いまばりし……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> 3820300…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    宇和島市  えひめけん…… うわじまし……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> 3820400…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    八幡浜市  えひめけん…… やわたはまし……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 5</span> 3820500…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    新居浜市  えひめけん…… にいはまし……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 6</span> 3820600…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    西条市    えひめけん…… さいじょうし……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 7</span> 3820700…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    大洲市    えひめけん…… おおずし </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 8</span> 3821000…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    伊予市    えひめけん…… いよし   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 9</span> 3821300…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    四国中央市…… えひめけん…… しこくちゅうおう…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">10</span> 3821400…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    西予市    えひめけん…… せいよし </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">11</span> 3821500…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    東温市    えひめけん…… とうおんし……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">12</span> 3835600…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    上島町    えひめけん…… かみじまちょう……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">13</span> 3838600…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    久万高原町…… えひめけん…… くまこうげんちょ…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">14</span> 3840100…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松前町    えひめけん…… まさきちょう……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">15</span> 3840200…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    砥部町    えひめけん…… とべちょう……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">16</span> 3842200…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    内子町    えひめけん…… うちこちょう……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">17</span> 3844200…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    伊方町    えひめけん…… いかたちょう……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">18</span> 3848400…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松野町    えひめけん…… まつのちょう……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">19</span> 3848800…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    鬼北町    えひめけん…… きほくちょう……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">20</span> 3850600…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    愛南町    えひめけん…… あいなんちょう……</span></span>
+<span><span class="co">## <span style="color: #949494;"># ℹ 6 more variables: pref_romaji &lt;fct&gt;, city_romaji &lt;fct&gt;,</span></span></span>
+<span><span class="co">## <span style="color: #949494;">#   geometry &lt;GEOMETRY [°]&gt;, fill &lt;fct&gt;, x &lt;dbl&gt;, y &lt;dbl&gt;</span></span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $pref</span></span>
-<span><span class="co">## Simple feature collection with 1 feature and 6 fields</span></span>
+<span><span class="co">## Simple feature collection with 1 feature and 8 fields</span></span>
 <span><span class="co">## Geometry type: MULTIPOLYGON</span></span>
 <span><span class="co">## Dimension:     XY</span></span>
 <span><span class="co">## Bounding box:  xmin: 132.0123 ymin: 32.88498 xmax: 133.6928 ymax: 34.30165</span></span>
 <span><span class="co">## Geodetic CRS:  JGD2000</span></span>
-<span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 7</span></span></span>
-<span><span class="co">##   pref                      geometry pref_name pref_kana pref_romaji     x     y</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;MULTIPOLYGON [°]&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> 38    (((132.3561 33.51534, 132.3… 愛媛県    えひめけん…… Ehime        133.  33.6</span></span></code></pre>
+<span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 9</span></span></span>
+<span><span class="co">##   pref  rcom_year boundary_data_year                          geometry pref_name</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;MULTIPOLYGON [°]&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> 38         <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 (((132.3561 33.51534, 132.3561 3… 愛媛県   </span></span>
+<span><span class="co">## <span style="color: #949494;"># ℹ 4 more variables: pref_kana &lt;chr&gt;, pref_romaji &lt;chr&gt;, x &lt;dbl&gt;, y &lt;dbl&gt;</span></span></span></code></pre>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dbn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/combine_fude.html">combine_fude</a></span><span class="op">(</span><span class="va">dn</span>, <span class="va">b</span>, city <span class="op">=</span> <span class="st">"松山市"</span>, rcom <span class="op">=</span> <span class="st">"由良|北浦|鷲ケ巣|門田|馬磯|泊|御手洗|船越"</span><span class="op">)</span></span>
 <span><span class="va">dbn</span></span></code></pre></div>
@@ -424,8 +426,8 @@ work with.</p>
 <span><span class="co">## <span style="color: #BCBCBC;"> 9</span> 2aeb9259-5354-4b6e-9224-2a21c…       200       <span style="text-decoration: underline;">2</span>026      133.      33.9 3820…</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">10</span> bd6ea129-4750-4dce-801f-1ab95…       200       <span style="text-decoration: underline;">2</span>026      133.      33.9 3820…</span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 1,556 more rows</span></span></span>
-<span><span class="co">## <span style="color: #949494;"># ℹ 22 more variables: geometry &lt;MULTIPOLYGON [°]&gt;, local_government_cd &lt;chr&gt;,</span></span></span>
-<span><span class="co">## <span style="color: #949494;">#   rcom_year &lt;int&gt;, pref &lt;chr&gt;, city &lt;chr&gt;, kcity &lt;chr&gt;, rcom &lt;chr&gt;,</span></span></span>
+<span><span class="co">## <span style="color: #949494;"># ℹ 22 more variables: geometry &lt;MULTIPOLYGON [°]&gt;, rcom_year &lt;int&gt;,</span></span></span>
+<span><span class="co">## <span style="color: #949494;">#   local_government_cd &lt;chr&gt;, pref &lt;chr&gt;, city &lt;chr&gt;, kcity &lt;chr&gt;, rcom &lt;chr&gt;,</span></span></span>
 <span><span class="co">## <span style="color: #949494;">#   pref_name &lt;fct&gt;, city_name &lt;fct&gt;, kcity_name &lt;fct&gt;, rcom_name &lt;fct&gt;,</span></span></span>
 <span><span class="co">## <span style="color: #949494;">#   pref_kana &lt;fct&gt;, city_kana &lt;fct&gt;, rcom_kana &lt;fct&gt;, pref_romaji &lt;fct&gt;,</span></span></span>
 <span><span class="co">## <span style="color: #949494;">#   city_romaji &lt;fct&gt;, rcom_romaji &lt;fct&gt;, hinintei &lt;dbl&gt;,</span></span></span>
@@ -454,80 +456,82 @@ work with.</p>
 <span><span class="co">## <span style="color: #949494;">#   x &lt;dbl&gt;, y &lt;dbl&gt;</span></span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $rcom_union</span></span>
-<span><span class="co">## Simple feature collection with 1 feature and 2 fields</span></span>
+<span><span class="co">## Simple feature collection with 1 feature and 4 fields</span></span>
 <span><span class="co">## Geometry type: POLYGON</span></span>
 <span><span class="co">## Dimension:     XY</span></span>
 <span><span class="co">## Bounding box:  xmin: 132.653 ymin: 33.87033 xmax: 132.7028 ymax: 33.92698</span></span>
 <span><span class="co">## Geodetic CRS:  JGD2000</span></span>
-<span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 3</span></span></span>
-<span><span class="co">##                                                             geometry     x     y</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">*</span>                                                      <span style="color: #949494; font-style: italic;">&lt;POLYGON [°]&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> ((132.6829 33.90231, 132.6832 33.9023, 132.6832 33.90231, 132.683…  133.  33.9</span></span>
+<span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 5</span></span></span>
+<span><span class="co">##                                geometry     x     y rcom_year boundary_data_year</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">*</span>                         <span style="color: #949494; font-style: italic;">&lt;POLYGON [°]&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> ((132.6829 33.90231, 132.6832 33.902…  133.  33.9      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $kcity</span></span>
-<span><span class="co">## Simple feature collection with 266 features and 11 fields</span></span>
+<span><span class="co">## Simple feature collection with 266 features and 13 fields</span></span>
 <span><span class="co">## Geometry type: GEOMETRY</span></span>
 <span><span class="co">## Dimension:     XY</span></span>
 <span><span class="co">## Bounding box:  xmin: 132.0123 ymin: 32.88498 xmax: 133.6928 ymax: 34.30165</span></span>
 <span><span class="co">## Geodetic CRS:  JGD2000</span></span>
-<span><span class="co">## <span style="color: #949494;"># A tibble: 266 × 12</span></span></span>
-<span><span class="co">##    key        pref_name city_name kcity_name pref_kana  city_kana  pref_romaji</span></span>
-<span><span class="co">##  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 1</span> 3820101000 愛媛県    松山市    松山市     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 2</span> 3820102000 愛媛県    松山市    興居島村   えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> 3820103000 愛媛県    松山市    余土村     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> 3820104000 愛媛県    松山市    浮穴村     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 5</span> 3820105000 愛媛県    松山市    久米村     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 6</span> 3820106000 愛媛県    松山市    湯山村     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 7</span> 3820107000 愛媛県    松山市    五明村     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 8</span> 3820108000 愛媛県    松山市    伊台村     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 9</span> 3820109000 愛媛県    松山市    小野村     えひめけん まつやまし Ehime      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">10</span> 3820110000 愛媛県    松山市    石井村     えひめけん まつやまし Ehime      </span></span>
+<span><span class="co">## <span style="color: #949494;"># A tibble: 266 × 14</span></span></span>
+<span><span class="co">##    key     rcom_year boundary_data_year pref_name city_name kcity_name pref_kana</span></span>
+<span><span class="co">##  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 1</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    松山市     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 2</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    興居島村   えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    余土村     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    浮穴村     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 5</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    久米村     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 6</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    湯山村     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 7</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    五明村     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 8</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    伊台村     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 9</span> 382010…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    小野村     えひめけん……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">10</span> 382011…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    石井村     えひめけん……</span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 256 more rows</span></span></span>
-<span><span class="co">## <span style="color: #949494;"># ℹ 5 more variables: city_romaji &lt;fct&gt;, geometry &lt;GEOMETRY [°]&gt;, fill &lt;fct&gt;,</span></span></span>
-<span><span class="co">## <span style="color: #949494;">#   x &lt;dbl&gt;, y &lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #949494;"># ℹ 7 more variables: city_kana &lt;fct&gt;, pref_romaji &lt;fct&gt;, city_romaji &lt;fct&gt;,</span></span></span>
+<span><span class="co">## <span style="color: #949494;">#   geometry &lt;GEOMETRY [°]&gt;, fill &lt;fct&gt;, x &lt;dbl&gt;, y &lt;dbl&gt;</span></span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $city</span></span>
-<span><span class="co">## Simple feature collection with 20 features and 10 fields</span></span>
+<span><span class="co">## Simple feature collection with 20 features and 12 fields</span></span>
 <span><span class="co">## Geometry type: GEOMETRY</span></span>
 <span><span class="co">## Dimension:     XY</span></span>
 <span><span class="co">## Bounding box:  xmin: 132.0123 ymin: 32.88498 xmax: 133.6928 ymax: 34.30165</span></span>
 <span><span class="co">## Geodetic CRS:  JGD2000</span></span>
-<span><span class="co">## <span style="color: #949494;"># A tibble: 20 × 11</span></span></span>
-<span><span class="co">##    key        pref_name city_name  pref_kana  city_kana  pref_romaji city_romaji</span></span>
-<span><span class="co">##  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 1</span> 3820100000 愛媛県    松山市     えひめけん まつやまし Ehime       Matsuyama  </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 2</span> 3820200000 愛媛県    今治市     えひめけん いまばりし Ehime       Imabari    </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> 3820300000 愛媛県    宇和島市   えひめけん うわじまし Ehime       Uwajima    </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> 3820400000 愛媛県    八幡浜市   えひめけん やわたはまし…… Ehime       Yawatahama </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 5</span> 3820500000 愛媛県    新居浜市   えひめけん にいはまし Ehime       Niihama    </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 6</span> 3820600000 愛媛県    西条市     えひめけん さいじょうし…… Ehime       Saijo      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 7</span> 3820700000 愛媛県    大洲市     えひめけん おおずし   Ehime       Ozu        </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 8</span> 3821000000 愛媛県    伊予市     えひめけん いよし     Ehime       Iyo        </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 9</span> 3821300000 愛媛県    四国中央市 えひめけん しこくちゅうおうし… Ehime       Shikokuchuo</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">10</span> 3821400000 愛媛県    西予市     えひめけん せいよし   Ehime       Seiyo      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">11</span> 3821500000 愛媛県    東温市     えひめけん とうおんし Ehime       Toon       </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">12</span> 3835600000 愛媛県    上島町     えひめけん かみじまちょう…… Ehime       Kamijima   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">13</span> 3838600000 愛媛県    久万高原町 えひめけん くまこうげんちょう… Ehime       Kumakogen  </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">14</span> 3840100000 愛媛県    松前町     えひめけん まさきちょう…… Ehime       Matsumae   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">15</span> 3840200000 愛媛県    砥部町     えひめけん とべちょう Ehime       Tobe       </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">16</span> 3842200000 愛媛県    内子町     えひめけん うちこちょう…… Ehime       Uchiko     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">17</span> 3844200000 愛媛県    伊方町     えひめけん いかたちょう…… Ehime       Ikata      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">18</span> 3848400000 愛媛県    松野町     えひめけん まつのちょう…… Ehime       Matsuno    </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">19</span> 3848800000 愛媛県    鬼北町     えひめけん きほくちょう…… Ehime       Kihoku     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">20</span> 3850600000 愛媛県    愛南町     えひめけん あいなんちょう…… Ehime       Ainan      </span></span>
-<span><span class="co">## <span style="color: #949494;"># ℹ 4 more variables: geometry &lt;GEOMETRY [°]&gt;, fill &lt;fct&gt;, x &lt;dbl&gt;, y &lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #949494;"># A tibble: 20 × 13</span></span></span>
+<span><span class="co">##    key      rcom_year boundary_data_year pref_name city_name pref_kana city_kana</span></span>
+<span><span class="co">##  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 1</span> 3820100…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松山市    えひめけん…… まつやまし……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 2</span> 3820200…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    今治市    えひめけん…… いまばりし……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> 3820300…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    宇和島市  えひめけん…… うわじまし……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> 3820400…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    八幡浜市  えひめけん…… やわたはまし……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 5</span> 3820500…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    新居浜市  えひめけん…… にいはまし……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 6</span> 3820600…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    西条市    えひめけん…… さいじょうし……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 7</span> 3820700…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    大洲市    えひめけん…… おおずし </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 8</span> 3821000…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    伊予市    えひめけん…… いよし   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 9</span> 3821300…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    四国中央市…… えひめけん…… しこくちゅうおう…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">10</span> 3821400…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    西予市    えひめけん…… せいよし </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">11</span> 3821500…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    東温市    えひめけん…… とうおんし……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">12</span> 3835600…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    上島町    えひめけん…… かみじまちょう……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">13</span> 3838600…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    久万高原町…… えひめけん…… くまこうげんちょ…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">14</span> 3840100…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松前町    えひめけん…… まさきちょう……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">15</span> 3840200…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    砥部町    えひめけん…… とべちょう……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">16</span> 3842200…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    内子町    えひめけん…… うちこちょう……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">17</span> 3844200…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    伊方町    えひめけん…… いかたちょう……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">18</span> 3848400…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    松野町    えひめけん…… まつのちょう……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">19</span> 3848800…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    鬼北町    えひめけん…… きほくちょう……</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">20</span> 3850600…      <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 愛媛県    愛南町    えひめけん…… あいなんちょう……</span></span>
+<span><span class="co">## <span style="color: #949494;"># ℹ 6 more variables: pref_romaji &lt;fct&gt;, city_romaji &lt;fct&gt;,</span></span></span>
+<span><span class="co">## <span style="color: #949494;">#   geometry &lt;GEOMETRY [°]&gt;, fill &lt;fct&gt;, x &lt;dbl&gt;, y &lt;dbl&gt;</span></span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $pref</span></span>
-<span><span class="co">## Simple feature collection with 1 feature and 6 fields</span></span>
+<span><span class="co">## Simple feature collection with 1 feature and 8 fields</span></span>
 <span><span class="co">## Geometry type: MULTIPOLYGON</span></span>
 <span><span class="co">## Dimension:     XY</span></span>
 <span><span class="co">## Bounding box:  xmin: 132.0123 ymin: 32.88498 xmax: 133.6928 ymax: 34.30165</span></span>
 <span><span class="co">## Geodetic CRS:  JGD2000</span></span>
-<span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 7</span></span></span>
-<span><span class="co">##   pref                      geometry pref_name pref_kana pref_romaji     x     y</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;MULTIPOLYGON [°]&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> 38    (((132.3561 33.51534, 132.3… 愛媛県    えひめけん…… Ehime        133.  33.6</span></span></code></pre>
+<span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 9</span></span></span>
+<span><span class="co">##   pref  rcom_year boundary_data_year                          geometry pref_name</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;MULTIPOLYGON [°]&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> 38         <span style="text-decoration: underline;">2</span>025               <span style="text-decoration: underline;">2</span>025 (((132.3561 33.51534, 132.3561 3… 愛媛県   </span></span>
+<span><span class="co">## <span style="color: #949494;"># ℹ 4 more variables: pref_kana &lt;chr&gt;, pref_romaji &lt;chr&gt;, x &lt;dbl&gt;, y &lt;dbl&gt;</span></span></span></code></pre>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

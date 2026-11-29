@@ -2,15 +2,15 @@
 % Please edit documentation in R/cite_fude.R
 \name{cite_fude}
 \alias{cite_fude}
-\title{Generate citation text for Fude Polygon data}
+\title{Generate citation text for Fude Polygon and related data}
 \usage{
 cite_fude(data)
 }
 \arguments{
 \item{data}{A data frame or a list, possibly nested, of data frames containing
-\code{issue_year} or \code{boundary_data_year}. Use \code{list(polygons, boundaries)}
-to cite both datasets together. Missing and blank years are ignored.
-Supply at least one known year.}
+a known \code{issue_year} or \code{boundary_data_year}, or the statistics source
+metadata recorded by \code{\link[=read_ikasudb]{read_ikasudb()}}. Use a list to cite multiple objects
+together. Missing and blank years are ignored.}
 }
 \value{
 A list with two elements: \code{ja} for Japanese citation text and \code{en} for
@@ -18,7 +18,13 @@ English citation text.
 }
 \description{
 \code{cite_fude()} generates citation text in Japanese and English from Fude
-Polygon data and related boundary data.
+Polygon data, agricultural community boundary data, and statistics joined by
+\code{\link[=read_ikasudb]{read_ikasudb()}}.
+}
+\details{
+Statistics from \href{https://www.maff.go.jp/j/tokei/census/shuraku_data/}{MAFF's local agriculture database}
+are identified by their file name. The citation also includes the source
+data year and agricultural community reference year when available.
 }
 \examples{
 polygons <- data.frame(issue_year = 2026L)

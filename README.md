@@ -214,6 +214,7 @@ ggplot(map_data) +
 
 <img src="man/figures/README-ikasu-1.png" alt="" width="100%" />
 
-*Source*: \`Adapted from “Agricultural Community Boundary Data (FY
-2020)”, published by the Ministry of Agriculture, Forestry and
-Fisheries.
+*Source*: Adapted from “Agricultural Community Boundary Data (FY 2020)”
+and “Local Agriculture Database (Ikasu DB, IA0001_2023_2020_38.xlsx,
+source data year 2023, agricultural community reference year 2020)”,
+published by the Ministry of Agriculture, Forestry and Fisheries.

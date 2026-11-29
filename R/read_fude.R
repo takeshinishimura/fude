@@ -22,9 +22,9 @@
 #'   The Fude Polygon data year used in the download file name.
 #'   Defaults to 2026 when downloading.
 #' @param rcom_year
-#'   The agricultural community boundary year used in the download file name.
-#'   Defaults to 2025 for the default release. Supply this argument when
-#'   downloading another release.
+#'   The agricultural community reference year used in the download file name
+#'   and to fill missing reference years in local files. Defaults to 2025 for
+#'   the default download. Supply this argument when downloading another release.
 #' @param crs
 #'   Coordinate reference system to transform the output layers to. If `NULL`, the
 #'   original CRS is kept.
@@ -34,9 +34,17 @@
 #' @param quiet
 #'   Logical. If `TRUE`, suppress messages during download and reading.
 #'
+#' @details
+#' Recorded years are retained. Missing issue years are taken first from the
+#' member name and then from the ZIP name. Missing reference years are taken
+#' from `rcom_year`, the member name, or the ZIP name, in that order. For example,
+#' `MB0001_2026_2025_38.fgb` supplies an issue year of 2026 and a reference year
+#' of 2025 even when the enclosing ZIP has a custom name. When an `MB0001`
+#' member has conflicting year information, the function warns and applies
+#' the same precedence.
+#'
 #' @returns
-#'   A named list of [sf::sf()] objects. Missing issue years are taken from
-#'   recognised layer names or, when available, the official archive name.
+#'   A named list of [sf::sf()] objects with `issue_year` and `rcom_year` columns.
 #'
 #' @examples
 #' path <- system.file("extdata", "castle.zip", package = "fude")
@@ -81,16 +89,7 @@ read_fude <- function(
     stop(path, " is not a ZIP file.")
   }
 
-  archive_pattern <- "^MB0001_([0-9]{4})_([0-9]{4})_[0-9]{2}\\.zip(\\.001)?$"
-  archive_match <- regmatches(
-    basename(path),
-    regexec(archive_pattern, basename(path), ignore.case = TRUE)
-  )[[1L]]
-  archive_year <- if (length(archive_match)) as.integer(archive_match[2L]) else NA_integer_
-
-  if (is.null(rcom_year)) {
-    rcom_year <- if (length(archive_match)) as.integer(archive_match[3L]) else NA_integer_
-  }
+  archive_name <- sub("\\.zip(\\.001)?$", "", basename(path), ignore.case = TRUE)
 
   exdir <- tempfile()
   dir.create(exdir)
@@ -134,20 +133,7 @@ read_fude <- function(
   names(x) <- tools::file_path_sans_ext(basename(spatial_files))
 
   validate_fude(x)
-  x <- normalize_fude_layers(x, archive_year)
-
-  x <- lapply(
-    x,
-    \(d) {
-      if ("rcom_year" %in% names(d)) {
-        d$rcom_year <- as.integer(as.character(d$rcom_year))
-        d$rcom_year[is.na(d$rcom_year)] <- rcom_year
-      } else {
-        d$rcom_year <- rep(rcom_year, nrow(d))
-      }
-      d
-    }
-  )
+  x <- normalize_fude_layers(x, archive_name = archive_name, rcom_year = rcom_year)
 
   if (isTRUE(supplementary)) {
     x <- lapply(
@@ -202,9 +188,7 @@ read_fude <- function(
     x <- lapply(
       x,
       \(d) {
-        d$area <- sf::st_geometry(d) |>
-          sf::st_transform(crs = 6933L) |>
-          sf::st_area()
+        d$area <- fude_polygon_area(sf::st_geometry(d))
 
         d$a <- as.numeric(units::set_units(d$area, "a"))
         d

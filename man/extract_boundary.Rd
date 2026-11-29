@@ -7,7 +7,8 @@
 extract_boundary(boundary, city = "", kcity = "", rcom = "", layer = FALSE)
 }
 \arguments{
-\item{boundary}{Agricultural community boundary data returned by \code{\link[=get_boundary]{get_boundary()}}.}
+\item{boundary}{Boundary data returned by \code{\link[=get_boundary]{get_boundary()}}, or an \code{\link[sf:sf]{sf::sf()}} object or
+list of such objects with ten-character region keys.}
 
 \item{city}{A character vector of municipality names or local government codes used to
 identify target municipalities. If \code{NULL}, all municipalities are kept.}
@@ -35,6 +36,10 @@ agricultural community.
 Names are matched using the agricultural community reference year (\code{rcom_year})
 recorded in \code{boundary}. Use boundaries from a single reference year. If no
 reference year is recorded, the 2020 lookup is used for compatibility.
+With no search criteria, all supplied boundaries are returned. For filtered
+searches, a coarser boundary can match when its region has no finer boundaries
+in the input. Aggregated layers retain a recorded year when the contributing
+features agree on it.
 }
 \seealso{
 \code{\link[=get_boundary]{get_boundary()}}

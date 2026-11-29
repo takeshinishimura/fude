@@ -187,4 +187,4 @@ ggplot(map_data) +
   theme(text = element_text(family = "Hiragino Sans"))
 ```
 
-*Source*: ``r if (build_statistics_map) cite_fude(map_data)$en else ""`
+*Source*: `r if (build_statistics_map) cite_fude(map_data)$en else ""`

@@ -1,30 +1,37 @@
 normalize_fude_keys <- function(
   data,
-  source
+  source,
+  allow_missing = FALSE
 ) {
   if (!"key" %in% names(data)) {
     stop(source, " must contain a `key` column.", call. = FALSE)
   }
 
-  key <- data[["key"]]
-  if (is.list(key)) {
-    key <- vapply(
-      key,
-      \(cell) {
-        if (length(cell) != 1L || is.na(cell)) {
-          return(NA_character_)
-        }
-        if (is.numeric(cell)) format_numeric_fude_keys(cell) else as.character(cell)
-      },
-      character(1)
-    )
-  } else if (is.numeric(key)) {
-    key <- format_numeric_fude_keys(key)
+  format_key <- function(values) {
+    formatted <- if (is.numeric(values)) {
+      format_numeric_fude_keys(values)
+    } else {
+      trimws(as.character(values), whitespace = "[\\h\\v]")
+    }
+    # Keep missing input distinct from an invalid numeric key until validation.
+    formatted[is.na(values)] <- ""
+    formatted
   }
 
-  key <- trimws(as.character(key))
-  # Some official boundary keys use hyphens after the five-digit municipality code.
-  invalid <- which(is.na(key) | !grepl("^[0-9]{5}[0-9-]{5}$", key))
+  key <- data[["key"]]
+  if (is.list(key)) {
+    key <- vapply(key, \(cell) {
+      if (length(cell) != 1L) {
+        return(NA_character_)
+      }
+      format_key(cell)
+    }, character(1))
+  } else {
+    key <- format_key(key)
+  }
+
+  blank <- !is.na(key) & key == ""
+  invalid <- which(!is_fude_key(key) & !(allow_missing & blank))
   if (length(invalid)) {
     stop(
       "Expected a ten-character region `key` in ", source, " at row(s) ",
@@ -33,8 +40,14 @@ normalize_fude_keys <- function(
     )
   }
 
+  key[blank] <- NA_character_
   data$key <- key
   data
+}
+
+is_fude_key <- function(key) {
+  # Some official boundary keys use hyphens after the five-digit municipality code.
+  grepl("^[0-9]{5}[0-9-]{5}$", key)
 }
 
 format_numeric_fude_keys <- function(
@@ -60,4 +73,18 @@ assert_unique_fude_keys <- function(
     )
   }
   invisible(NULL)
+}
+
+resolve_boundary_attribute <- function(
+  col
+) {
+  values <- unique(col[!is.na(col)])
+  if (length(values) > 1L) {
+    stop(
+      "Conflicting values in `", dplyr::cur_column(), "` for key ",
+      dplyr::cur_group()[["key"]], ".",
+      call. = FALSE
+    )
+  }
+  dplyr::first(values)
 }

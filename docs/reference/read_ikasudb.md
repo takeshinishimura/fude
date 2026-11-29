@@ -43,18 +43,24 @@ read_ikasudb(boundary, path, na = c("-", "…"), zero = TRUE, rcom_year = NULL)
 ## Value
 
 An [`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html) object
-created by joining the input data to `boundary`.
+created by joining the input data to `boundary`. The `ikasudb_sources`
+attribute records the file name (without its directory), source data
+year, and community reference year for use by
+[`cite_fude()`](https://takeshinishimura.github.io/fude/reference/cite_fude.md).
+Unknown years are recorded as `NA`.
 
 ## Details
 
-In a file name such as `IA0001_2023_2020_38.xlsx`, the reference year is
-2020. An explicit `rcom_year` must agree with the year in a recognised
-file name. Supply boundaries from a single reference year. If the
-statistics and boundaries use different known reference years, the
-function warns and joins by `key`. Matching keys may refer to different
-communities across reference years. If either year is unknown, the join
-uses `key` without a year check.
+In a file name such as `IA0001_2023_2020_38.xlsx`, the source data year
+is 2023 and the agricultural community reference year is 2020. An
+explicit `rcom_year` must agree with the year in a recognised file name.
+Supply boundaries from a single reference year. If the statistics and
+boundaries use different known reference years, the function warns and
+joins by `key`. Matching keys may refer to different communities across
+reference years. If either year is unknown, the join uses `key` without
+a year check.
 
 ## See also
 
-[`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md)
+[`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md),
+[`cite_fude()`](https://takeshinishimura.github.io/fude/reference/cite_fude.md)

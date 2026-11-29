@@ -40,6 +40,18 @@ known reference years, the function warns and returns the matches. The same
 key can refer to different communities across reference years.
 An error is raised if the input has keyed polygons, but none of the polygons
 match the selected boundaries.
+Selected boundary parts with the same \code{key} are dissolved before matching.
+Conflicting non-missing attributes for the same key cause an error.
+
+For polygons without community keys, \code{fude_split} contains the intersections
+with positive area. The \code{area} and \code{a} columns, when present, are recalculated
+for these pieces. Each original parcel in \code{fude} is assigned to the selected
+community with the largest overlap. Ties are broken by the smallest \code{key}.
+
+The \code{centroid} geometry uses the same CRS as the parcel geometry. Existing
+\code{point_lng} and \code{point_lat} values are interpreted as WGS 84 longitude and
+latitude in degrees. For split parcels, the recalculated \code{point_lng} and
+\code{point_lat} are also returned in degrees.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

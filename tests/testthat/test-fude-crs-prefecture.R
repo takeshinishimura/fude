@@ -59,3 +59,24 @@ test_that("combine_fude() allows the same custom CRS and rejects missing or mism
   no_boundary_crs <- sf::st_set_crs(b, sf::NA_crs_)
   expect_error(combine_fude(no_polygon_crs, no_boundary_crs, "382078", year = 2022L), "defined CRS")
 })
+
+test_that("combine_fude() projects recorded longitude and latitude into the parcel CRS", {
+  ring <- cbind(c(132, 133, 133, 132, 132), c(33, 33, 34, 34, 33))
+  geometry <- sf::st_sfc(sf::st_polygon(list(ring)), crs = "OGC:CRS84") |>
+    sf::st_transform(3857)
+  boundary <- sf::st_sf(key = "3820701019", rcom_year = 2025L, geometry = geometry)
+  parcels <- sf::st_sf(
+    key = boundary$key, polygon_uuid = c("recorded", "computed"), rcom_year = 2025L,
+    point_lng = c(132.25, NA_real_), point_lat = c(33.25, NA_real_),
+    geometry = geometry[c(1L, 1L)]
+  )
+
+  result <- suppressMessages(combine_fude(parcels, boundary, city = "382078"))$fude
+  recorded <- sf::st_sfc(sf::st_point(c(132.25, 33.25)), crs = "OGC:CRS84")
+  expected <- c(sf::st_transform(recorded, 3857), sf::st_centroid(geometry))
+
+  expect_true(sf::st_crs(result$centroid) == sf::st_crs(result))
+  expect_equal(sf::st_coordinates(result$centroid), sf::st_coordinates(expected))
+  expect_identical(result$point_lng, parcels$point_lng)
+  expect_identical(result$point_lat, parcels$point_lat)
+})

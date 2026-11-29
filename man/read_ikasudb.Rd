@@ -23,6 +23,9 @@ statistics. If \code{NULL}, use the reference year in a recognised MAFF file nam
 }
 \value{
 An \code{\link[sf:sf]{sf::sf()}} object created by joining the input data to \code{boundary}.
+The \code{ikasudb_sources} attribute records the file name (without its
+directory), source data year, and community reference year for use by
+\code{\link[=cite_fude]{cite_fude()}}. Unknown years are recorded as \code{NA}.
 }
 \description{
 \code{read_ikasudb()} reads a shuraku Excel or CSV file provided by MAFF and joins its
@@ -31,7 +34,8 @@ must contain a unique ten-character \code{key} for each row. Numeric Excel keys
 are padded to restore the leading zero where applicable.
 }
 \details{
-In a file name such as \code{IA0001_2023_2020_38.xlsx}, the reference year is 2020.
+In a file name such as \code{IA0001_2023_2020_38.xlsx}, the source data year is
+2023 and the agricultural community reference year is 2020.
 An explicit \code{rcom_year} must agree with the year in a recognised file name.
 Supply boundaries from a single reference year. If the statistics and
 boundaries use different known reference years, the function warns and joins
@@ -39,5 +43,5 @@ by \code{key}. Matching keys may refer to different communities across reference
 years. If either year is unknown, the join uses \code{key} without a year check.
 }
 \seealso{
-\code{\link[=get_boundary]{get_boundary()}}
+\code{\link[=get_boundary]{get_boundary()}}, \code{\link[=cite_fude]{cite_fude()}}
 }

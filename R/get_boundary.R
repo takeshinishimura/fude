@@ -293,20 +293,7 @@ collapse_boundary_names <- function(
   resolved <- lookup[repeated, , drop = FALSE] |>
     dplyr::group_by(.data$key) |>
     dplyr::summarise(
-      dplyr::across(
-        dplyr::everything(),
-        \(col) {
-          values <- unique(col[!is.na(col)])
-          if (length(values) > 1L) {
-            stop(
-              "Conflicting values in `", dplyr::cur_column(), "` for key ",
-              dplyr::cur_group()[["key"]], ".",
-              call. = FALSE
-            )
-          }
-          dplyr::first(values)
-        }
-      ),
+      dplyr::across(dplyr::everything(), resolve_boundary_attribute),
       .groups = "drop"
     )
 

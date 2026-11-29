@@ -168,7 +168,10 @@ boundary_tree <- function(
     split(rows, codes)
   }
 
-  draw_tree <- function(groups, levels, indent = "") {
+  draw_tree <- function(
+    groups,
+    levels, indent = ""
+  ) {
     level <- levels[[1L]]
     next_levels <- levels[-1L]
     unlist(lapply(seq_along(groups), function(i) {

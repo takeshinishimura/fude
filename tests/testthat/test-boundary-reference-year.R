@@ -92,6 +92,44 @@ test_that("extract_boundary() and combine_fude() find new communities", {
   expect_identical(combined$rcom$key, b$key)
 })
 
+test_that("extract_boundary() matches mixed boundary levels by region", {
+  matsuyama <- reference_year_boundary("3820102001", "Matsuyama", 2025L)
+  ozu_former <- reference_year_boundary("3820701000", NA_character_, 2025L)
+  ozu_city <- reference_year_boundary("3820700000", NA_character_, 2025L)
+  imabari <- reference_year_boundary("3820200000", NA_character_, 2025L)
+
+  selected <- suppressMessages(extract_boundary(
+    list(matsuyama, ozu_former, ozu_city, imabari), city = c("382019", "382078", "382027")
+  ))
+  expect_identical(selected$key, c(matsuyama$key, imabari$key, ozu_former$key))
+
+  other <- reference_year_boundary("3820701018", "Other", 2025L)
+  expect_error(
+    extract_boundary(list(other, ozu_former, ozu_city), city = "382078", rcom = "^\u67da\u6728$"),
+    "Can't find the target boundary"
+  )
+})
+
+test_that("extract_boundary() keeps supplied keys when no filter is given", {
+  boundary <- reference_year_boundary(" 3820199998 ", "Local boundary", 2025L)
+  boundary$rcom <- NULL
+  expect_identical(suppressMessages(extract_boundary(boundary))$key, "3820199998")
+})
+
+test_that("extract_boundary() carries unambiguous years into aggregated layers", {
+  matsuyama <- reference_year_boundary("3820102001", "Matsuyama", 2025L)
+  ozu <- reference_year_boundary("3820701019", "Ozu", 2025L)
+  matsuyama$boundary_data_year <- 2025L
+  ozu$boundary_data_year <- 2026L
+
+  selected <- suppressMessages(extract_boundary(list(matsuyama, ozu), layer = TRUE))
+  expect_identical(selected$rcom_union$rcom_year, 2025L)
+  expect_identical(selected$rcom_union$boundary_data_year, NA_integer_)
+  expect_identical(selected$pref$boundary_data_year, NA_integer_)
+  expect_identical(selected$city$boundary_data_year, c(2025L, 2026L))
+  expect_identical(selected$kcity$boundary_data_year, c(2025L, 2026L))
+})
+
 test_that("combine_fude() warns and keeps matching keys across reference years", {
   b <- reference_year_boundary("3820701019", "\u67da\u6728", 2025L)
   d <- sf::st_sf(

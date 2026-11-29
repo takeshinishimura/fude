@@ -22,13 +22,27 @@ municipality names in Japanese.}
 community names in Japanese.}
 }
 \value{
-An \code{\link[sf:sf]{sf::sf()}} object containing the extracted subset.
+A data frame containing the extracted subset, returned as an \code{\link[sf:sf]{sf::sf()}}
+object for spatial input.
 }
 \description{
 \code{extract_fude()} extracts a subset of Fude Polygon data returned by
 \code{\link[=read_fude]{read_fude()}} by year, municipality, former municipality, and/or
 agricultural community.
 }
+\details{
+The community key column name is matched case-insensitively and standardized
+to \code{key}. Keys are stored as ten-character strings, with leading zeros
+restored for numeric keys and blank values treated as missing. Community
+names are looked up using each parcel's \code{rcom_year}, with 2020 used when that
+year is missing. Multiple key columns in a layer or a nonblank key with an
+invalid format cause an error.
+
+Parcels without a community key can only be filtered by municipality code.
+A warning is issued if \code{kcity} or \code{rcom} is specified and the result includes
+these parcels. Use \code{\link[=combine_fude]{combine_fude()}} with community boundaries for spatial
+matching of parcels without keys.
+}
 \seealso{
-\code{\link[=read_fude]{read_fude()}}
+\code{\link[=read_fude]{read_fude()}}, \code{\link[=combine_fude]{combine_fude()}}
 }
