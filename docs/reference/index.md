@@ -4,6 +4,8 @@
 
 - [`bind_fude()`](https://takeshinishimura.github.io/fude/reference/bind_fude.md)
   : Bind multiple Fude Polygon data objects
+- [`boundary_tree()`](https://takeshinishimura.github.io/fude/reference/boundary_tree.md)
+  : Format agricultural community boundaries as a text tree
 - [`cite_fude()`](https://takeshinishimura.github.io/fude/reference/cite_fude.md)
   : Generate citation text for Fude Polygon data
 - [`city_id_table`](https://takeshinishimura.github.io/fude/reference/city_id_table.md)

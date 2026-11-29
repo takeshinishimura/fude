@@ -21,7 +21,23 @@ test_that("saved named layers recover missing years without overwriting recorded
 
   expect_identical(extract_fude(d, year = 2022L)$polygon_uuid, "inferred")
   expect_identical(extract_fude(d, year = 2021L)$polygon_uuid, "recorded")
-  expect_identical(ls_fude(d)$local_government_cd, rep("382019", 2L))
+  summary <- ls_fude(d)
+  expect_identical(summary$local_government_cd, rep("382019", 2L))
+  expect_identical(summary$rcom_year, rep(NA_integer_, 2L))
+})
+
+test_that("ls_fude() counts known and missing reference years together", {
+  known <- data.frame(
+    polygon_uuid = c("a", "b", "c"),
+    issue_year = 2026L,
+    local_government_cd = "382019",
+    rcom_year = c("2020", "2025", "2025")
+  )
+  saved <- known[1L, setdiff(names(known), "rcom_year")]
+  result <- ls_fude(list(known, saved))
+
+  expect_identical(result$rcom_year, c(2020L, 2025L, NA_integer_))
+  expect_identical(result$n, c(1L, 2L, 1L))
 })
 
 test_that("combine_fude() applies issue years and keeps both types of polygons", {

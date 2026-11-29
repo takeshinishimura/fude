@@ -16,7 +16,7 @@ library(ggmapinset)
 library(ggrepel)
 
 d <- read_fude("~/MB0001_2026_2025_38.zip.001", quiet = TRUE, supplementary = TRUE)
-b <- get_boundary(d, path = "~", quiet = TRUE)
+b <- get_boundary(d, path = "~/ma", quiet = TRUE)
 db <- combine_fude(d, b, city = "松山", rcom = "和気|安城寺|長戸|久万ノ台")
 
 set.seed(200)
@@ -46,8 +46,11 @@ streets <- bbox |>
   osmdata::opq() |>
   osmdata::add_osm_feature(
     key = "highway", 
-    value = c("motorway", "primary", "secondary", "tertiary", "residential", 
-              "living_street", "unclassified", "service", "footway")) |>
+    value = c(
+      "motorway", "primary", "secondary", "tertiary", "residential", 
+      "living_street", "unclassified", "service", "footway"
+    )
+  ) |>
   osmdata::osmdata_sf()
 
 river <- bbox |>

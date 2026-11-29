@@ -9,7 +9,8 @@ read_boundary <- function(boundary_type, boundary_data_year, rcom_year, pref_cod
   url <- sprintf(
     ifelse(
       rcom_year %in% c(2020, 2015, 2010),
-      "https://www.machimura.maff.go.jp/shurakudata/%s/ma/MA000%s_%s_%s_%s.zip",
+#     "https://www.machimura.maff.go.jp/shurakudata/%s/ma/MA000%s_%s_%s_%s.zip",
+      "https://www.maff.go.jp/j/tokei/census/shuraku_data/%s/ma/MA000%s_%s_%s_%s.zip",
       "https://www.maff.go.jp/j/tokei/census/shuraku_data/%s/ma/MA000%s_%s_%s_%s.zip"
     ),
     rcom_year,
@@ -192,6 +193,16 @@ modulus11 <- function(data) {
   return(paste0(code5, check_digit))
 }
 
+normalize_rcom_romaji <- function(romaji) {
+  romaji <- romaji |>
+    stringi::stri_replace_all_regex("\\h*[\u3001\uff0c]\\h*", ", ") |>
+    stringi::stri_trans_general("[\\uFF01-\\uFF5E\\u3000\\u30FB] Fullwidth-Halfwidth") |>
+    chartr(old = "\u2212\u301c\u2460\u2461", new = "-~12", x = _)
+
+  # Transliteration can turn a long-vowel mark in a district number into a macron.
+  stringi::stri_replace_all_regex(romaji, "(?<=[0-9)])[\u0304\u30fc](?=[0-9(])", "-")
+}
+
 years <- c(2025, 2020, 2015, 2010)
 rcom <- setNames(vector("list", length(years)), as.character(years))
 
@@ -227,7 +238,8 @@ for (rcom_year in years){
       dplyr::mutate(
         rcom_romaji = rcom_kana |>
           stringi::stri_trans_general("any-latin") |>
-          stringi::stri_trans_totitle(),
+          stringi::stri_trans_totitle() |>
+          normalize_rcom_romaji(),
         local_government_cd = modulus11(key)
       ) |>
       dplyr::select(

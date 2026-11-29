@@ -7,7 +7,7 @@
 library(fude)
 
 d <- read_fude("~/2022_38.zip", quiet = TRUE, supplementary = TRUE)
-b <- get_boundary(d, path = "~", quiet = TRUE)
+b <- get_boundary(d, path = "~/ma", quiet = TRUE)
 
 d2 <- read_fude("~/MB0001_2026_2025_38.zip.001", quiet = TRUE)
 ```
@@ -138,49 +138,30 @@ Forestry and Fisheries, “Fude Polygon Data (released in FY 2026)” and
 
 ``` r
 
-library(data.tree)
-
-tree <- b[[1]] |>
-  filter(grepl("松山", kcity_name)) |>
-  mutate(pathString = paste(pref_name, city_name, kcity_name, rcom_name, sep = "/")) |>
-  data.tree::as.Node()
-
-tree$Do(\(x) {x$n <- if (x$isLeaf) NA_integer_ else x$count})
-data.tree::SetFormat(tree, "n", \(x) if (is.na(x)) "-" else x)
-print(tree, "n", limit = 30)
+boundary_tree(b, max_lines = 20)
 ```
 
-    ##                            levelName   n
-    ## 1  愛媛県                              1
-    ## 2   °--松山市                          1
-    ## 3       °--松山市                    108
-    ## 4           ¦--土居田                  -
-    ## 5           ¦--針田                    -
-    ## 6           ¦--小栗第１                -
-    ## 7           ¦--小栗第２                -
-    ## 8           ¦--小栗第３                -
-    ## 9           ¦--藤原第１                -
-    ## 10          ¦--藤原第２                -
-    ## 11          ¦--竹原東                  -
-    ## 12          ¦--竹原西                  -
-    ## 13          ¦--生石南                  -
-    ## 14          ¦--生石北                  -
-    ## 15          ¦--八代                    -
-    ## 16          ¦--南味酒                  -
-    ## 17          ¦--南江戸                  -
-    ## 18          ¦--朝美１                  -
-    ## 19          ¦--朝美２                  -
-    ## 20          ¦--朝美３                  -
-    ## 21          ¦--宮西                    -
-    ## 22          ¦--六軒家                  -
-    ## 23          ¦--衣山                    -
-    ## 24          ¦--萱町９                  -
-    ## 25          ¦--山越                    -
-    ## 26          ¦--姫原                    -
-    ## 27          ¦--御幸寺                  -
-    ## 28          ¦--本町９                  -
-    ## 29          ¦--本町８                  -
-    ## 30          °--... 82 nodes w/ 0 sub   -
+    ## Agricultural community boundaries (rcom_year = 2025, boundary_data_year = 2025)
+    ## └── 愛媛県 [38] Ehime / 20
+    ##     ├── 松山市 [38201] Matsuyama / 24
+    ##     │   ├── 松山市 [3820101] / 108
+    ##     │   │   ├── 土居田 [3820101001] Doida
+    ##     │   │   ├── 針田 [3820101002] Harita
+    ##     │   │   ├── 小栗第１ [3820101003] Oguridai1
+    ##     │   │   ├── 小栗第２ [3820101004] Oguridai2
+    ##     │   │   ├── 小栗第３ [3820101005] Oguridai3
+    ##     │   │   ├── 藤原第１ [3820101006] Fujiwaradai1
+    ##     │   │   ├── 藤原第２ [3820101007] Fujiwaradai2
+    ##     │   │   ├── 竹原東 [3820101008] Takewarahigashi
+    ##     │   │   ├── 竹原西 [3820101009] Takewaranishi
+    ##     │   │   ├── 生石南 [3820101010] Ikushiminami
+    ##     │   │   ├── 生石北 [3820101011] Ikushikita
+    ##     │   │   ├── 八代 [3820101012] Yashiro
+    ##     │   │   ├── 南味酒 [3820101013] Minamimisake
+    ##     │   │   ├── 南江戸 [3820101014] Minamiedo
+    ##     │   │   ├── 朝美１ [3820101015] Asami1
+    ##     │   │   ├── 朝美２ [3820101016] Asami2
+    ## ... (3570 lines omitted)
 
 ``` r
 
@@ -193,20 +174,6 @@ ggplot(data = b[[1]] |> filter(grepl("松山", kcity_name))) +
 ![](additional_files/figure-html/rcom_in_data-1.png)
 
 **出典**：農林水産省「農業集落境界データ（2025年度）」を加工して作成。
-
-``` r
-
-library(collapsibleTree)
-
-b[[1]] |>
-  filter(grepl("松山", city_name)) |>
-  distinct(pref_name, city_name, kcity_name, rcom_name) |>
-  (\(x) collapsibleTree(
-    x,
-    hierarchy = names(x),
-    root = "・"
-  ))()
-```
 
 ## Possible values for `kcity` in `combine_fude()` and `extract_boundary()`
 

@@ -10,6 +10,20 @@ reference_year_boundary <- function(key, name, year) {
   )
 }
 
+test_that("community romaji normalizes fullwidth characters and preserves accents", {
+  communities <- fude::rcom_id_table
+
+  fullwidth <- "[\u2212\u2460\u2461\u3000\u3001\u301c\u30fb\uff01-\uff5e]"
+  expect_false(any(grepl(fullwidth, communities$rcom_romaji)))
+  expect_true("Chuuou2, Chuuouchou1" %in% communities$rcom_romaji[communities$key == "0145600035"])
+  expect_true("Kamedaoomori, Jinkawa" %in% communities$rcom_romaji[communities$key == "0120203008"])
+  expect_true("Minehama(000)-(001)" %in% communities$rcom_romaji[communities$key == "0169400001"])
+  expect_true("Aokidai11-1" %in% communities$rcom_romaji[communities$key == "1120301067"])
+  expect_true("Yamahana1\uff652" %in% communities$rcom_romaji[communities$key == "0120601009"])
+  expect_true("Maeobata1ku1" %in% communities$rcom_romaji[communities$key == "3520401014"])
+  expect_true("L\u00e8 \u3005 G\u01d4" %in% communities$rcom_romaji[communities$key == "3521505011"])
+})
+
 test_that("get_boundary() checks the reference year before looking for a ZIP", {
   supported_years <- sort(unique(fude::rcom_year_id$rcom_year))
   missing_directory <- tempfile()

@@ -11,7 +11,7 @@ library(fude)
 library(dplyr)
 library(ggplot2)
 
-b1 <- get_boundary("38", rcom_year = 2020, boundary_type = 1, path = "~", quiet = TRUE)
+b1 <- get_boundary("38", rcom_year = 2020, boundary_type = 1, path = "~/ma", quiet = TRUE)
 m1 <- b1 |>
   read_ikasudb("~/IA0001_2023_2020_38.xlsx") |>
   mutate(
@@ -34,7 +34,7 @@ ggplot() +
 
 ``` r
 
-b2 <- get_boundary("38", rcom_year = 2020, boundary_type = 2, path = "~", quiet = TRUE)
+b2 <- get_boundary("38", rcom_year = 2020, boundary_type = 2, path = "~/ma", quiet = TRUE)
 m2 <- b2 |>
   read_ikasudb("~/IA0001_2023_2020_38.xlsx") |>
   mutate(
@@ -57,7 +57,7 @@ ggplot() +
 
 ``` r
 
-b3 <- get_boundary("38", rcom_year = 2020, boundary_type = 3, path = "~", quiet = TRUE)
+b3 <- get_boundary("38", rcom_year = 2020, boundary_type = 3, path = "~/ma", quiet = TRUE)
 m3 <- b3 |>
   read_ikasudb("~/IA0001_2023_2020_38.xlsx") |>
   mutate(

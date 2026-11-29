@@ -14,7 +14,7 @@ vignette: >
 library(fude)
 
 d <- read_fude("~/2022_38.zip", quiet = TRUE, supplementary = TRUE)
-b <- get_boundary(d, path = "~", quiet = TRUE)
+b <- get_boundary(d, path = "~/ma", quiet = TRUE)
 
 d2 <- read_fude("~/MB0001_2026_2025_38.zip.001", quiet = TRUE)
 ```
@@ -103,16 +103,7 @@ ggplot() +
 # Possible values for `rcom` in `combine_fude()` and `extract_boundary()`
 
 ```{r rcom_in_data, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150}
-library(data.tree)
-
-tree <- b[[1]] |>
-  filter(grepl("松山", kcity_name)) |>
-  mutate(pathString = paste(pref_name, city_name, kcity_name, rcom_name, sep = "/")) |>
-  data.tree::as.Node()
-
-tree$Do(\(x) {x$n <- if (x$isLeaf) NA_integer_ else x$count})
-data.tree::SetFormat(tree, "n", \(x) if (is.na(x)) "-" else x)
-print(tree, "n", limit = 30)
+boundary_tree(b, max_lines = 20)
 
 ggplot(data = b[[1]] |> filter(grepl("松山", kcity_name))) + 
   geom_sf(fill = NA) +
@@ -121,19 +112,6 @@ ggplot(data = b[[1]] |> filter(grepl("松山", kcity_name))) +
 ```
 
 **出典**：`r cite_fude(b)$ja`
-
-```{r rcom_in_data_tree, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150}
-library(collapsibleTree)
-
-b[[1]] |>
-  filter(grepl("松山", city_name)) |>
-  distinct(pref_name, city_name, kcity_name, rcom_name) |>
-  (\(x) collapsibleTree(
-    x,
-    hierarchy = names(x),
-    root = "・"
-  ))()
-```
 
 # Possible values for `kcity` in `combine_fude()` and `extract_boundary()`
 

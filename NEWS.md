@@ -1,5 +1,7 @@
 # fude (development version)
 
+* Added `boundary_tree()` to display the hierarchy of prefectures, municipalities, former municipalities, and agricultural communities as a text tree.
+
 # fude 0.4.2
 
 * Added support for the 2026 Fude Polygon release.

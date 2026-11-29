@@ -11,7 +11,7 @@ library(ggplot2)
 library(ggforce)
 
 d <- read_fude("~/MB0001_2026_2025_38.zip.001", quiet = TRUE, supplementary = TRUE)
-b <- get_boundary(d, path = "~", quiet = TRUE)
+b <- get_boundary(d, path = "~/ma", quiet = TRUE)
 db <- combine_fude(d, b, city = "松山市", kcity = "興居島", rcom = "^(?!釣島)")
 bbox <- sf::st_bbox(db$fude)
 ```

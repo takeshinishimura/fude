@@ -1,6 +1,15 @@
 # Changelog
 
+## fude (development version)
+
+- Added
+  [`boundary_tree()`](https://takeshinishimura.github.io/fude/reference/boundary_tree.md)
+  to display the hierarchy of prefectures, municipalities, former
+  municipalities, and agricultural communities as a text tree.
+
 ## fude 0.4.2
+
+CRAN release: 2026-11-28
 
 - Added support for the 2026 Fude Polygon release.
 - Added support for agricultural community boundaries for the 2010,

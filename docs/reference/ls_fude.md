@@ -3,8 +3,9 @@
 `ls_fude()` summarizes the contents of a Fude Polygon data object
 returned by
 [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md).
-It reports the data name, issue year, local government code, number of
-records, and corresponding prefecture and municipality names.
+It reports the data name, issue year, agricultural community reference
+year (`rcom_year`), local government code, prefecture and municipality
+names, and number of records.
 
 ## Usage
 
@@ -21,8 +22,9 @@ ls_fude(data)
 
 ## Value
 
-A data frame with one row per combination of data name, issue year, and
-local government code.
+A data frame with one row per combination of data name, issue year,
+agricultural community reference year, and local government code. An
+unavailable reference year is reported as `NA`.
 
 ## See also
 

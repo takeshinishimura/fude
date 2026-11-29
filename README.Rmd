@@ -129,6 +129,8 @@ library(ggplot2)
 
 map_data <- combine_fude(d, b, city = "松山市", rcom = "由良|北浦|鷲ケ巣|門田|馬磯|泊|御手洗|船越")
 
+boundary_tree(map_data$fude)
+
 ggplot(map_data$fude) +
   geom_sf(aes(fill = rcom_name), alpha = 0.8) +
   guides(fill = guide_legend(reverse = TRUE, title = "興居島の集落別耕地")) +

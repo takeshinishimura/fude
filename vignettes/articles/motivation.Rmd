@@ -69,7 +69,7 @@ ls_fude(dn)
 Combining Fude Polygons with agricultural community boundary data provides deeper geographical insights and makes the data much easier to work with.
 
 ```{r echo = TRUE, warning = FALSE, message = FALSE}
-b <- get_boundary(d0, path = "~", quiet = TRUE)
+b <- get_boundary(d0, path = "~/ma", quiet = TRUE)
 b
 
 db <- d0 |>
