@@ -144,17 +144,17 @@ map_data <- combine_fude(d, b, city = "松山市", rcom = "由良|北浦|鷲ケ�
 
 boundary_tree(map_data$fude)
 #> Agricultural community boundaries (rcom_year = 2025, boundary_data_year = 2025)
-#> └── 愛媛県 [38] Ehime / 1
-#>     └── 松山市 [38201] Matsuyama / 1
-#>         └── 興居島村 [3820102] / 8
-#>             ├── 御手洗 [3820102001] Mitarai
-#>             ├── 泊 [3820102002] Tomari
-#>             ├── 船越 [3820102003] Funakoshi
-#>             ├── 鷲ケ巣 [3820102005] Washigasu
-#>             ├── 由良 [3820102006] Yura
-#>             ├── 北浦 [3820102007] Kitaura
-#>             ├── 門田 [3820102008] Kadota
-#>             └── 馬磯 [3820102009] Umaiso
+#> └─ 愛媛県 [38] Ehime / 1
+#>     └─ 松山市 [38201] Matsuyama / 1
+#>         └─ 興居島村 [3820102] / 8
+#>             ├─ 御手洗 [3820102001] Mitarai
+#>             ├─ 泊 [3820102002] Tomari
+#>             ├─ 船越 [3820102003] Funakoshi
+#>             ├─ 鷲ケ巣 [3820102005] Washigasu
+#>             ├─ 由良 [3820102006] Yura
+#>             ├─ 北浦 [3820102007] Kitaura
+#>             ├─ 門田 [3820102008] Kadota
+#>             └─ 馬磯 [3820102009] Umaiso
 
 ggplot(map_data$fude) +
   geom_sf(aes(fill = rcom_name), alpha = 0.8) +
@@ -168,9 +168,9 @@ ggplot(map_data$fude) +
 
 ![](reference/figures/README-gogoshima-1.png)
 
-*Source*: Created by processing data from the Ministry of Agriculture,
-Forestry and Fisheries, “Fude Polygon Data (released in FY 2026)” and
-“Agricultural Community Boundary Data (FY 2025)”.
+*Source*: Adapted from “Fude Polygon Data (released in FY 2026)” and
+“Agricultural Community Boundary Data (FY 2025)”, published by the
+Ministry of Agriculture, Forestry and Fisheries.
 
 ### Explore the map interactively
 
@@ -206,7 +206,7 @@ b1 <- get_boundary("愛媛県", rcom_year = 2020)
 library(dplyr)
 library(ggplot2)
 
-community_stats <- b1 |>
+map_data <- b1 |>
   read_ikasudb("~/IA0001_2023_2020_38.xlsx") |>
   mutate(
     地域類型1次分類 = factor(
@@ -216,7 +216,7 @@ community_stats <- b1 |>
     )
   )
 
-ggplot(community_stats) +
+ggplot(map_data) +
   geom_sf(aes(fill = 地域類型1次分類)) +
   scale_fill_brewer(palette = "BuGn", na.translate = FALSE) +
   theme_void() +
@@ -225,6 +225,6 @@ ggplot(community_stats) +
 
 ![](reference/figures/README-ikasu-1.png)
 
-*Source*: \`Created by processing data from the Ministry of Agriculture,
-Forestry and Fisheries, “Agricultural Community Boundary Data (FY
-2020)”.
+*Source*: \`Adapted from “Agricultural Community Boundary Data (FY
+2020)”, published by the Ministry of Agriculture, Forestry and
+Fisheries.

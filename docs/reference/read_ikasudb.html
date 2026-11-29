@@ -88,9 +88,10 @@ statistics. If <code>NULL</code>, use the reference year in a recognised MAFF fi
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>In a file name such as <code>IA0001_2023_2020_38.xlsx</code>, the reference year is 2020.
 An explicit <code>rcom_year</code> must agree with the year in a recognised file name.
-Supply boundaries from a single reference year. The statistics and boundary
-reference years must match when both are known. If either year is unknown,
-the join uses <code>key</code> without a reference-year check.</p>
+Supply boundaries from a single reference year. If the statistics and
+boundaries use different known reference years, the function warns and joins
+by <code>key</code>. Matching keys may refer to different communities across reference
+years. If either year is unknown, the join uses <code>key</code> without a year check.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

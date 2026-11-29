@@ -49,10 +49,11 @@ created by joining the input data to `boundary`.
 
 In a file name such as `IA0001_2023_2020_38.xlsx`, the reference year is
 2020. An explicit `rcom_year` must agree with the year in a recognised
-file name. Supply boundaries from a single reference year. The
-statistics and boundary reference years must match when both are known.
-If either year is unknown, the join uses `key` without a reference-year
-check.
+file name. Supply boundaries from a single reference year. If the
+statistics and boundaries use different known reference years, the
+function warns and joins by `key`. Matching keys may refer to different
+communities across reference years. If either year is unknown, the join
+uses `key` without a year check.
 
 ## See also
 

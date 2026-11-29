@@ -119,10 +119,8 @@ these numeric codes into readable Japanese geographical names.</p>
 <div class="section level3">
 <h3 id="rename-the-local-government-code">Rename the local government code<a class="anchor" aria-label="anchor" href="#rename-the-local-government-code"></a>
 </h3>
-<p><strong>Note:</strong> This feature is available only for data
-obtained from GeoJSON.</p>
-<p>You can convert local government codes into Japanese municipality
-names for easier data management.</p>
+<p>You can replace municipality codes in GeoJSON layer names with
+Japanese municipality names.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rename_fude.html">rename_fude</a></span><span class="op">(</span><span class="va">d0</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">d1</span><span class="op">)</span></span></code></pre></div>
@@ -131,7 +129,8 @@ names for easier data management.</p>
 <span><span class="co">##  [9] "2022_四国中央市" "2022_西予市"     "2022_東温市"     "2022_上島町"    </span></span>
 <span><span class="co">## [13] "2022_久万高原町" "2022_松前町"     "2022_砥部町"     "2022_内子町"    </span></span>
 <span><span class="co">## [17] "2022_伊方町"     "2022_松野町"     "2022_鬼北町"     "2022_愛南町"</span></span></code></pre>
-<p>You can also rename the columns to Romaji instead of Japanese.</p>
+<p>Use <code>romaji</code> to display the municipality names in
+romaji.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d2</span> <span class="op">&lt;-</span> <span class="va">d0</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/rename_fude.html">rename_fude</a></span><span class="op">(</span>suffix <span class="op">=</span> <span class="cn">TRUE</span>, romaji <span class="op">=</span> <span class="st">"title"</span>, quiet <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
@@ -176,10 +175,15 @@ Japanese names.</p>
 <pre><code><span><span class="co">## [1] "polygon_uuid"        "land_type"           "issue_year"         </span></span>
 <span><span class="co">## [4] "point_lng"           "point_lat"           "key"                </span></span>
 <span><span class="co">## [7] "geometry"            "local_government_cd" "rcom_year"</span></span></code></pre>
+<p>For prefecture-level FlatGeobuf layers, <code><a href="../reference/rename_fude.html">rename_fude()</a></code>
+replaces the prefecture code with the prefecture name.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="../reference/rename_fude.html">rename_fude</a></span><span class="op">(</span><span class="va">dn</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] "MB0001_2026_2025_愛媛県"</span></span></code></pre>
 <div class="section level3">
 <h3 id="list-the-contents-of-fude-polygon-data-1">List the contents of Fude Polygon data<a class="anchor" aria-label="anchor" href="#list-the-contents-of-fude-polygon-data-1"></a>
 </h3>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ls_fude.html">ls_fude</a></span><span class="op">(</span><span class="va">dn</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 20 × 8</span></span></span>
 <span><span class="co">##    name             issue_year rcom_year local_government_cd pref_name city_name</span></span>
@@ -212,7 +216,7 @@ Japanese names.</p>
 <p>Combining Fude Polygons with agricultural community boundary data
 provides deeper geographical insights and makes the data much easier to
 work with.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_boundary.html">get_boundary</a></span><span class="op">(</span><span class="va">d0</span>, path <span class="op">=</span> <span class="st">"~/ma"</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">b</span></span></code></pre></div>
 <pre><code><span><span class="co">## $MA0001_2025_2025_38</span></span>
@@ -238,7 +242,7 @@ work with.</p>
 <span><span class="co">## <span style="color: #949494;"># ℹ 10 more variables: pref_kana &lt;fct&gt;, city_kana &lt;fct&gt;, rcom_kana &lt;fct&gt;,</span></span></span>
 <span><span class="co">## <span style="color: #949494;">#   pref_romaji &lt;fct&gt;, city_romaji &lt;fct&gt;, rcom_romaji &lt;fct&gt;, hinintei &lt;dbl&gt;,</span></span></span>
 <span><span class="co">## <span style="color: #949494;">#   geometry &lt;MULTIPOLYGON [°]&gt;, boundary_data_year &lt;int&gt;, rcom_year &lt;int&gt;</span></span></span></code></pre>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">db</span> <span class="op">&lt;-</span> <span class="va">d0</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="va"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span>, crs <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">st_crs</a></span><span class="op">(</span><span class="va">b</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/combine_fude.html">combine_fude</a></span><span class="op">(</span><span class="va">b</span>, city <span class="op">=</span> <span class="st">"松山市"</span>, rcom <span class="op">=</span> <span class="st">"由良|北浦|鷲ケ巣|門田|馬磯|泊|御手洗|船越"</span><span class="op">)</span></span>
@@ -396,7 +400,7 @@ work with.</p>
 <span><span class="co">##   pref                      geometry pref_name pref_kana pref_romaji     x     y</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;MULTIPOLYGON [°]&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">1</span> 38    (((132.3561 33.51534, 132.3… 愛媛県    えひめけん…… Ehime        133.  33.6</span></span></code></pre>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dbn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/combine_fude.html">combine_fude</a></span><span class="op">(</span><span class="va">dn</span>, <span class="va">b</span>, city <span class="op">=</span> <span class="st">"松山市"</span>, rcom <span class="op">=</span> <span class="st">"由良|北浦|鷲ケ巣|門田|馬磯|泊|御手洗|船越"</span><span class="op">)</span></span>
 <span><span class="va">dbn</span></span></code></pre></div>
 <pre><code><span><span class="co">## $fude</span></span>

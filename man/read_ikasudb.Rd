@@ -33,9 +33,10 @@ are padded to restore the leading zero where applicable.
 \details{
 In a file name such as \code{IA0001_2023_2020_38.xlsx}, the reference year is 2020.
 An explicit \code{rcom_year} must agree with the year in a recognised file name.
-Supply boundaries from a single reference year. The statistics and boundary
-reference years must match when both are known. If either year is unknown,
-the join uses \code{key} without a reference-year check.
+Supply boundaries from a single reference year. If the statistics and
+boundaries use different known reference years, the function warns and joins
+by \code{key}. Matching keys may refer to different communities across reference
+years. If either year is unknown, the join uses \code{key} without a year check.
 }
 \seealso{
 \code{\link[=get_boundary]{get_boundary()}}

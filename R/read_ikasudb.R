@@ -24,9 +24,10 @@
 #' @details
 #' In a file name such as `IA0001_2023_2020_38.xlsx`, the reference year is 2020.
 #' An explicit `rcom_year` must agree with the year in a recognised file name.
-#' Supply boundaries from a single reference year. The statistics and boundary
-#' reference years must match when both are known. If either year is unknown,
-#' the join uses `key` without a reference-year check.
+#' Supply boundaries from a single reference year. If the statistics and
+#' boundaries use different known reference years, the function warns and joins
+#' by `key`. Matching keys may refer to different communities across reference
+#' years. If either year is unknown, the join uses `key` without a year check.
 #'
 #' @returns
 #'   An [sf::sf()] object created by joining the input data to `boundary`.
@@ -117,10 +118,10 @@ check_ikasudb_reference_year <- function(boundary, path, rcom_year) {
   }
 
   if (length(boundary_years) && !is.null(rcom_year) && rcom_year != boundary_years[[1L]]) {
-    stop(
-      "The statistics use the ", rcom_year, " agricultural community reference year, ",
-      "but `boundary` uses ", boundary_years[[1L]], ". ",
-      "Use boundaries for the ", rcom_year, " reference year.",
+    warning(
+      "Agricultural community reference years differ. Statistics: ", rcom_year,
+      ". Boundaries: ", boundary_years[[1L]],
+      ". Joining by `key`. Matching keys may refer to different communities.",
       call. = FALSE
     )
   }

@@ -101,19 +101,19 @@ b <- data.frame(
 )
 boundary_tree(b, show_count = TRUE)
 #> Agricultural community boundaries (rcom_year = 2025, boundary_data_year = 2025)
-#> └── 愛媛県 [38] / 1
-#>     └── 松山市 [38201] / 1
-#>         └── 興居島村 [3820102] / 2
-#>             ├── 御手洗 [3820102001]
-#>             └── 泊 [3820102002]
+#> └─ 愛媛県 [38] / 1
+#>     └─ 松山市 [38201] / 1
+#>         └─ 興居島村 [3820102] / 2
+#>             ├─ 御手洗 [3820102001]
+#>             └─ 泊 [3820102002]
 boundary_tree(b, max_lines = 4)
 #> Agricultural community boundaries (rcom_year = 2025, boundary_data_year = 2025)
-#> └── 愛媛県 [38] / 1
-#>     └── 松山市 [38201] / 1
-#>         └── 興居島村 [3820102] / 2
+#> └─ 愛媛県 [38] / 1
+#>     └─ 松山市 [38201] / 1
+#>         └─ 興居島村 [3820102] / 2
 #> ... (2 lines omitted)
 boundary_tree(b["pref_name"], show_year = FALSE)
 #> Agricultural community boundaries
-#> └── 愛媛県
+#> └─ 愛媛県
 boundary_tree(b, file = tempfile(fileext = ".txt"))
 ```

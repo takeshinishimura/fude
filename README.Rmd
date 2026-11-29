@@ -170,7 +170,7 @@ b1 <- get_boundary("愛媛県", rcom_year = 2020, path = boundary_2020_dir, quie
 library(dplyr)
 library(ggplot2)
 
-community_stats <- b1 |>
+map_data <- b1 |>
   read_ikasudb("~/IA0001_2023_2020_38.xlsx") |>
   mutate(
     地域類型1次分類 = factor(
@@ -180,11 +180,11 @@ community_stats <- b1 |>
     )
   )
 
-ggplot(community_stats) +
+ggplot(map_data) +
   geom_sf(aes(fill = 地域類型1次分類)) +
   scale_fill_brewer(palette = "BuGn", na.translate = FALSE) +
   theme_void() +
   theme(text = element_text(family = "Hiragino Sans"))
 ```
 
-*Source*: ``r if (build_statistics_map) cite_fude(community_stats)$en else ""`
+*Source*: ``r if (build_statistics_map) cite_fude(map_data)$en else ""`

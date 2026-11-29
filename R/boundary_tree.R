@@ -142,9 +142,9 @@ boundary_tree <- function(
   )
   deepest_level[is.na(keys)] <- 1L
   branches <- if (ascii) {
-    c(branch = "|-- ", last = "`-- ", continuation = "|   ")
+    c(branch = "|- ", last = "`- ", continuation = "|   ")
   } else {
-    c(branch = "\u251c\u2500\u2500 ", last = "\u2514\u2500\u2500 ", continuation = "\u2502   ")
+    c(branch = "\u251c\u2500 ", last = "\u2514\u2500 ", continuation = "\u2502   ")
   }
 
   first_label <- function(column, rows) {

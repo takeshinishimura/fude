@@ -55,9 +55,9 @@ ggplot() +
   theme(legend.position = "none")
 ```
 
-**Source**: Created by processing data from the Ministry of Agriculture,
-Forestry and Fisheries, “Fude Polygon Data (released in FY 2026)” and
-“Agricultural Community Boundary Data (FY 2025)”.
+**Source**: Adapted from “Fude Polygon Data (released in FY 2026)” and
+“Agricultural Community Boundary Data (FY 2025)”, published by the
+Ministry of Agriculture, Forestry and Fisheries.
 
 ## Displaying a wide area map with `cowplot`
 

@@ -18,11 +18,11 @@ test_that("boundary_tree() shows counts by default and distinguishes same-name c
     capture_boundary_tree(boundary),
     c(
       "Agricultural community boundaries (rcom_year = 2025, boundary_data_year = 2026)",
-      "\u2514\u2500\u2500 \u611b\u5a9b\u770c [38] / 1",
-      "    \u2514\u2500\u2500 \u677e\u5c71\u5e02 [38201] / 1",
-      "        \u2514\u2500\u2500 \u8208\u5c45\u5cf6\u6751 [3820102] / 2",
-      "            \u251c\u2500\u2500 \u6cca [3820102001] Tomari",
-      "            \u2514\u2500\u2500 \u6cca [3820102002] Tomari"
+      "\u2514\u2500 \u611b\u5a9b\u770c [38] / 1",
+      "    \u2514\u2500 \u677e\u5c71\u5e02 [38201] / 1",
+      "        \u2514\u2500 \u8208\u5c45\u5cf6\u6751 [3820102] / 2",
+      "            \u251c\u2500 \u6cca [3820102001] Tomari",
+      "            \u2514\u2500 \u6cca [3820102002] Tomari"
     )
   )
 })
@@ -46,9 +46,9 @@ test_that("boundary_tree() handles lists with different reference years and CRSs
     lines[c(1L, 5L, 6L, 10L)],
     c(
       "Agricultural community boundaries (rcom_year = 2020)",
-      "            `-- Yunoki-machi",
+      "            `- Yunoki-machi",
       "Agricultural community boundaries (rcom_year = 2025)",
-      "            `-- Yunoki"
+      "            `- Yunoki"
     )
   )
   expect_identical(
@@ -86,13 +86,13 @@ test_that("boundary_tree() stops at the boundary level and labels unnamed region
     ),
     c(
       "Agricultural community boundaries",
-      "`-- Ehime",
-      "    |-- Matsuyama",
-      "    |-- Imabari",
-      "    |   `-- Imabari",
-      "    `-- Yawatahama",
-      "        `-- [3820499]",
-      "            `-- [3820499999]"
+      "`- Ehime",
+      "    |- Matsuyama",
+      "    |- Imabari",
+      "    |   `- Imabari",
+      "    `- Yawatahama",
+      "        `- [3820499]",
+      "            `- [3820499999]"
     )
   )
   expect_identical(capture_boundary_tree(boundary[FALSE, ]), character())
@@ -112,8 +112,8 @@ test_that("boundary_tree() skips levels whose name columns are absent", {
   )
   tree <- c(
     "Agricultural community boundaries",
-    "`-- Ehime",
-    "    `-- Matsuyama"
+    "`- Ehime",
+    "    `- Matsuyama"
   )
 
   expect_identical(
@@ -127,7 +127,7 @@ test_that("boundary_tree() skips levels whose name columns are absent", {
     capture_boundary_tree(
       boundary, show_year = FALSE, show_key = FALSE, show_count = FALSE, ascii = TRUE
     ),
-    c(tree, "        |-- Mitonodai", "        `-- Tomari")
+    c(tree, "        |- Mitonodai", "        `- Tomari")
   )
 
   boundary$kcity_name <- "Gogoshima"
@@ -136,7 +136,7 @@ test_that("boundary_tree() skips levels whose name columns are absent", {
     capture_boundary_tree(
       boundary, show_year = FALSE, show_key = FALSE, show_count = FALSE, ascii = TRUE
     ),
-    c(tree, "        `-- Gogoshima")
+    c(tree, "        `- Gogoshima")
   )
 
   boundary$rcom_romaji <- c("Mitonodai", "Tomari")
@@ -146,9 +146,9 @@ test_that("boundary_tree() skips levels whose name columns are absent", {
     ),
     c(
       tree,
-      "        `-- Gogoshima",
-      "            |-- [3820102001] Mitonodai",
-      "            `-- [3820102002] Tomari"
+      "        `- Gogoshima",
+      "            |- [3820102001] Mitonodai",
+      "            `- [3820102002] Tomari"
     )
   )
   expect_identical(
@@ -156,7 +156,7 @@ test_that("boundary_tree() skips levels whose name columns are absent", {
       boundary, show_romaji = FALSE, show_year = FALSE,
       show_key = FALSE, show_count = FALSE, ascii = TRUE
     ),
-    c(tree, "        `-- Gogoshima")
+    c(tree, "        `- Gogoshima")
   )
 })
 
@@ -165,7 +165,7 @@ test_that("boundary_tree() displays prefecture names without a key", {
 
   expect_identical(
     capture_boundary_tree(prefectures, show_year = FALSE, show_count = FALSE, ascii = TRUE),
-    c("Agricultural community boundaries", "|-- Ehime", "`-- Kochi")
+    c("Agricultural community boundaries", "|- Ehime", "`- Kochi")
   )
   expect_identical(capture_boundary_tree(prefectures[4:5, , drop = FALSE]), character())
 
@@ -174,8 +174,8 @@ test_that("boundary_tree() displays prefecture names without a key", {
     capture_boundary_tree(
       list(prefectures, boundary), show_year = FALSE, show_count = FALSE, ascii = TRUE
     ),
-    c("Agricultural community boundaries", "|-- Ehime [38]",
-      "|   `-- Matsuyama [38201]", "`-- Kochi")
+    c("Agricultural community boundaries", "|- Ehime [38]",
+      "|   `- Matsuyama [38201]", "`- Kochi")
   )
   expect_error(boundary_tree(boundary[c("pref_name", "city_name")]), "`key` column")
 })
@@ -195,14 +195,14 @@ test_that("boundary_tree() counts distinct displayed children at each level", {
     ),
     c(
       "Agricultural community boundaries",
-      "`-- Ehime / 2",
-      "    |-- Matsuyama / 2",
-      "    |   |-- Gogoshima / 2",
-      "    |   |   |-- Tomari",
-      "    |   |   `-- Tomari",
-      "    |   `-- Takahama / 1",
-      "    |       `-- Shinhama",
-      "    `-- Imabari"
+      "`- Ehime / 2",
+      "    |- Matsuyama / 2",
+      "    |   |- Gogoshima / 2",
+      "    |   |   |- Tomari",
+      "    |   |   `- Tomari",
+      "    |   `- Takahama / 1",
+      "    |       `- Shinhama",
+      "    `- Imabari"
     )
   )
 
@@ -211,13 +211,13 @@ test_that("boundary_tree() counts distinct displayed children at each level", {
     capture_boundary_tree(
       boundary, show_year = FALSE, show_key = FALSE, ascii = TRUE, show_count = TRUE
     )[3L],
-    "    |-- Matsuyama / 3"
+    "    |- Matsuyama / 3"
   )
 
   prefectures <- data.frame(pref_name = c("Ehime", "Ehime", "Kochi"))
   expect_identical(
     capture_boundary_tree(prefectures, show_year = FALSE, ascii = TRUE, show_count = TRUE),
-    c("Agricultural community boundaries", "|-- Ehime", "`-- Kochi")
+    c("Agricultural community boundaries", "|- Ehime", "`- Kochi")
   )
 })
 

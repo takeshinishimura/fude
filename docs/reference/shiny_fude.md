@@ -15,9 +15,14 @@ shiny_fude(data, height = 1000, rcom = FALSE)
 
 - data:
 
-  A Fude Polygon data object, or a list containing `fude` and `rcom`
-  elements. If `rcom = TRUE`, `data` must contain both polygon data in
-  `data$fude` and agricultural community boundary data in `data$rcom`.
+  An [`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html)
+  object, a list of layers from
+  [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md),
+  or a result from
+  [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md).
+  Polygon layers must contain `polygon_uuid` and have a defined
+  coordinate reference system. To display boundaries, supply the
+  combined result or a list with `fude` and `rcom` elements.
 
 - height:
 
@@ -33,3 +38,10 @@ shiny_fude(data, height = 1000, rcom = FALSE)
 
 A list with two elements: `ui`, a Shiny UI object, and `server`, a Shiny
 server function.
+
+## Details
+
+Click a parcel to toggle its selection or select a row in the table to
+highlight one parcel. The table shows the selected parcels, or all
+parcels when the selection is empty. Use the Clear button to reset the
+selection. Selection updates preserve the current map view.

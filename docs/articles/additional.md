@@ -49,9 +49,9 @@ ggplot() +
 
 ![](additional_files/figure-html/gogoshima-1.png)
 
-**Source**: Created by processing data from the Ministry of Agriculture,
-Forestry and Fisheries, “Fude Polygon Data (released in FY 2022)” and
-“Agricultural Community Boundary Data (FY 2025)”.
+**Source**: Adapted from “Fude Polygon Data (released in FY 2022)” and
+“Agricultural Community Boundary Data (FY 2025)”, published by the
+Ministry of Agriculture, Forestry and Fisheries.
 
 #### Data assignment
 
@@ -81,9 +81,9 @@ fude + fude_split
 
 ![](additional_files/figure-html/nosplit_gogoshima-1.png)
 
-**Source**: Created by processing data from the Ministry of Agriculture,
-Forestry and Fisheries, “Fude Polygon Data (released in FY 2022)” and
-“Agricultural Community Boundary Data (FY 2025)”.
+**Source**: Adapted from “Fude Polygon Data (released in FY 2022)” and
+“Agricultural Community Boundary Data (FY 2025)”, published by the
+Ministry of Agriculture, Forestry and Fisheries.
 
 If you need to adjust this automatic assignment, you will need to write
 custom code. The rows that require attention can be identified with the
@@ -130,9 +130,9 @@ ggplot() +
 
 ![](additional_files/figure-html/gogoshimafgb-1.png)
 
-**Source**: Created by processing data from the Ministry of Agriculture,
-Forestry and Fisheries, “Fude Polygon Data (released in FY 2026)” and
-“Agricultural Community Boundary Data (FY 2025)”.
+**Source**: Adapted from “Fude Polygon Data (released in FY 2026)” and
+“Agricultural Community Boundary Data (FY 2025)”, published by the
+Ministry of Agriculture, Forestry and Fisheries.
 
 ## Possible values for `rcom` in `combine_fude()` and `extract_boundary()`
 
@@ -142,25 +142,25 @@ boundary_tree(b, max_lines = 20)
 ```
 
     ## Agricultural community boundaries (rcom_year = 2025, boundary_data_year = 2025)
-    ## └── 愛媛県 [38] Ehime / 20
-    ##     ├── 松山市 [38201] Matsuyama / 24
-    ##     │   ├── 松山市 [3820101] / 108
-    ##     │   │   ├── 土居田 [3820101001] Doida
-    ##     │   │   ├── 針田 [3820101002] Harita
-    ##     │   │   ├── 小栗第１ [3820101003] Oguridai1
-    ##     │   │   ├── 小栗第２ [3820101004] Oguridai2
-    ##     │   │   ├── 小栗第３ [3820101005] Oguridai3
-    ##     │   │   ├── 藤原第１ [3820101006] Fujiwaradai1
-    ##     │   │   ├── 藤原第２ [3820101007] Fujiwaradai2
-    ##     │   │   ├── 竹原東 [3820101008] Takewarahigashi
-    ##     │   │   ├── 竹原西 [3820101009] Takewaranishi
-    ##     │   │   ├── 生石南 [3820101010] Ikushiminami
-    ##     │   │   ├── 生石北 [3820101011] Ikushikita
-    ##     │   │   ├── 八代 [3820101012] Yashiro
-    ##     │   │   ├── 南味酒 [3820101013] Minamimisake
-    ##     │   │   ├── 南江戸 [3820101014] Minamiedo
-    ##     │   │   ├── 朝美１ [3820101015] Asami1
-    ##     │   │   ├── 朝美２ [3820101016] Asami2
+    ## └─ 愛媛県 [38] Ehime / 20
+    ##     ├─ 松山市 [38201] Matsuyama / 24
+    ##     │   ├─ 松山市 [3820101] / 108
+    ##     │   │   ├─ 土居田 [3820101001] Doida
+    ##     │   │   ├─ 針田 [3820101002] Harita
+    ##     │   │   ├─ 小栗第１ [3820101003] Oguridai1
+    ##     │   │   ├─ 小栗第２ [3820101004] Oguridai2
+    ##     │   │   ├─ 小栗第３ [3820101005] Oguridai3
+    ##     │   │   ├─ 藤原第１ [3820101006] Fujiwaradai1
+    ##     │   │   ├─ 藤原第２ [3820101007] Fujiwaradai2
+    ##     │   │   ├─ 竹原東 [3820101008] Takewarahigashi
+    ##     │   │   ├─ 竹原西 [3820101009] Takewaranishi
+    ##     │   │   ├─ 生石南 [3820101010] Ikushiminami
+    ##     │   │   ├─ 生石北 [3820101011] Ikushikita
+    ##     │   │   ├─ 八代 [3820101012] Yashiro
+    ##     │   │   ├─ 南味酒 [3820101013] Minamimisake
+    ##     │   │   ├─ 南江戸 [3820101014] Minamiedo
+    ##     │   │   ├─ 朝美１ [3820101015] Asami1
+    ##     │   │   ├─ 朝美２ [3820101016] Asami2
     ## ... (3570 lines omitted)
 
 ``` r

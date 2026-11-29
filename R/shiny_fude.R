@@ -7,13 +7,20 @@
 #' overlays, and a linked attribute table.
 #'
 #' @param data
-#'   A Fude Polygon data object, or a list containing `fude` and `rcom` elements.
-#'   If `rcom = TRUE`, `data` must contain both polygon data in `data$fude` and
-#'   agricultural community boundary data in `data$rcom`.
+#'   An [sf::sf()] object, a list of layers from [read_fude()], or a result from
+#'   [combine_fude()]. Polygon layers must contain `polygon_uuid` and have a
+#'   defined coordinate reference system. To display boundaries, supply the
+#'   combined result or a list with `fude` and `rcom` elements.
 #' @param height
 #'   Height of the map passed to [leaflet::leafletOutput()].
 #' @param rcom
 #'   Logical. If `TRUE`, overlay agricultural community boundaries on the map.
+#'
+#' @details
+#' Click a parcel to toggle its selection or select a row in the table to
+#' highlight one parcel. The table shows the selected parcels, or all parcels
+#' when the selection is empty. Use the Clear button to reset the selection.
+#' Selection updates preserve the current map view.
 #'
 #' @returns
 #'   A list with two elements: `ui`, a Shiny UI object, and `server`, a Shiny
@@ -35,67 +42,56 @@ shiny_fude <- function(
     stop("Package `DT` is required for `shiny_fude()`.")
   }
 
-  if (is.list(data) && "fude" %in% names(data)) {
-    data_fude <- data$fude
-  } else if (is.data.frame(data)) {
-    data_fude <- data
-  } else {
-    stop("`data` must be an sf object or a list containing `fude`.")
+  combined <- is.list(data) && !is.data.frame(data) && "fude" %in% names(data)
+  layers <- if (combined) data[["fude"]] else data
+  if (inherits(layers, "sf")) {
+    layers <- list(layers)
+  }
+  if (!is.list(layers) || !length(layers) || !all(vapply(layers, inherits, logical(1), "sf"))) {
+    stop("`data` must provide Fude Polygon layers as sf objects.", call. = FALSE)
+  }
+  validate_fude(layers)
+  layers <- Filter(\(layer) nrow(layer) > 0L, layers)
+  if (!length(layers)) {
+    stop("No Fude polygons to display.", call. = FALSE)
   }
 
-  if (!inherits(data_fude, "sf")) {
-    stop("`data_fude` must be an sf object.")
-  }
-
-  if (!("polygon_uuid" %in% names(data_fude))) {
-    stop("Fude polygon data must contain `polygon_uuid`.")
-  }
-
+  data_rcom <- NULL
   if (isTRUE(rcom)) {
-    if (!(is.list(data) && "rcom" %in% names(data))) {
-      stop("If `rcom = TRUE`, `data` must contain `rcom` boundary data.")
+    if (!combined || !inherits(data[["rcom"]], "sf")) {
+      stop("If `rcom = TRUE`, `data$rcom` must contain boundary data as an sf object.", call. = FALSE)
     }
 
-    data_rcom <- data$rcom
-
-    if (!inherits(data_rcom, "sf")) {
-      stop("`data$rcom` must be an sf object.")
-    }
-
+    data_rcom <- data[["rcom"]]
     if (!("rcom" %in% names(data_rcom))) {
-      stop("`data$rcom` must contain an `rcom` column.")
+      stop("`data$rcom` must contain an `rcom` column.", call. = FALSE)
     }
-
-    if (!("rcom_name" %in% names(data_rcom))) {
-      data_rcom$rcom_name <- data_rcom$rcom
-    }
-  } else {
-    data_rcom <- NULL
+    data_rcom <- transform_fude_crs(data_rcom, 4326)
   }
 
-  if (!("rcom_name" %in% names(data_fude))) {
-    data_fude$rcom_name <- data_fude$polygon_uuid
-  }
-
-  data_fude <- data_fude |>
+  polygon_geometry <- do.call(c, unname(lapply(layers, function(layer) {
+    transform_fude_crs(sf::st_geometry(layer), 4326)
+  })))
+  table_data <- dplyr::bind_rows(lapply(layers, function(layer) {
+    attributes <- sf::st_drop_geometry(layer)
+    attributes <- attributes[!vapply(attributes, inherits, logical(1), "sfc")]
+    attributes$polygon_uuid <- as.character(attributes$polygon_uuid)
+    if (!("rcom_name" %in% names(attributes))) {
+      attributes$rcom_name <- attributes$polygon_uuid
+    }
     dplyr::mutate(
-      layerId = .data$polygon_uuid,
-      label = .data$rcom_name
-    ) |>
-    sf::st_transform(crs = 4326)
+      attributes,
+      dplyr::across(dplyr::where(\(x) inherits(x, "units")), as.numeric)
+    )
+  }))
 
-  if (isTRUE(rcom)) {
-    data_rcom <- data_rcom |>
-      dplyr::mutate(
-        rcom_layerId = .data$rcom,
-        rcom_label = .data$rcom_name
-      ) |>
-      sf::st_transform(crs = 4326)
-  }
+  parcel_ids <- paste0("parcel-", seq_len(nrow(table_data)))
+  parcel_labels <- as.character(table_data$rcom_name)
+  missing_labels <- is.na(parcel_labels) | !nzchar(parcel_labels)
+  parcel_labels[missing_labels] <- table_data$polygon_uuid[missing_labels]
 
-  build_map <- function(selected_ids = NULL) {
+  build_map <- function() {
     map <- leaflet::leaflet(
-      data_fude,
       options = leaflet::leafletOptions(
         zoomControl = TRUE,
         dragging = TRUE,
@@ -104,12 +100,13 @@ shiny_fude <- function(
       )
     )
 
-    if (isTRUE(rcom)) {
+    if (!is.null(data_rcom) && nrow(data_rcom) > 0L) {
+      boundary_labels <- if ("rcom_name" %in% names(data_rcom)) data_rcom$rcom_name else data_rcom$rcom
       map <- map |>
         leaflet::addPolygons(
           data = data_rcom,
-          layerId = ~rcom_layerId,
-          label = ~rcom_label,
+          layerId = paste0("boundary-", seq_len(nrow(data_rcom))),
+          label = as.character(boundary_labels),
           fillColor = "gray",
           color = "black",
           weight = 2,
@@ -119,46 +116,13 @@ shiny_fude <- function(
 
     map |>
       leaflet::addPolygons(
-        data = data_fude,
-        layerId = ~layerId,
-        label = ~label,
+        data = polygon_geometry,
+        layerId = parcel_ids,
+        label = parcel_labels,
         color = "black",
         fillColor = "steelblue",
         weight = 2,
-        fillOpacity = ifelse(data_fude$layerId %in% selected_ids, 1, 0.1),
-        highlightOptions = leaflet::highlightOptions(
-          fillOpacity = 1,
-          bringToFront = TRUE
-        )
-      )
-  }
-
-  redraw_map <- function(session, selected_ids = NULL) {
-    proxy <- leaflet::leafletProxy("mapfilter", session) |>
-      leaflet::clearShapes()
-
-    if (isTRUE(rcom)) {
-      proxy <- proxy |>
-        leaflet::addPolygons(
-          data = data_rcom,
-          layerId = ~rcom_layerId,
-          label = ~rcom_label,
-          fillColor = "gray",
-          color = "black",
-          weight = 2,
-          fillOpacity = 0
-        )
-    }
-
-    proxy |>
-      leaflet::addPolygons(
-        data = data_fude,
-        layerId = ~layerId,
-        label = ~label,
-        color = "black",
-        fillColor = "steelblue",
-        weight = 2,
-        fillOpacity = ifelse(data_fude$layerId %in% selected_ids, 1, 0.1),
+        fillOpacity = 0.1,
         highlightOptions = leaflet::highlightOptions(
           fillOpacity = 1,
           bringToFront = TRUE
@@ -188,53 +152,43 @@ shiny_fude <- function(
   )
 
   server <- function(input, output, session) {
-    rv <- shiny::reactiveValues(
-      selected_fude = character(),
-      filtered_data = data_fude
-    )
-
-    output$mapfilter <- leaflet::renderLeaflet({
-      build_map(rv$selected_fude)
+    selected <- shiny::reactiveVal(integer())
+    visible_rows <- shiny::reactive({
+      rows <- selected()
+      if (length(rows)) sort(rows) else seq_len(nrow(table_data))
     })
 
-    shiny::observe({
-      if (length(rv$selected_fude) > 0) {
-        rv$filtered_data <- data_fude |>
-          dplyr::filter(.data$layerId %in% rv$selected_fude)
-      } else {
-        rv$filtered_data <- data_fude
+    output$mapfilter <- leaflet::renderLeaflet(build_map())
+
+    shiny::observeEvent(selected(), {
+      proxy <- leaflet::leafletProxy("mapfilter", session) |>
+        leaflet::clearGroup("selection")
+      rows <- selected()
+      if (length(rows)) {
+        leaflet::addPolygons(
+          proxy,
+          data = polygon_geometry[rows],
+          group = "selection",
+          color = "black",
+          fillColor = "steelblue",
+          weight = 2,
+          fillOpacity = 1,
+          options = leaflet::pathOptions(interactive = FALSE)
+        )
       }
-    })
+    }, ignoreInit = TRUE)
 
     shiny::observeEvent(input$mapfilter_shape_click, {
-      click <- input$mapfilter_shape_click
-      clicked_id <- click$id
-
-      if (is.null(clicked_id) || !(clicked_id %in% data_fude$layerId)) {
-        return()
+      row <- match(input$mapfilter_shape_click$id, parcel_ids)
+      if (length(row) == 1L && !is.na(row)) {
+        rows <- selected()
+        selected(if (row %in% rows) setdiff(rows, row) else c(rows, row))
       }
-
-      if (clicked_id %in% rv$selected_fude) {
-        rv$selected_fude <- setdiff(rv$selected_fude, clicked_id)
-      } else {
-        rv$selected_fude <- c(rv$selected_fude, clicked_id)
-      }
-
-      redraw_map(session, rv$selected_fude)
     })
 
     output$table <- DT::renderDT({
-      table_data <- rv$filtered_data |>
-        sf::st_set_geometry(NULL) |>
-        dplyr::mutate(
-          dplyr::across(
-            .cols = dplyr::where(~ inherits(.x, "units")),
-            .fns = as.numeric
-          )
-        )
-
       DT::datatable(
-        table_data,
+        table_data[visible_rows(), , drop = FALSE],
         selection = "single",
         filter = "top",
         extensions = "Buttons",
@@ -250,32 +204,16 @@ shiny_fude <- function(
     })
 
     shiny::observeEvent(input$table_rows_selected, {
-      selected_row <- input$table_rows_selected
-
-      if (length(selected_row) == 0) {
-        return()
+      row <- visible_rows()[input$table_rows_selected]
+      if (length(row) == 1L && !is.na(row)) {
+        selected(row)
       }
-
-      selected_polygon_uuid <- rv$filtered_data$layerId[selected_row]
-      rv$selected_fude <- selected_polygon_uuid
-
-      redraw_map(session, rv$selected_fude)
     })
 
     shiny::observeEvent(input$clear_selection, {
-      rv$selected_fude <- character()
-      rv$filtered_data <- data_fude
-
-      redraw_map(session, rv$selected_fude)
+      selected(integer())
     })
   }
 
   list(ui = ui, server = server)
 }
-
-utils::globalVariables(c(
-  "layerId",
-  "label",
-  "rcom_layerId",
-  "rcom_label"
-))

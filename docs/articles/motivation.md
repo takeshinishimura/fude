@@ -69,10 +69,8 @@ ls_fude(d0)
 
 ### Rename the local government code
 
-**Note:** This feature is available only for data obtained from GeoJSON.
-
-You can convert local government codes into Japanese municipality names
-for easier data management.
+You can replace municipality codes in GeoJSON layer names with Japanese
+municipality names.
 
 ``` r
 
@@ -86,7 +84,7 @@ names(d1)
     ## [13] "2022_久万高原町" "2022_松前町"     "2022_砥部町"     "2022_内子町"    
     ## [17] "2022_伊方町"     "2022_松野町"     "2022_鬼北町"     "2022_愛南町"
 
-You can also rename the columns to Romaji instead of Japanese.
+Use `romaji` to display the municipality names in romaji.
 
 ``` r
 
@@ -141,6 +139,17 @@ names(dn[[1]])
     ## [1] "polygon_uuid"        "land_type"           "issue_year"         
     ## [4] "point_lng"           "point_lat"           "key"                
     ## [7] "geometry"            "local_government_cd" "rcom_year"
+
+For prefecture-level FlatGeobuf layers,
+[`rename_fude()`](https://takeshinishimura.github.io/fude/reference/rename_fude.md)
+replaces the prefecture code with the prefecture name.
+
+``` r
+
+names(rename_fude(dn))
+```
+
+    ## [1] "MB0001_2026_2025_愛媛県"
 
 ### List the contents of Fude Polygon data
 

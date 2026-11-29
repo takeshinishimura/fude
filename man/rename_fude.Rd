@@ -13,8 +13,8 @@ rename_fude(data, suffix = TRUE, romaji = NULL, quiet = TRUE)
 names. For example, romaji suffixes such as \code{"-shi"} and \code{"-ku"} are removed
 when \code{romaji} is used.}
 
-\item{romaji}{Character scalar or \code{NULL}. If \code{NULL}, Japanese municipality names are used.
-Otherwise, municipality names are converted to romaji. Supported values are:
+\item{romaji}{Character scalar or \code{NULL}. If \code{NULL}, Japanese region names are used.
+Otherwise, region names are given in romaji. Supported values are
 \code{"upper"} for upper case, \code{"title"} for title case, and \code{"lower"} for lower
 case.}
 
@@ -25,8 +25,15 @@ A Fude Polygon data object with renamed elements.
 }
 \description{
 \code{rename_fude()} renames the elements of a Fude Polygon data object returned
-by \code{\link[=read_fude]{read_fude()}} by replacing local government codes in the element names
-with corresponding municipality names, making the object easier to read.
+by \code{\link[=read_fude]{read_fude()}}. It replaces municipality codes in layer names with
+municipality names and prefecture codes in \code{MB0001} layer names with
+prefecture names.
+}
+\details{
+Any year prefix in the original layer name is retained. Layer names without
+a recognized code or a name in the requested language are kept as supplied.
+If a new name would be duplicated, the region code is added to distinguish
+the renamed layers.
 }
 \examples{
 path <- system.file("extdata", "castle.zip", package = "fude")

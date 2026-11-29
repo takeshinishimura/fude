@@ -7,8 +7,10 @@
 cite_fude(data)
 }
 \arguments{
-\item{data}{A Fude Polygon data object, boundary data object, or a data frame/list
-containing \code{issue_year} and/or \code{boundary_data_year}.}
+\item{data}{A data frame or a list, possibly nested, of data frames containing
+\code{issue_year} or \code{boundary_data_year}. Use \code{list(polygons, boundaries)}
+to cite both datasets together. Missing and blank years are ignored.
+Supply at least one known year.}
 }
 \value{
 A list with two elements: \code{ja} for Japanese citation text and \code{en} for
@@ -17,4 +19,10 @@ English citation text.
 \description{
 \code{cite_fude()} generates citation text in Japanese and English from Fude
 Polygon data and related boundary data.
+}
+\examples{
+polygons <- data.frame(issue_year = 2026L)
+boundaries <- data.frame(boundary_data_year = 2025L)
+cite_fude(list(polygons, boundaries))$en
+
 }

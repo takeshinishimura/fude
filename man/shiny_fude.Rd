@@ -7,9 +7,10 @@
 shiny_fude(data, height = 1000, rcom = FALSE)
 }
 \arguments{
-\item{data}{A Fude Polygon data object, or a list containing \code{fude} and \code{rcom} elements.
-If \code{rcom = TRUE}, \code{data} must contain both polygon data in \code{data$fude} and
-agricultural community boundary data in \code{data$rcom}.}
+\item{data}{An \code{\link[sf:sf]{sf::sf()}} object, a list of layers from \code{\link[=read_fude]{read_fude()}}, or a result from
+\code{\link[=combine_fude]{combine_fude()}}. Polygon layers must contain \code{polygon_uuid} and have a
+defined coordinate reference system. To display boundaries, supply the
+combined result or a list with \code{fude} and \code{rcom} elements.}
 
 \item{height}{Height of the map passed to \code{\link[leaflet:leafletOutput]{leaflet::leafletOutput()}}.}
 
@@ -24,4 +25,10 @@ server function.
 interactive visualization of Fude Polygon data with \code{leaflet} and \code{DT}.
 The map supports polygon selection, optional agricultural community boundary
 overlays, and a linked attribute table.
+}
+\details{
+Click a parcel to toggle its selection or select a row in the table to
+highlight one parcel. The table shows the selected parcels, or all parcels
+when the selection is empty. Use the Clear button to reset the selection.
+Selection updates preserve the current map view.
 }

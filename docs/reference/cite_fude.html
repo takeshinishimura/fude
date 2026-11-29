@@ -51,8 +51,10 @@ Polygon data and related boundary data.</p>
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>A Fude Polygon data object, boundary data object, or a data frame/list
-containing <code>issue_year</code> and/or <code>boundary_data_year</code>.</p></dd>
+<dd><p>A data frame or a list, possibly nested, of data frames containing
+<code>issue_year</code> or <code>boundary_data_year</code>. Use <code>list(polygons, boundaries)</code>
+to cite both datasets together. Missing and blank years are ignored.
+Supply at least one known year.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -61,6 +63,15 @@ containing <code>issue_year</code> and/or <code>boundary_data_year</code>.</p></
 English citation text.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">polygons</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>issue_year <span class="op">=</span> <span class="fl">2026L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">boundaries</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>boundary_data_year <span class="op">=</span> <span class="fl">2025L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">cite_fude</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">polygons</span>, <span class="va">boundaries</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">en</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Adapted from \"Fude Polygon Data (released in FY 2026)\" and \"Agricultural Community Boundary Data (FY 2025)\", published by the Ministry of Agriculture, Forestry and Fisheries."</span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

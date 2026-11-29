@@ -57,9 +57,10 @@ overlays, and a linked attribute table.</p>
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>A Fude Polygon data object, or a list containing <code>fude</code> and <code>rcom</code> elements.
-If <code>rcom = TRUE</code>, <code>data</code> must contain both polygon data in <code>data$fude</code> and
-agricultural community boundary data in <code>data$rcom</code>.</p></dd>
+<dd><p>An <code><a href="https://r-spatial.github.io/sf/reference/sf.html" class="external-link">sf::sf()</a></code> object, a list of layers from <code><a href="read_fude.html">read_fude()</a></code>, or a result from
+<code><a href="combine_fude.html">combine_fude()</a></code>. Polygon layers must contain <code>polygon_uuid</code> and have a
+defined coordinate reference system. To display boundaries, supply the
+combined result or a list with <code>fude</code> and <code>rcom</code> elements.</p></dd>
 
 
 <dt id="arg-height">height<a class="anchor" aria-label="anchor" href="#arg-height"></a></dt>
@@ -74,6 +75,13 @@ agricultural community boundary data in <code>data$rcom</code>.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list with two elements: <code>ui</code>, a Shiny UI object, and <code>server</code>, a Shiny
 server function.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Click a parcel to toggle its selection or select a row in the table to
+highlight one parcel. The table shows the selected parcels, or all parcels
+when the selection is empty. Use the Clear button to reset the selection.
+Selection updates preserve the current map view.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
