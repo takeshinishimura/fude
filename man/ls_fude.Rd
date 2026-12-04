@@ -17,7 +17,7 @@ unavailable reference year is reported as \code{NA}.
 \description{
 \code{ls_fude()} summarizes the contents of a Fude Polygon data object returned by
 \code{\link[=read_fude]{read_fude()}}. It reports the data name, issue year, agricultural community
-reference year (\code{rcom_year}), local government code, prefecture and
+reference year (\code{rcom_reference_year}), local government code, prefecture and
 municipality names, and number of records.
 }
 \seealso{

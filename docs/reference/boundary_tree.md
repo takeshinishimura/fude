@@ -45,9 +45,9 @@ boundary_tree(
 - show_year:
 
   Logical. If `TRUE`, show the agricultural community reference year
-  (`rcom_year`) and boundary dataset year (`boundary_data_year`) in the
-  heading. List all known dataset years when more than one is present.
-  Use `unknown` when a year is unavailable.
+  (`rcom_reference_year`) and boundary dataset year (`boundary_year`) in
+  the heading. List all known dataset years when more than one is
+  present. Use `unknown` when a year is unavailable.
 
 - show_key:
 
@@ -96,18 +96,18 @@ b <- data.frame(
   city_name = "\u677e\u5c71\u5e02",
   kcity_name = "\u8208\u5c45\u5cf6\u6751",
   rcom_name = c("\u5fa1\u624b\u6d17", "\u6cca"),
-  rcom_year = 2025L,
-  boundary_data_year = 2025L
+  rcom_reference_year = 2025L,
+  boundary_year = 2025L
 )
 boundary_tree(b, show_count = TRUE)
-#> Agricultural community boundaries (rcom_year = 2025, boundary_data_year = 2025)
+#> Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)
 #> └─ 愛媛県 [38] / 1
 #>     └─ 松山市 [38201] / 1
 #>         └─ 興居島村 [3820102] / 2
 #>             ├─ 御手洗 [3820102001]
 #>             └─ 泊 [3820102002]
 boundary_tree(b, max_lines = 4)
-#> Agricultural community boundaries (rcom_year = 2025, boundary_data_year = 2025)
+#> Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)
 #> └─ 愛媛県 [38] / 1
 #>     └─ 松山市 [38201] / 1
 #>         └─ 興居島村 [3820102] / 2

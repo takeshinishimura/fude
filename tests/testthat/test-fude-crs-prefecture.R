@@ -40,11 +40,11 @@ test_that("combine_fude() allows the same custom CRS and rejects missing or mism
   area <- sf::st_polygon(list(ring))
   b <- sf::st_sf(
     key = "3820701019", pref = "38", city = "207", kcity = "01", rcom = "019",
-    city_name = "\u5927\u6d32\u5e02", kcity_name = "\u5927\u6d32\u5e02", rcom_year = 2020L,
+    city_name = "\u5927\u6d32\u5e02", kcity_name = "\u5927\u6d32\u5e02", rcom_reference_year = 2020L,
     geometry = sf::st_sfc(area, crs = custom$wkt)
   )
   polygons <- sf::st_sf(
-    key = b$key, rcom_year = 2020L, issue_year = 2022L, polygon_uuid = "one",
+    key = b$key, rcom_reference_year = 2020L, issue_year = 2022L, polygon_uuid = "one",
     geometry = sf::st_sfc(area, crs = custom)
   )
 
@@ -64,9 +64,9 @@ test_that("combine_fude() projects recorded longitude and latitude into the parc
   ring <- cbind(c(132, 133, 133, 132, 132), c(33, 33, 34, 34, 33))
   geometry <- sf::st_sfc(sf::st_polygon(list(ring)), crs = "OGC:CRS84") |>
     sf::st_transform(3857)
-  boundary <- sf::st_sf(key = "3820701019", rcom_year = 2025L, geometry = geometry)
+  boundary <- sf::st_sf(key = "3820701019", rcom_reference_year = 2025L, geometry = geometry)
   parcels <- sf::st_sf(
-    key = boundary$key, polygon_uuid = c("recorded", "computed"), rcom_year = 2025L,
+    key = boundary$key, polygon_uuid = c("recorded", "computed"), rcom_reference_year = 2025L,
     point_lng = c(132.25, NA_real_), point_lat = c(33.25, NA_real_),
     geometry = geometry[c(1L, 1L)]
   )

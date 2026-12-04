@@ -44,3 +44,5 @@
   : Rename Fude Polygon data
 - [`shiny_fude()`](https://takeshinishimura.github.io/fude/reference/shiny_fude.md)
   : Prepare a Shiny Leaflet viewer for Fude Polygon data
+- [`summarise_fude()`](https://takeshinishimura.github.io/fude/reference/summarise_fude.md)
+  : Summarise Fude polygons by region

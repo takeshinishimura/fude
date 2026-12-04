@@ -4,8 +4,8 @@
 returned by
 [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md).
 It reports the data name, issue year, agricultural community reference
-year (`rcom_year`), local government code, prefecture and municipality
-names, and number of records.
+year (`rcom_reference_year`), local government code, prefecture and
+municipality names, and number of records.
 
 ## Usage
 

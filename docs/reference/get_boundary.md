@@ -10,11 +10,11 @@ The target prefectures are determined from `data`.
 ``` r
 get_boundary(
   data,
-  boundary_data_year = NULL,
-  rcom_year = 2025L,
+  boundary_year = NULL,
+  rcom_reference_year = 2025L,
   boundary_type = 1,
   path = NULL,
-  suffix = FALSE,
+  suffix = TRUE,
   crs = NULL,
   encoding = "CP932",
   quiet = FALSE
@@ -31,14 +31,16 @@ get_boundary(
   prefecture codes, Japanese prefecture names, municipality codes, or
   ten-character boundary keys.
 
-- boundary_data_year:
+- boundary_year:
 
-  The year of the boundary dataset. If `NULL`, `rcom_year` is used.
+  The source data year of the boundary dataset, as encoded in the MAFF
+  file name. If `NULL`, the value of `rcom_reference_year` is used.
 
-- rcom_year:
+- rcom_reference_year:
 
-  The agricultural community reference year used in the MAFF file name.
-  Supply a single numeric or character year listed in
+  The reference year that defines the agricultural communities in the
+  dataset, as encoded in the MAFF file name. Supply a single numeric or
+  character year listed in
   [rcom_year_id](https://takeshinishimura.github.io/fude/reference/rcom_year_id.md).
 
 - boundary_type:
@@ -74,6 +76,15 @@ get_boundary(
 
 A named list of
 [`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html) objects.
+Each object includes the `boundary_year` and `rcom_reference_year`
+columns.
+
+## Details
+
+In `MA0001_2025_2025_38.zip`, the first `2025` is the source data year
+(`boundary_year`), and the second `2025` is the agricultural community
+reference year (`rcom_reference_year`). MAFF records the publication
+date separately.
 
 ## Examples
 

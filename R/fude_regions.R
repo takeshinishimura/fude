@@ -135,9 +135,9 @@ find_key <- function(
   city = NULL,
   kcity = "",
   rcom = "",
-  rcom_year = 2020L
+  rcom_reference_year = 2020L
 ) {
-  if (length(rcom_year) != 1L || !rcom_year %in% fude::rcom_year_id$rcom_year) {
+  if (length(rcom_reference_year) != 1L || !rcom_reference_year %in% fude::rcom_year_id$rcom_reference_year) {
     stop(
       "No lookup table for this agricultural community reference year.",
       call. = FALSE
@@ -166,7 +166,7 @@ find_key <- function(
   city_romaji <- remove_romaji_suffix(city_vec)
 
   fude::rcom_year_id |>
-    dplyr::filter(.data$rcom_year == !!rcom_year) |>
+    dplyr::filter(.data$rcom_reference_year == !!rcom_reference_year) |>
     dplyr::left_join(fude::rcom_id_table, by = "id") |>
     dplyr::filter(
       if (length(city_vec) == 0L) {

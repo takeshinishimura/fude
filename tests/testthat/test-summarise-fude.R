@@ -1,0 +1,182 @@
+fude_summary_rectangle <- function(left, right, bottom = 0, top = 10) {
+  ring <- cbind(c(left, right, right, left, left), c(bottom, bottom, top, top, bottom))
+  sf::st_polygon(list(ring))
+}
+
+test_that("summarise_fude() allocates split areas and counts original parcels once", {
+  rectangle <- fude_summary_rectangle
+  boundary <- sf::st_sf(
+    key = c("3820701001", "3820702002", "3820702003"), rcom_reference_year = 2020L,
+    pref_name = "Ehime", city_name = "Ozu", kcity_name = c("First", "Second", "Second"),
+    rcom_name = c("West", "East", "Unused"),
+    geometry = sf::st_sfc(rectangle(0, 60), rectangle(60, 100), rectangle(100, 150), crs = 6933)
+  )
+  parcels <- sf::st_sf(
+    polygon_uuid = "crossing", local_government_cd = "382078", issue_year = 2022L,
+    land_type = 100L, geometry = sf::st_sfc(rectangle(0, 100), crs = 6933)
+  )
+
+  combined <- suppressMessages(combine_fude(parcels, boundary, city = NULL))
+  result <- summarise_fude(combined, by_land_type = TRUE)
+  expect_identical(result$key, boundary$key[1:2])
+  expect_identical(result$rcom_name, c("West", "East"))
+  expect_identical(result$rcom_reference_year, c(2020L, 2020L))
+  expect_identical(result$land_type, c(100L, 100L))
+  expect_identical(result$n_parcels, c(1L, 0L))
+  expect_equal(result$total_area_ha, c(0.06, 0.04))
+  expect_equal(result$median_parcel_area_a, c(10, NA_real_))
+
+  former <- summarise_fude(combined, level = "kcity")
+  expect_identical(former$key, c("3820701000", "3820702000"))
+  expect_equal(former$total_area_ha, c(0.06, 0.04))
+
+  city <- summarise_fude(combined, level = "city")
+  expect_identical(city$key, "3820700000")
+  expect_identical(city$n_parcels, 1L)
+  expect_equal(city$total_area_ha, 0.10)
+  expect_equal(city$median_parcel_area_a, 10)
+
+  pref <- summarise_fude(combined, level = "pref")
+  expect_identical(pref$key, "3800000000")
+  expect_identical(pref$pref, "38")
+  expect_equal(pref$total_area_ha, 0.10)
+})
+
+test_that("summarise_fude() groups keyed parcels by issue year and optional land type", {
+  rectangle <- fude_summary_rectangle
+  boundary <- sf::st_sf(
+    key = "3820701019", rcom_reference_year = 2025L, rcom_name = "Yunoki",
+    geometry = sf::st_sfc(rectangle(0, 20), crs = 6933)
+  )
+  parcels <- sf::st_sf(
+    polygon_uuid = c("a", "a", "b", "c"), key = boundary$key,
+    issue_year = c(2025L, 2026L, 2026L, 2026L), rcom_reference_year = c(2020L, 2025L, 2025L, 2025L),
+    land_type = c(100L, 200L, 200L, NA_integer_),
+    geometry = sf::st_sfc(rectangle(0, 10), rectangle(0, 10), rectangle(10, 40), rectangle(40, 90), crs = 6933)
+  )
+  expect_warning(
+    combined <- suppressMessages(combine_fude(parcels, boundary, city = NULL)),
+    "reference years differ"
+  )
+
+  result <- summarise_fude(combined)
+  expect_identical(result$issue_year, c(2025L, 2026L))
+  expect_identical(result$rcom_reference_year, c(2025L, 2025L))
+  expect_identical(result$n_parcels, c(1L, 3L))
+  expect_equal(result$total_area_ha, c(0.01, 0.09))
+  expect_equal(result$median_parcel_area_a, c(1, 3))
+
+  by_type <- summarise_fude(combined, by_land_type = TRUE)
+  expect_identical(by_type$land_type, c(100L, 200L, NA_integer_))
+  expect_equal(by_type$total_area_ha, c(0.01, 0.04, 0.05))
+  expect_equal(by_type$median_parcel_area_a, c(1, 2, 5))
+})
+
+test_that("summarise_fude() avoids double-counting when keyed and split parcels are mixed", {
+  rectangle <- fude_summary_rectangle
+  boundary <- sf::st_sf(
+    key = c("3820701001", "3820701002"),
+    geometry = sf::st_sfc(rectangle(0, 60), rectangle(60, 100), crs = 6933)
+  )
+  parcels <- sf::st_sf(
+    polygon_uuid = c("legacy", "keyed"), key = c(NA, boundary$key[2L]),
+    local_government_cd = "382078", issue_year = 2022L,
+    geometry = sf::st_sfc(rectangle(0, 100), rectangle(60, 90, 10, 20), crs = 6933)
+  )
+  combined <- suppressMessages(combine_fude(parcels, boundary, city = NULL))
+  result <- summarise_fude(combined)
+  expect_identical(result$n_parcels, c(1L, 1L))
+  expect_equal(result$total_area_ha, c(0.06, 0.07))
+  expect_equal(result$median_parcel_area_a, c(10, 3))
+  expect_identical(result$rcom_reference_year, c(NA_integer_, NA_integer_))
+  expect_error(summarise_fude(combined, by_land_type = TRUE), "land_type")
+
+  combined$fude <- rbind(combined$fude, combined$fude[1L, ])
+  expect_error(summarise_fude(combined), "unique `polygon_uuid`")
+})
+
+test_that("summarise_fude() resolves names for keyed layers by reference year", {
+  rectangle <- fude_summary_rectangle
+  old <- sf::st_sf(
+    polygon_uuid = "a", KEY = " 3820701019 ", land_type = 100L,
+    geometry = sf::st_sfc(rectangle(0, 10), crs = 6933)
+  )
+  modern <- sf::st_sf(
+    polygon_uuid = "a", key = 3820701019, land_type = 200L,
+    geometry = sf::st_sfc(rectangle(0, 20), crs = 6933)
+  )
+  data <- list(MB0001_2026_2020_38 = old, MB0001_2026_2025_38 = modern)
+
+  result <- summarise_fude(data, by_land_type = TRUE)
+  expect_identical(result$key, rep("3820701019", 2L))
+  expect_identical(result$issue_year, rep(2026L, 2L))
+  expect_identical(result$rcom_reference_year, c(2020L, 2025L))
+  expect_identical(result$rcom_name, c("\u67DA\u6728\u753A", "\u67DA\u6728"))
+  expect_identical(result$land_type, c(100L, 200L))
+  expect_equal(result$total_area_ha, c(0.01, 0.02))
+
+  former <- summarise_fude(data, level = "kcity")
+  expect_identical(former$key, rep("3820701000", 2L))
+  expect_identical(former$kcity_name, rep("\u5927\u6D32\u753A", 2L))
+  city <- summarise_fude(data, level = "city")
+  expect_identical(city$key, rep("3820700000", 2L))
+  expect_identical(city$city_name, rep("\u5927\u6D32\u5E02", 2L))
+  pref <- summarise_fude(data, level = "pref")
+  expect_identical(pref$key, rep("3800000000", 2L))
+  expect_identical(pref$pref_name, rep("\u611B\u5A9B\u770C", 2L))
+
+  unknown <- summarise_fude(modern)
+  expect_identical(unknown$rcom_reference_year, NA_integer_)
+  expect_identical(unknown$rcom_name, NA_character_)
+  expect_equal(unknown$total_area_ha, 0.02)
+})
+
+test_that("summarise_fude() requires a valid key for every unjoined parcel", {
+  legacy <- read_fude(system.file("extdata", "castle.zip", package = "fude"), quiet = TRUE)
+  expect_error(summarise_fude(legacy), "Every parcel needs.*combine_fude")
+
+  parcel <- legacy[[1L]]
+  parcel$key <- " \t"
+  expect_error(summarise_fude(parcel, level = "city"), "Every parcel needs.*combine_fude")
+  parcel$key <- "123"
+  expect_error(summarise_fude(parcel), "ten-character region `key`")
+})
+
+test_that("summarise_fude() displays or selects name styles for both input types", {
+  parcel <- sf::st_sf(
+    polygon_uuid = "a", key = "3820701019", issue_year = 2026L, rcom_reference_year = 2025L,
+    geometry = sf::st_sfc(fude_summary_rectangle(0, 10), crs = 6933)
+  )
+  name_columns <- c(
+    "pref_name", "pref_kana", "pref_romaji", "city_name", "city_kana", "city_romaji",
+    "kcity_name", "rcom_name", "rcom_kana", "rcom_romaji"
+  )
+  raw <- summarise_fude(parcel)
+  expect_identical(intersect(names(raw), name_columns), name_columns)
+  expect_true(all(!is.na(raw[name_columns])))
+
+  boundary <- cbind(parcel[c("key", "rcom_reference_year")], as.data.frame(raw[name_columns]))
+  boundary$city_romaji <- factor("Ozu")
+  combined <- suppressMessages(combine_fude(parcel, boundary, city = NULL))
+  joined <- summarise_fude(combined)
+  expect_identical(intersect(names(joined), name_columns), name_columns)
+  expect_identical(joined$city_romaji, "Ozu")
+
+  for (data in list(parcel, combined)) {
+    all_names <- summarise_fude(data)
+    kanji <- summarise_fude(data, name_style = "kanji")
+    expect_identical(kanji, all_names[setdiff(names(all_names), grep("_(kana|romaji)$", name_columns, value = TRUE))])
+    kana <- summarise_fude(data, name_style = "kana")
+    expect_identical(intersect(names(kana), name_columns), c("pref_kana", "city_kana", "kcity_name", "rcom_kana"))
+    romaji <- summarise_fude(data, name_style = "romaji")
+    expect_identical(intersect(names(romaji), name_columns), c("pref_romaji", "city_romaji", "kcity_name", "rcom_romaji"))
+    expect_identical(romaji$kcity_name, all_names$kcity_name)
+    both <- summarise_fude(data, name_style = c("kana", "romaji"))
+    expect_identical(intersect(names(both), name_columns), name_columns[c(2, 3, 5, 6, 7, 9, 10)])
+    expect_equal(both$total_area_ha, all_names$total_area_ha)
+  }
+
+  pref <- summarise_fude(parcel, level = "pref", name_style = "romaji")
+  expect_identical(pref$pref_romaji, raw$pref_romaji)
+  expect_identical(intersect(names(pref), name_columns), "pref_romaji")
+})

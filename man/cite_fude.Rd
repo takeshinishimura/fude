@@ -8,7 +8,7 @@ cite_fude(data)
 }
 \arguments{
 \item{data}{A data frame or a list, possibly nested, of data frames containing
-a known \code{issue_year} or \code{boundary_data_year}, or the statistics source
+a known \code{issue_year} or \code{boundary_year}, or the statistics source
 metadata recorded by \code{\link[=read_ikasudb]{read_ikasudb()}}. Use a list to cite multiple objects
 together. Missing and blank years are ignored.}
 }
@@ -28,7 +28,7 @@ data year and agricultural community reference year when available.
 }
 \examples{
 polygons <- data.frame(issue_year = 2026L)
-boundaries <- data.frame(boundary_data_year = 2025L)
+boundaries <- data.frame(boundary_year = 2025L)
 cite_fude(list(polygons, boundaries))$en
 
 }

@@ -8,7 +8,7 @@ read_fude(
   path = NULL,
   pref = NULL,
   year = NULL,
-  rcom_year = NULL,
+  rcom_reference_year = NULL,
   crs = NULL,
   supplementary = FALSE,
   quiet = FALSE
@@ -17,7 +17,7 @@ read_fude(
 \arguments{
 \item{path}{Path to a ZIP file containing one or more supported spatial files. If \code{NULL},
 the file is downloaded automatically from the MAFF website using \code{pref},
-\code{year}, and \code{rcom_year}.}
+\code{year}, and \code{rcom_reference_year}.}
 
 \item{pref}{Prefecture name or prefecture code used when downloading data. Ignored if
 \code{path} is supplied.}
@@ -25,7 +25,7 @@ the file is downloaded automatically from the MAFF website using \code{pref},
 \item{year}{The Fude Polygon data year used in the download file name.
 Defaults to 2026 when downloading.}
 
-\item{rcom_year}{The agricultural community reference year used in the download file name
+\item{rcom_reference_year}{The agricultural community reference year used in the download file name
 and to fill missing reference years in local files. Defaults to 2025 for
 the default download. Supply this argument when downloading another release.}
 
@@ -38,13 +38,13 @@ polygon area.}
 \item{quiet}{Logical. If \code{TRUE}, suppress messages during download and reading.}
 }
 \value{
-A named list of \code{\link[sf:sf]{sf::sf()}} objects with \code{issue_year} and \code{rcom_year} columns.
+A named list of \code{\link[sf:sf]{sf::sf()}} objects with \code{issue_year} and \code{rcom_reference_year} columns.
 }
 \description{
 \code{read_fude()} reads MAFF Fude Polygon data from a ZIP file and returns the
 layers as a named list of \code{\link[sf:sf]{sf::sf()}} objects. If \code{path} is not supplied, the
 function downloads the ZIP file for the specified prefecture and year using
-\code{pref}, \code{year}, and \code{rcom_year}.
+\code{pref}, \code{year}, and \code{rcom_reference_year}.
 
 The ZIP archive may contain one or more supported spatial files in GeoJSON
 (\code{.json} or \code{.geojson}) or FlatGeobuf (\code{.fgb}) format. The function also
@@ -54,7 +54,7 @@ are preserved.
 \details{
 Recorded years are retained. Missing issue years are taken first from the
 member name and then from the ZIP name. Missing reference years are taken
-from \code{rcom_year}, the member name, or the ZIP name, in that order. For example,
+from \code{rcom_reference_year}, the member name, or the ZIP name, in that order. For example,
 \code{MB0001_2026_2025_38.fgb} supplies an issue year of 2026 and a reference year
 of 2025 even when the enclosing ZIP has a custom name. When an \code{MB0001}
 member has conflicting year information, the function warns and applies

@@ -1,9 +1,9 @@
 resolve_fude_release <- function(
   year,
-  rcom_year
+  rcom_reference_year
 ) {
   default_year <- 2026L
-  default_rcom_year <- 2025L
+  default_rcom_reference_year <- 2025L
 
   if (is.null(year)) {
     year <- default_year
@@ -13,20 +13,20 @@ resolve_fude_release <- function(
   }
   year <- as.integer(year)
 
-  if (is.null(rcom_year)) {
+  if (is.null(rcom_reference_year)) {
     if (year != default_year) {
-      stop("Specify `rcom_year` when downloading the ", year, " release.", call. = FALSE)
+      stop("Specify `rcom_reference_year` when downloading the ", year, " release.", call. = FALSE)
     }
-    rcom_year <- default_rcom_year
+    rcom_reference_year <- default_rcom_reference_year
   }
 
-  list(year = year, rcom_year = rcom_year)
+  list(year = year, rcom_reference_year = rcom_reference_year)
 }
 
 get_fude <- function(
   pref_code,
   year,
-  rcom_year,
+  rcom_reference_year,
   quiet,
   cache_dir = getwd(),
   download = utils::download.file
@@ -38,8 +38,8 @@ get_fude <- function(
     "https://www.machimura.maff.go.jp/shurakudata"
   }
 
-  archive_name <- sprintf("MB0001_%s_%s_%02d.zip", year, rcom_year, as.integer(pref_code))
-  url <- paste(base_url, rcom_year, "mb", archive_name, sep = "/")
+  archive_name <- sprintf("MB0001_%s_%s_%02d.zip", year, rcom_reference_year, as.integer(pref_code))
+  url <- paste(base_url, rcom_reference_year, "mb", archive_name, sep = "/")
   archive <- file.path(cache_dir, archive_name)
 
   if (is_readable_zip(archive)) {

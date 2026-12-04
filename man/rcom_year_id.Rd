@@ -7,7 +7,7 @@
 \format{
 A data frame with 448,296 rows and 2 variables:
 \describe{
-\item{rcom_year}{Agricultural community reference year}
+\item{rcom_reference_year}{Agricultural community reference year}
 \item{id}{Reference ID for rcom_id_table}
 }
 }

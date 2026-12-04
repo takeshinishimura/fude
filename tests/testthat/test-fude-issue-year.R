@@ -23,7 +23,7 @@ test_that("saved named layers recover missing years without overwriting recorded
   expect_identical(extract_fude(d, year = 2021L)$polygon_uuid, "recorded")
   summary <- ls_fude(d)
   expect_identical(summary$local_government_cd, rep("382019", 2L))
-  expect_identical(summary$rcom_year, rep(NA_integer_, 2L))
+  expect_identical(summary$rcom_reference_year, rep(NA_integer_, 2L))
 })
 
 test_that("renamed ZIPs recover the years of individual FlatGeobuf members", {
@@ -52,9 +52,9 @@ test_that("renamed ZIPs recover the years of individual FlatGeobuf members", {
 
   data <- read_fude("my-copy.zip", quiet = TRUE)
   expect_identical(data$MB0001_2026_2025_11$issue_year, 2026L)
-  expect_identical(data$MB0001_2026_2025_11$rcom_year, 2025L)
+  expect_identical(data$MB0001_2026_2025_11$rcom_reference_year, 2025L)
   expect_identical(data$mb0001_2024_2020_38$issue_year, 2024L)
-  expect_identical(data$mb0001_2024_2020_38$rcom_year, 2020L)
+  expect_identical(data$mb0001_2024_2020_38$rcom_reference_year, 2020L)
   selected <- extract_fude(
     data, year = 2026L, city = "\u718a\u8c37\u5e02", rcom = "^\u6c60\u4e0a\u9ad8\u6839$"
   )
@@ -71,7 +71,7 @@ test_that("renamed ZIPs recover the years of individual FlatGeobuf members", {
 test_that("FlatGeobuf member metadata fills gaps and reports conflicting years", {
   layer <- data.frame(
     polygon_uuid = c("recorded", "inferred"), issue_year = c(2026L, NA_integer_),
-    rcom_year = c(2025L, NA_integer_)
+    rcom_reference_year = c(2025L, NA_integer_)
   )
   layers <- list("MB0001_2026_2025_38" = layer)
   expect_warning(
@@ -80,16 +80,16 @@ test_that("FlatGeobuf member metadata fills gaps and reports conflicting years",
   )
   expect_identical(result[[1L]]$issue_year, c(2026L, 2026L))
   expect_warning(
-    result <- normalize_fude_layers(layers, archive_name = "my-copy", rcom_year = 2020L),
-    "Conflicting `rcom_year`.*2025.*2020"
+    result <- normalize_fude_layers(layers, archive_name = "my-copy", rcom_reference_year = 2020L),
+    "Conflicting `rcom_reference_year`.*2025.*2020"
   )
-  expect_identical(result[[1L]]$rcom_year, c(2025L, 2020L))
+  expect_identical(result[[1L]]$rcom_reference_year, c(2025L, 2020L))
 
   layer$issue_year <- NULL
-  layer$rcom_year <- NULL
+  layer$rcom_reference_year <- NULL
   summary <- ls_fude(list("MB0001_2026_2025_38" = layer))
   expect_identical(summary$issue_year, 2026L)
-  expect_identical(summary$rcom_year, 2025L)
+  expect_identical(summary$rcom_reference_year, 2025L)
 })
 
 test_that("ls_fude() counts known and missing reference years together", {
@@ -97,12 +97,12 @@ test_that("ls_fude() counts known and missing reference years together", {
     polygon_uuid = c("a", "b", "c"),
     issue_year = 2026L,
     local_government_cd = "382019",
-    rcom_year = c("2020", "2025", "2025")
+    rcom_reference_year = c("2020", "2025", "2025")
   )
-  saved <- known[1L, setdiff(names(known), "rcom_year")]
+  saved <- known[1L, setdiff(names(known), "rcom_reference_year")]
   result <- ls_fude(list(known, saved))
 
-  expect_identical(result$rcom_year, c(2020L, 2025L, NA_integer_))
+  expect_identical(result$rcom_reference_year, c(2020L, 2025L, NA_integer_))
   expect_identical(result$n, c(1L, 2L, 1L))
 })
 
@@ -114,11 +114,11 @@ test_that("combine_fude() applies issue years and keeps both types of polygons",
 
   b <- sf::st_sf(
     key = "3820701019", pref = "38", city = "207", kcity = "01", rcom = "019",
-    city_name = "\u5927\u6d32\u5e02", kcity_name = "\u5927\u6d32\u5e02", rcom_year = 2020L,
+    city_name = "\u5927\u6d32\u5e02", kcity_name = "\u5927\u6d32\u5e02", rcom_reference_year = 2020L,
     geometry = square(0, 2)
   )
   keyed <- sf::st_sf(
-    key = b$key, rcom_year = 2020L,
+    key = b$key, rcom_reference_year = 2020L,
     issue_year = 2022L, polygon_uuid = "keyed", geometry = square(0, 2)
   )
   old <- sf::st_sf(

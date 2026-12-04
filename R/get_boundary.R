@@ -9,10 +9,12 @@
 #'   A Fude Polygon data object returned by [read_fude()], a vector of numeric
 #'   prefecture codes, or a character vector of prefecture codes, Japanese
 #'   prefecture names, municipality codes, or ten-character boundary keys.
-#' @param boundary_data_year
-#'   The year of the boundary dataset. If `NULL`, `rcom_year` is used.
-#' @param rcom_year
-#'   The agricultural community reference year used in the MAFF file name.
+#' @param boundary_year
+#'   The source data year of the boundary dataset, as encoded in the MAFF
+#'   file name. If `NULL`, the value of `rcom_reference_year` is used.
+#' @param rcom_reference_year
+#'   The reference year that defines the agricultural communities in the
+#'   dataset, as encoded in the MAFF file name.
 #'   Supply a single numeric or character year listed in [rcom_year_id].
 #' @param boundary_type
 #'   Integer specifying the boundary level to read: `1` for agricultural
@@ -31,8 +33,14 @@
 #' @param quiet
 #'   Logical. If `TRUE`, suppress messages during download and reading.
 #'
+#' @details
+#' In `MA0001_2025_2025_38.zip`, the first `2025` is the source data year
+#' (`boundary_year`), and the second `2025` is the agricultural community
+#' reference year (`rcom_reference_year`). MAFF records the publication date separately.
+#'
 #' @returns
-#'   A named list of [sf::sf()] objects.
+#'   A named list of [sf::sf()] objects. Each object includes the
+#'   `boundary_year` and `rcom_reference_year` columns.
 #'
 #' @examplesIf interactive()
 #' path <- system.file("extdata", "castle.zip", package = "fude")
@@ -42,23 +50,23 @@
 #' @export
 get_boundary <- function(
   data,
-  boundary_data_year = NULL,
-  rcom_year = 2025L,
+  boundary_year = NULL,
+  rcom_reference_year = 2025L,
   boundary_type = 1,
   path = NULL,
-  suffix = FALSE,
+  suffix = TRUE,
   crs = NULL,
   encoding = "CP932",
   quiet = FALSE
 ) {
-  supported_years <- sort(unique(fude::rcom_year_id$rcom_year))
+  supported_years <- sort(unique(fude::rcom_year_id$rcom_reference_year))
   if (
-    length(rcom_year) != 1L ||
-    !(is.numeric(rcom_year) || is.character(rcom_year)) ||
-    !rcom_year %in% supported_years
+    length(rcom_reference_year) != 1L ||
+    !(is.numeric(rcom_reference_year) || is.character(rcom_reference_year)) ||
+    !rcom_reference_year %in% supported_years
   ) {
     stop(
-      "`rcom_year` must be one of: ", paste(supported_years, collapse = ", "), ".",
+      "`rcom_reference_year` must be one of: ", paste(supported_years, collapse = ", "), ".",
       call. = FALSE
     )
   }
@@ -69,8 +77,8 @@ get_boundary <- function(
     stop("No prefecture code could be determined from `data`.")
   }
 
-  if (is.null(boundary_data_year)) {
-    boundary_data_year <- rcom_year
+  if (is.null(boundary_year)) {
+    boundary_year <- rcom_reference_year
   }
 
   x <- lapply(
@@ -78,8 +86,8 @@ get_boundary <- function(
     \(d) {
       read_boundary(
         d,
-        boundary_data_year,
-        rcom_year,
+        boundary_year,
+        rcom_reference_year,
         boundary_type,
         path,
         suffix,
@@ -93,8 +101,8 @@ get_boundary <- function(
       sprintf(
         "MA000%s_%s_%s_%s",
         boundary_type,
-        boundary_data_year,
-        rcom_year,
+        boundary_year,
+        rcom_reference_year,
         pref_codes
       )
     )
@@ -104,8 +112,8 @@ get_boundary <- function(
 
 read_boundary <- function(
   pref_code,
-  boundary_data_year,
-  rcom_year,
+  boundary_year,
+  rcom_reference_year,
   boundary_type,
   path,
   suffix,
@@ -115,15 +123,15 @@ read_boundary <- function(
 ) {
   url <- sprintf(
     ifelse(
-      rcom_year %in% c(2020, 2015, 2010),
+      rcom_reference_year %in% c(2020, 2015, 2010),
 #     "https://www.machimura.maff.go.jp/shurakudata/%s/ma/MA000%s_%s_%s_%s.zip",
       "https://www.maff.go.jp/j/tokei/census/shuraku_data/%s/ma/MA000%s_%s_%s_%s.zip",
       "https://www.maff.go.jp/j/tokei/census/shuraku_data/%s/ma/MA000%s_%s_%s_%s.zip"
     ),
-    rcom_year,
+    rcom_reference_year,
     boundary_type,
-    boundary_data_year,
-    rcom_year,
+    boundary_year,
+    rcom_reference_year,
     pref_code
   )
 
@@ -206,7 +214,7 @@ read_boundary <- function(
         d
       }
     })() |>
-    add_boundary_names(boundary_type, rcom_year) |>
+    add_boundary_names(boundary_type, rcom_reference_year) |>
     dplyr::mutate(
       dplyr::across(
         dplyr::any_of(c(
@@ -227,8 +235,8 @@ read_boundary <- function(
       .data$geometry
     ) |>
     dplyr::mutate(
-      boundary_data_year = boundary_data_year,
-      rcom_year = rcom_year
+      boundary_year = boundary_year,
+      rcom_reference_year = rcom_reference_year
     ) |>
     dplyr::arrange(.data$key)
 
@@ -243,7 +251,7 @@ read_boundary <- function(
 add_boundary_names <- function(
   data,
   boundary_type,
-  rcom_year
+  rcom_reference_year
 ) {
   data <- normalize_fude_keys(data, "the boundary file")
   tables <- switch(
@@ -264,7 +272,7 @@ add_boundary_names <- function(
   }
 
   lookup <- tables$years |>
-    dplyr::filter(.data$rcom_year == !!rcom_year) |>
+    dplyr::filter(.data$rcom_reference_year == !!rcom_reference_year) |>
     dplyr::left_join(tables$names, by = "id") |>
     dplyr::select(dplyr::all_of(c("key", name_cols))) |>
     normalize_fude_keys("the boundary name lookup") |>

@@ -48,6 +48,6 @@ A data frame with 12,110 rows and 10 variables:
 
   Local government codes
 
-- rcom_year:
+- rcom_reference_year:
 
   Agricultural community reference year

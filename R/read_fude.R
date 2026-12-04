@@ -4,7 +4,7 @@
 #' `read_fude()` reads MAFF Fude Polygon data from a ZIP file and returns the
 #' layers as a named list of [sf::sf()] objects. If `path` is not supplied, the
 #' function downloads the ZIP file for the specified prefecture and year using
-#' `pref`, `year`, and `rcom_year`.
+#' `pref`, `year`, and `rcom_reference_year`.
 #'
 #' The ZIP archive may contain one or more supported spatial files in GeoJSON
 #' (`.json` or `.geojson`) or FlatGeobuf (`.fgb`) format. The function also
@@ -14,14 +14,14 @@
 #' @param path
 #'   Path to a ZIP file containing one or more supported spatial files. If `NULL`,
 #'   the file is downloaded automatically from the MAFF website using `pref`,
-#'   `year`, and `rcom_year`.
+#'   `year`, and `rcom_reference_year`.
 #' @param pref
 #'   Prefecture name or prefecture code used when downloading data. Ignored if
 #'   `path` is supplied.
 #' @param year
 #'   The Fude Polygon data year used in the download file name.
 #'   Defaults to 2026 when downloading.
-#' @param rcom_year
+#' @param rcom_reference_year
 #'   The agricultural community reference year used in the download file name
 #'   and to fill missing reference years in local files. Defaults to 2025 for
 #'   the default download. Supply this argument when downloading another release.
@@ -37,14 +37,14 @@
 #' @details
 #' Recorded years are retained. Missing issue years are taken first from the
 #' member name and then from the ZIP name. Missing reference years are taken
-#' from `rcom_year`, the member name, or the ZIP name, in that order. For example,
+#' from `rcom_reference_year`, the member name, or the ZIP name, in that order. For example,
 #' `MB0001_2026_2025_38.fgb` supplies an issue year of 2026 and a reference year
 #' of 2025 even when the enclosing ZIP has a custom name. When an `MB0001`
 #' member has conflicting year information, the function warns and applies
 #' the same precedence.
 #'
 #' @returns
-#'   A named list of [sf::sf()] objects with `issue_year` and `rcom_year` columns.
+#'   A named list of [sf::sf()] objects with `issue_year` and `rcom_reference_year` columns.
 #'
 #' @examples
 #' path <- system.file("extdata", "castle.zip", package = "fude")
@@ -55,19 +55,19 @@ read_fude <- function(
   path = NULL,
   pref = NULL,
   year = NULL,
-  rcom_year = NULL,
+  rcom_reference_year = NULL,
   crs = NULL,
   supplementary = FALSE,
   quiet = FALSE
 ) {
-  if (!is.null(rcom_year)) {
+  if (!is.null(rcom_reference_year)) {
     if (
-      length(rcom_year) != 1L || is.na(rcom_year) ||
-        !grepl("^[0-9]{4}$", rcom_year)
+      length(rcom_reference_year) != 1L || is.na(rcom_reference_year) ||
+        !grepl("^[0-9]{4}$", rcom_reference_year)
     ) {
-      stop("`rcom_year` must be a single four-digit year.", call. = FALSE)
+      stop("`rcom_reference_year` must be a single four-digit year.", call. = FALSE)
     }
-    rcom_year <- as.integer(rcom_year)
+    rcom_reference_year <- as.integer(rcom_reference_year)
   }
 
   if (is.null(path)) {
@@ -81,8 +81,8 @@ read_fude <- function(
       stop("Invalid `pref`.", call. = FALSE)
     }
 
-    release <- resolve_fude_release(year, rcom_year)
-    path <- get_fude(pref_code, release$year, release$rcom_year, quiet)
+    release <- resolve_fude_release(year, rcom_reference_year)
+    path <- get_fude(pref_code, release$year, release$rcom_reference_year, quiet)
   }
 
   if (!grepl("\\.zip$|\\.001$", path, ignore.case = TRUE)) {
@@ -133,7 +133,7 @@ read_fude <- function(
   names(x) <- tools::file_path_sans_ext(basename(spatial_files))
 
   validate_fude(x)
-  x <- normalize_fude_layers(x, archive_name = archive_name, rcom_year = rcom_year)
+  x <- normalize_fude_layers(x, archive_name = archive_name, rcom_reference_year = rcom_reference_year)
 
   if (isTRUE(supplementary)) {
     x <- lapply(

@@ -32,7 +32,7 @@ validate_fude <- function(
 normalize_fude_layers <- function(
   data,
   archive_name = NULL,
-  rcom_year = NULL
+  rcom_reference_year = NULL
 ) {
   layers <- if (is.data.frame(data)) list(data) else data
   layer_names <- names(layers)
@@ -54,18 +54,18 @@ normalize_fude_layers <- function(
     issue_years <- c(
       as.integer(layer_match[2L]), member_years[["issue_year"]], archive_years[["issue_year"]]
     )
-    reference_years <- c(rcom_year, member_years[["rcom_year"]], archive_years[["rcom_year"]])
+    reference_years <- c(rcom_reference_year, member_years[["rcom_reference_year"]], archive_years[["rcom_reference_year"]])
 
     recorded_issue <- layer[["issue_year"]]
-    recorded_reference <- layer[["rcom_year"]]
+    recorded_reference <- layer[["rcom_reference_year"]]
     if (!is.null(archive_name) && !is.na(member_years[["issue_year"]])) {
       warn_fude_year_conflict("issue_year", c(as.character(unique(recorded_issue)), issue_years), layer_name)
-      warn_fude_year_conflict("rcom_year", c(as.character(unique(recorded_reference)), reference_years), layer_name)
+      warn_fude_year_conflict("rcom_reference_year", c(as.character(unique(recorded_reference)), reference_years), layer_name)
     }
 
     layer$issue_year <- fill_missing_fude_year(recorded_issue, issue_years, nrow(layer))
     if (!is.null(archive_name) || any(!is.na(reference_years))) {
-      layer$rcom_year <- fill_missing_fude_year(recorded_reference, reference_years, nrow(layer))
+      layer$rcom_reference_year <- fill_missing_fude_year(recorded_reference, reference_years, nrow(layer))
     }
 
     codes <- rep_len(fude_to_lg_code(layer), nrow(layer))
@@ -95,11 +95,11 @@ fude_mb_years <- function(
   name
 ) {
   if (!length(name) || is.na(name)) {
-    return(c(issue_year = NA_integer_, rcom_year = NA_integer_))
+    return(c(issue_year = NA_integer_, rcom_reference_year = NA_integer_))
   }
   pattern <- "^MB0001_([0-9]{4})_([0-9]{4})_[0-9]{2}$"
   parts <- regmatches(name, regexec(pattern, name, ignore.case = TRUE))[[1L]]
-  c(issue_year = as.integer(parts[2L]), rcom_year = as.integer(parts[3L]))
+  c(issue_year = as.integer(parts[2L]), rcom_reference_year = as.integer(parts[3L]))
 }
 
 fill_missing_fude_year <- function(recorded, candidates, n) {

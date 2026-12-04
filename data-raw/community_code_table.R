@@ -5,18 +5,18 @@ library(stringi)
 library(purrr)
 library(sf)
 
-read_boundary <- function(boundary_type, boundary_data_year, rcom_year, pref_code, path = "~/ma") {
+read_boundary <- function(boundary_type, boundary_source_year, rcom_reference_year, pref_code, path = "~/ma") {
   url <- sprintf(
     ifelse(
-      rcom_year %in% c(2020, 2015, 2010),
+      rcom_reference_year %in% c(2020, 2015, 2010),
 #     "https://www.machimura.maff.go.jp/shurakudata/%s/ma/MA000%s_%s_%s_%s.zip",
       "https://www.maff.go.jp/j/tokei/census/shuraku_data/%s/ma/MA000%s_%s_%s_%s.zip",
       "https://www.maff.go.jp/j/tokei/census/shuraku_data/%s/ma/MA000%s_%s_%s_%s.zip"
     ),
-    rcom_year,
+    rcom_reference_year,
     boundary_type,
-    boundary_data_year,
-    rcom_year,
+    boundary_source_year,
+    rcom_reference_year,
     pref_code
   )
 
@@ -51,7 +51,7 @@ read_boundary <- function(boundary_type, boundary_data_year, rcom_year, pref_cod
     shp_files[1],
     quiet = FALSE,
     options = ifelse(
-      rcom_year %in% c(2025, 2020, 2015, 2010),
+      rcom_reference_year %in% c(2025, 2020, 2015, 2010),
       "ENCODING=CP932",
       "ENCODING=UTF-8"
     )
@@ -206,15 +206,15 @@ normalize_rcom_romaji <- function(romaji) {
 years <- c(2025, 2020, 2015, 2010)
 rcom <- setNames(vector("list", length(years)), as.character(years))
 
-for (rcom_year in years){
+for (rcom_reference_year in years){
   x <- setNames(vector("list", 47), sprintf("%02d", 1:47))
-  boundary_data_year <- rcom_year
+  boundary_source_year <- rcom_reference_year
 
   for (pref_code in sprintf("%02d", 1:47)) {
     x[[pref_code]] <- read_boundary(
       boundary_type = 1,
-      boundary_data_year = boundary_data_year,
-      rcom_year = rcom_year,
+      boundary_source_year = boundary_source_year,
+      rcom_reference_year = rcom_reference_year,
       pref_code = pref_code
     ) |>
       sf::st_drop_geometry() |>
@@ -252,12 +252,12 @@ for (rcom_year in years){
       )
   }
 
-  rcom[[as.character(rcom_year)]] <- dplyr::bind_rows(x)
+  rcom[[as.character(rcom_reference_year)]] <- dplyr::bind_rows(x)
 }
 
-rcom_code_table <- purrr::list_rbind(rcom, names_to = "rcom_year") |>
-  dplyr::mutate(rcom_year = as.integer(rcom_year)) |>
-  dplyr::arrange(key, dplyr::desc(rcom_year)) |>
+rcom_code_table <- purrr::list_rbind(rcom, names_to = "rcom_reference_year") |>
+  dplyr::mutate(rcom_reference_year = as.integer(rcom_reference_year)) |>
+  dplyr::arrange(key, dplyr::desc(rcom_reference_year)) |>
   tidyr::fill(
     rcom_kana, rcom_romaji,
     .direction = "down",
@@ -266,7 +266,7 @@ rcom_code_table <- purrr::list_rbind(rcom, names_to = "rcom_year") |>
   dplyr::distinct()
 
 rcom_id_table <- rcom_code_table |>
-  dplyr::select(-rcom_year) |>
+  dplyr::select(-rcom_reference_year) |>
   dplyr::distinct() |>
   dplyr::mutate(id = dplyr::row_number())
 
@@ -276,22 +276,22 @@ rcom_year_id <- rcom_code_table |>
     by = setdiff(names(rcom_id_table), "id"),
     relationship = "many-to-one"
   ) |>
-  dplyr::select(rcom_year, id)
+  dplyr::select(rcom_reference_year, id)
 
 usethis::use_data(rcom_id_table, internal = FALSE, overwrite = TRUE)
 usethis::use_data(rcom_year_id, internal = FALSE, overwrite = TRUE)
 
 kcity <- setNames(vector("list", length(years)), as.character(years))
 
-for (rcom_year in years){
+for (rcom_reference_year in years){
   x <- setNames(vector("list", 47), sprintf("%02d", 1:47))
-  boundary_data_year <- rcom_year
+  boundary_source_year <- rcom_reference_year
 
   for (pref_code in sprintf("%02d", 1:47)) {
     x[[pref_code]] <- read_boundary(
       boundary_type = 2,
-      boundary_data_year = boundary_data_year,
-      rcom_year = rcom_year,
+      boundary_source_year = boundary_source_year,
+      rcom_reference_year = rcom_reference_year,
       pref_code = pref_code
     ) |>
       sf::st_drop_geometry() |>
@@ -317,16 +317,16 @@ for (rcom_year in years){
       )
   }
 
-  kcity[[as.character(rcom_year)]] <- dplyr::bind_rows(x)
+  kcity[[as.character(rcom_reference_year)]] <- dplyr::bind_rows(x)
 }
 
-kcity_code_table <- purrr::list_rbind(kcity, names_to = "rcom_year") |>
-  dplyr::mutate(rcom_year = as.integer(rcom_year)) |>
-  dplyr::arrange(key, dplyr::desc(rcom_year)) |>
+kcity_code_table <- purrr::list_rbind(kcity, names_to = "rcom_reference_year") |>
+  dplyr::mutate(rcom_reference_year = as.integer(rcom_reference_year)) |>
+  dplyr::arrange(key, dplyr::desc(rcom_reference_year)) |>
   dplyr::distinct()
 
 kcity_id_table <- kcity_code_table |>
-  dplyr::select(-rcom_year) |>
+  dplyr::select(-rcom_reference_year) |>
   dplyr::distinct() |>
   dplyr::mutate(id = dplyr::row_number())
 
@@ -336,22 +336,22 @@ kcity_year_id <- kcity_code_table |>
     by = setdiff(names(kcity_id_table), "id"),
     relationship = "many-to-one"
   ) |>
-  dplyr::select(rcom_year, id)
+  dplyr::select(rcom_reference_year, id)
 
 usethis::use_data(kcity_id_table, internal = FALSE, overwrite = TRUE)
 usethis::use_data(kcity_year_id, internal = FALSE, overwrite = TRUE)
 
 city <- setNames(vector("list", length(years)), as.character(years))
 
-for (rcom_year in years){
+for (rcom_reference_year in years){
   x <- setNames(vector("list", 47), sprintf("%02d", 1:47))
-  boundary_data_year <- rcom_year
+  boundary_source_year <- rcom_reference_year
 
   for (pref_code in sprintf("%02d", 1:47)) {
     x[[pref_code]] <- read_boundary(
       boundary_type = 3,
-      boundary_data_year = boundary_data_year,
-      rcom_year = rcom_year,
+      boundary_source_year = boundary_source_year,
+      rcom_reference_year = rcom_reference_year,
       pref_code = pref_code
     ) |>
       sf::st_drop_geometry() |>
@@ -376,16 +376,16 @@ for (rcom_year in years){
       )
   }
 
-  city[[as.character(rcom_year)]] <- dplyr::bind_rows(x)
+  city[[as.character(rcom_reference_year)]] <- dplyr::bind_rows(x)
 }
 
-city_code_table <- purrr::list_rbind(city, names_to = "rcom_year") |>
-  dplyr::mutate(rcom_year = as.integer(rcom_year)) |>
-  dplyr::arrange(key, dplyr::desc(rcom_year)) |>
+city_code_table <- purrr::list_rbind(city, names_to = "rcom_reference_year") |>
+  dplyr::mutate(rcom_reference_year = as.integer(rcom_reference_year)) |>
+  dplyr::arrange(key, dplyr::desc(rcom_reference_year)) |>
   dplyr::distinct()
 
 city_id_table <- city_code_table |>
-  dplyr::select(-rcom_year) |>
+  dplyr::select(-rcom_reference_year) |>
   dplyr::distinct() |>
   dplyr::mutate(id = dplyr::row_number())
 
@@ -395,7 +395,7 @@ city_year_id <- city_code_table |>
     by = setdiff(names(city_id_table), "id"),
     relationship = "many-to-one"
   ) |>
-  dplyr::select(rcom_year, id)
+  dplyr::select(rcom_reference_year, id)
 
 usethis::use_data(city_id_table, internal = FALSE, overwrite = TRUE)
 usethis::use_data(city_year_id, internal = FALSE, overwrite = TRUE)

@@ -1,0 +1,88 @@
+# Summarise Fude polygons by region
+
+Summarise Fude polygons by region
+
+## Usage
+
+``` r
+summarise_fude(
+  data,
+  level = c("rcom", "kcity", "city", "pref"),
+  name_style = "all",
+  by_land_type = FALSE
+)
+```
+
+## Arguments
+
+- data:
+
+  The list returned by
+  [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)
+  or
+  [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md),
+  or a single `sf` layer of Fude polygons. Input without a boundary join
+  must contain a valid agricultural community `key` for every parcel.
+
+- level:
+
+  The level to summarise. Choose `"rcom"` for agricultural communities,
+  `"kcity"` for former municipalities, `"city"` for municipalities, or
+  `"pref"` for prefectures.
+
+- name_style:
+
+  Name styles to include. Use `"all"` (the default), or one or more of
+  `"kanji"`, `"kana"`, and `"romaji"`. Former municipality names are
+  always included as `kcity_name` when the selected level includes them.
+
+- by_land_type:
+
+  If `TRUE`, also group by `land_type`. Missing values form a separate
+  group. A `land_type` column is required in this case.
+
+## Value
+
+A data frame with one row per region, `issue_year`, and
+`rcom_reference_year`, and per `land_type` when requested.
+`rcom_reference_year` is the reference year of the boundaries for
+[`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)
+input or the parcels for
+[`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md)
+input. It is `NA` if unavailable. `key` gives the ten-character region
+code, padded with zeros at coarser levels. `pref` gives the
+two-character prefecture code. The regional name columns extend through
+the selected level and have suffixes `_name` (kanji), `_kana`, and
+`_romaji`. `n_parcels` counts original parcels. `total_area_ha` reports
+the total polygon area in hectares. `median_parcel_area_a` uses the full
+areas of the original parcels counted in each group, in ares. Groups
+with no assigned parcels have an `NA` median.
+
+## Details
+
+The summary covers the supplied parcels. For a subset of communities,
+higher-level totals cover that subset. Each original parcel is
+identified by `polygon_uuid` within its issue and reference years.
+
+For input from
+[`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md),
+municipality and community names are looked up by `key` and
+`rcom_reference_year` in the package's tables. Prefecture names at
+`level = "pref"` are looked up by prefecture code. An unavailable or
+ambiguous name is returned as `NA`. Use
+[`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)
+first for parcels without keys.
+
+A legacy parcel crossing boundaries is counted once in the community to
+which
+[`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)
+assigned it. Its area is apportioned using the intersection geometries
+in `fude_split`. A region may therefore have a positive total area and
+zero assigned parcels. Parcels matched by `key` contribute their full
+area to the matched region.
+
+## See also
+
+[`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md),
+[`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md),
+[`ls_fude()`](https://takeshinishimura.github.io/fude/reference/ls_fude.md)

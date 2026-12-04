@@ -109,9 +109,9 @@ combine_fude <- function(
   result <- list()
   if (any(has_key)) {
     keyed <- x[has_key & x$key %in% target_key, , drop = FALSE]
-    if ("rcom_year" %in% intersect(names(keyed), names(boundary_attributes))) {
-      polygon_years <- unique(stats::na.omit(keyed$rcom_year))
-      boundary_years <- unique(stats::na.omit(boundary_attributes$rcom_year))
+    if ("rcom_reference_year" %in% intersect(names(keyed), names(boundary_attributes))) {
+      polygon_years <- unique(stats::na.omit(keyed$rcom_reference_year))
+      boundary_years <- unique(stats::na.omit(boundary_attributes$rcom_reference_year))
       if (length(boundary_years) == 1L && any(!polygon_years %in% boundary_years)) {
         warning(
           "Agricultural community reference years differ. Fude Polygon data: ",
@@ -121,7 +121,7 @@ combine_fude <- function(
         )
       }
 
-      boundary_attributes <- dplyr::select(boundary_attributes, -dplyr::all_of("rcom_year"))
+      boundary_attributes <- dplyr::select(boundary_attributes, -dplyr::all_of("rcom_reference_year"))
     }
 
     result$fude <- keyed |>
@@ -208,7 +208,7 @@ intersect_legacy_fude <- function(
 
   # The assigned keys and reference years come from the intersected boundaries.
   boundary_attributes <- sf::st_drop_geometry(boundary)
-  replace_columns <- intersect(c("key", "rcom_year"), names(boundary_attributes))
+  replace_columns <- intersect(c("key", "rcom_reference_year"), names(boundary_attributes))
   data <- dplyr::select(data, -dplyr::any_of(replace_columns))
   boundary_attributes <- boundary_attributes[, setdiff(names(boundary_attributes), names(data)), drop = FALSE]
 

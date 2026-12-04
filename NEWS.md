@@ -1,6 +1,9 @@
 # fude (development version)
 
+* Renamed the agricultural community reference year argument and output column to `rcom_reference_year`.
+* Renamed the boundary source data year argument and output column to `boundary_year`.
 * Added `boundary_tree()` to display the hierarchy of prefectures, municipalities, former municipalities, and agricultural communities as a text tree.
+* Added `summarise_fude()` to report parcel counts and areas by region, release year, and optionally land type.
 
 # fude 0.4.2
 

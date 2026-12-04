@@ -23,7 +23,7 @@
 #'   boundary layers.
 #'
 #' @details
-#' Names are matched using the agricultural community reference year (`rcom_year`)
+#' Names are matched using the agricultural community reference year (`rcom_reference_year`)
 #' recorded in `boundary`. Use boundaries from a single reference year. If no
 #' reference year is recorded, the 2020 lookup is used for compatibility.
 #' With no search criteria, all supplied boundaries are returned. For filtered
@@ -51,7 +51,7 @@ extract_boundary <- function(
   }
   x <- dplyr::bind_rows(lapply(layers, normalize_fude_keys, source = "`boundary`"))
 
-  known_years <- unique(stats::na.omit(x[["rcom_year"]]))
+  known_years <- unique(stats::na.omit(x[["rcom_reference_year"]]))
   if (length(known_years) > 1L) {
     stop("Supply boundaries for a single agricultural community reference year.", call. = FALSE)
   }
@@ -59,7 +59,7 @@ extract_boundary <- function(
   keep <- rep(TRUE, nrow(x))
   if (any(nzchar(c(city, kcity, rcom), keepNA = TRUE), na.rm = TRUE)) {
     reference_year <- if (length(known_years)) known_years[[1L]] else 2020L
-    target_keys <- find_key(city = city, kcity = kcity, rcom = rcom, rcom_year = reference_year)
+    target_keys <- find_key(city = city, kcity = kcity, rcom = rcom, rcom_reference_year = reference_year)
     keep <- match_boundary_keys(x$key, target_keys)
   }
   if (!any(keep)) {
@@ -92,7 +92,7 @@ extract_boundary <- function(
     return(extracted)
   }
 
-  year_cols <- c("rcom_year", "boundary_data_year")
+  year_cols <- c("rcom_reference_year", "boundary_year")
   extracted_union <- extracted |>
     sf::st_union() |>
     sf::st_sf(geometry = _) |>
@@ -169,7 +169,7 @@ aggregate_boundary_layer <- function(
     dplyr::mutate(key = paste0(substr(.data$key, 1L, code_length), suffix)) |>
     dplyr::group_by(.data$key) |>
     dplyr::summarise(
-      dplyr::across(dplyr::any_of(c("rcom_year", "boundary_data_year")), unique_boundary_year),
+      dplyr::across(dplyr::any_of(c("rcom_reference_year", "boundary_year")), unique_boundary_year),
       dplyr::across(
         dplyr::any_of(name_cols),
         \(col) dplyr::first(col[!is.na(col)])

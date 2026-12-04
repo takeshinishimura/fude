@@ -4,8 +4,8 @@ test_that("cite_fude() collects distinct years from nested data frames", {
     data.frame(issue_year = c(" 2025 ", "", NA_character_))
   )
   boundaries <- list(
-    data.frame(boundary_data_year = c(2025L, 2020L, NA_integer_)),
-    data.frame(boundary_data_year = "2025")
+    data.frame(boundary_year = c(2025L, 2020L, NA_integer_)),
+    data.frame(boundary_year = "2025")
   )
 
   citation <- cite_fude(list(polygons, boundaries))
@@ -24,15 +24,15 @@ test_that("cite_fude() collects distinct years from nested data frames", {
 
 test_that("cite_fude() cites only datasets with a known year", {
   expect_identical(
-    cite_fude(data.frame(issue_year = NA_integer_, boundary_data_year = 2025L)),
-    cite_fude(data.frame(boundary_data_year = 2025L))
+    cite_fude(data.frame(issue_year = NA_integer_, boundary_year = 2025L)),
+    cite_fude(data.frame(boundary_year = 2025L))
   )
   expect_identical(
-    cite_fude(list(data.frame(issue_year = 2026L), data.frame(boundary_data_year = " "))),
+    cite_fude(list(data.frame(issue_year = 2026L), data.frame(boundary_year = " "))),
     cite_fude(data.frame(issue_year = 2026L))
   )
   expect_error(cite_fude(data.frame(issue_year = character())), "at least one known")
-  expect_error(cite_fude(list(data.frame(boundary_data_year = NA_integer_))), "at least one known")
+  expect_error(cite_fude(list(data.frame(boundary_year = NA_integer_))), "at least one known")
   expect_error(cite_fude(2026L), "must be a data frame or a list")
 })
 
@@ -45,7 +45,7 @@ test_that("cite_fude() includes the statistics source alongside the boundary sou
   writeLines(c("KEY,value", "3820701019,42"), path)
 
   boundary <- sf::st_sf(
-    key = "3820701019", rcom_year = 2025L, boundary_data_year = 2026L,
+    key = "3820701019", rcom_reference_year = 2025L, boundary_year = 2026L,
     geometry = sf::st_sfc(sf::st_point(c(0, 0)), crs = 4326)
   )
   expect_warning(joined <- read_ikasudb(boundary, path), "reference years differ")
@@ -76,11 +76,11 @@ test_that("cite_fude() retains each joined source and omits unknown years", {
   writeLines(c("KEY,first_value", "3820701019,42"), renamed)
   writeLines(c("KEY,second_value", "3820701019,24"), official)
   boundary <- sf::st_sf(
-    key = "3820701019", rcom_year = 2020L,
+    key = "3820701019", rcom_reference_year = 2020L,
     geometry = sf::st_sfc(sf::st_point(c(0, 0)), crs = 4326)
   )
 
-  first <- read_ikasudb(boundary, renamed, rcom_year = 2020L)
+  first <- read_ikasudb(boundary, renamed, rcom_reference_year = 2020L)
   expect_match(cite_fude(first)$en, "renamed.csv, agricultural community reference year 2020)", fixed = TRUE)
   unknown_years <- read_ikasudb(boundary, renamed)
   expect_match(cite_fude(unknown_years)$en, "Ikasu DB, renamed.csv)", fixed = TRUE)

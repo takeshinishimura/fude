@@ -6,11 +6,11 @@
 \usage{
 get_boundary(
   data,
-  boundary_data_year = NULL,
-  rcom_year = 2025L,
+  boundary_year = NULL,
+  rcom_reference_year = 2025L,
   boundary_type = 1,
   path = NULL,
-  suffix = FALSE,
+  suffix = TRUE,
   crs = NULL,
   encoding = "CP932",
   quiet = FALSE
@@ -21,9 +21,11 @@ get_boundary(
 prefecture codes, or a character vector of prefecture codes, Japanese
 prefecture names, municipality codes, or ten-character boundary keys.}
 
-\item{boundary_data_year}{The year of the boundary dataset. If \code{NULL}, \code{rcom_year} is used.}
+\item{boundary_year}{The source data year of the boundary dataset, as encoded in the MAFF
+file name. If \code{NULL}, the value of \code{rcom_reference_year} is used.}
 
-\item{rcom_year}{The agricultural community reference year used in the MAFF file name.
+\item{rcom_reference_year}{The reference year that defines the agricultural communities in the
+dataset, as encoded in the MAFF file name.
 Supply a single numeric or character year listed in \link{rcom_year_id}.}
 
 \item{boundary_type}{Integer specifying the boundary level to read: \code{1} for agricultural
@@ -43,12 +45,18 @@ source CRS is kept.}
 \item{quiet}{Logical. If \code{TRUE}, suppress messages during download and reading.}
 }
 \value{
-A named list of \code{\link[sf:sf]{sf::sf()}} objects.
+A named list of \code{\link[sf:sf]{sf::sf()}} objects. Each object includes the
+\code{boundary_year} and \code{rcom_reference_year} columns.
 }
 \description{
 \code{get_boundary()} downloads and reads one or more MAFF agricultural community
 boundary datasets and returns them as a named list of \code{\link[sf:sf]{sf::sf()}} objects.
 The target prefectures are determined from \code{data}.
+}
+\details{
+In \code{MA0001_2025_2025_38.zip}, the first \code{2025} is the source data year
+(\code{boundary_year}), and the second \code{2025} is the agricultural community
+reference year (\code{rcom_reference_year}). MAFF records the publication date separately.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

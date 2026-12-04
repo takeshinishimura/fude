@@ -44,34 +44,36 @@ Prefecture using the 2025 agricultural community reference year. These
 are also the default years for automatic downloads.
 
 ``` r
-d <- read_fude(pref = "愛媛県", year = 2026, rcom_year = 2025)
-ls_fude(d)
+d <- read_fude(pref = "愛媛県", year = 2026, rcom_reference_year = 2025)
 ```
 
-    #> # A tibble: 20 × 8
-    #>    name             issue_year rcom_year local_government_cd pref_name city_name
-    #>    <chr>                 <int>     <int> <chr>               <chr>     <chr>    
-    #>  1 MB0001_2026_202…       2026      2025 382019              愛媛県    松山市   
-    #>  2 MB0001_2026_202…       2026      2025 382027              愛媛県    今治市   
-    #>  3 MB0001_2026_202…       2026      2025 382035              愛媛県    宇和島市 
-    #>  4 MB0001_2026_202…       2026      2025 382043              愛媛県    八幡浜市 
-    #>  5 MB0001_2026_202…       2026      2025 382051              愛媛県    新居浜市 
-    #>  6 MB0001_2026_202…       2026      2025 382060              愛媛県    西条市   
-    #>  7 MB0001_2026_202…       2026      2025 382078              愛媛県    大洲市   
-    #>  8 MB0001_2026_202…       2026      2025 382108              愛媛県    伊予市   
-    #>  9 MB0001_2026_202…       2026      2025 382132              愛媛県    四国中央市……
-    #> 10 MB0001_2026_202…       2026      2025 382141              愛媛県    西予市   
-    #> 11 MB0001_2026_202…       2026      2025 382159              愛媛県    東温市   
-    #> 12 MB0001_2026_202…       2026      2025 383562              愛媛県    上島町   
-    #> 13 MB0001_2026_202…       2026      2025 383864              愛媛県    久万高原町……
-    #> 14 MB0001_2026_202…       2026      2025 384011              愛媛県    松前町   
-    #> 15 MB0001_2026_202…       2026      2025 384020              愛媛県    砥部町   
-    #> 16 MB0001_2026_202…       2026      2025 384224              愛媛県    内子町   
-    #> 17 MB0001_2026_202…       2026      2025 384429              愛媛県    伊方町   
-    #> 18 MB0001_2026_202…       2026      2025 384844              愛媛県    松野町   
-    #> 19 MB0001_2026_202…       2026      2025 384887              愛媛県    鬼北町   
-    #> 20 MB0001_2026_202…       2026      2025 385069              愛媛県    愛南町   
-    #> # ℹ 2 more variables: city_romaji <chr>, n <int>
+``` r
+ls_fude(d)
+#> # A tibble: 20 × 8
+#>    name       issue_year rcom_reference_year local_government_cd     n pref_name
+#>    <chr>           <int>               <int> <chr>               <int> <chr>    
+#>  1 MB0001_20…       2026                2025 382019              70801 愛媛県   
+#>  2 MB0001_20…       2026                2025 382027              43883 愛媛県   
+#>  3 MB0001_20…       2026                2025 382035              61431 愛媛県   
+#>  4 MB0001_20…       2026                2025 382043              37612 愛媛県   
+#>  5 MB0001_20…       2026                2025 382051              15174 愛媛県   
+#>  6 MB0001_20…       2026                2025 382060              60917 愛媛県   
+#>  7 MB0001_20…       2026                2025 382078              37354 愛媛県   
+#>  8 MB0001_20…       2026                2025 382108              28586 愛媛県   
+#>  9 MB0001_20…       2026                2025 382132              34238 愛媛県   
+#> 10 MB0001_20…       2026                2025 382141              73033 愛媛県   
+#> 11 MB0001_20…       2026                2025 382159              17511 愛媛県   
+#> 12 MB0001_20…       2026                2025 383562               2200 愛媛県   
+#> 13 MB0001_20…       2026                2025 383864              17504 愛媛県   
+#> 14 MB0001_20…       2026                2025 384011               7228 愛媛県   
+#> 15 MB0001_20…       2026                2025 384020               5867 愛媛県   
+#> 16 MB0001_20…       2026                2025 384224              27261 愛媛県   
+#> 17 MB0001_20…       2026                2025 384429              23217 愛媛県   
+#> 18 MB0001_20…       2026                2025 384844               9017 愛媛県   
+#> 19 MB0001_20…       2026                2025 384887              16607 愛媛県   
+#> 20 MB0001_20…       2026                2025 385069              22847 愛媛県   
+#> # ℹ 2 more variables: city_name <chr>, city_romaji <chr>
+```
 
 ### Read a local ZIP archive
 
@@ -83,9 +85,8 @@ path to the first part (`.zip.001`).
 d <- read_fude("~/MB0001_2026_2025_38.zip.001")
 ```
 
-MAFF provides [GeoJSON format](https://open.fude.maff.go.jp)
-(<https://open.fude.maff.go.jp>) and [FlatGeobuf
-format](https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/)
+MAFF provides GeoJSON format (<https://open.fude.maff.go.jp>) and
+FlatGeobuf format
 (<https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/>) on its
 Japanese-language data pages.
 
@@ -112,12 +113,12 @@ gogoshima <- extract_fude(d, city = "松山市", kcity = "興居島")
 ```
 
 Use `get_boundary()` to download community boundaries for the
-prefectures represented in `d`. Set `rcom_year` to match the reference
-year of the parcel data. If you have already downloaded the boundary ZIP
-files, pass their directory as `path`.
+prefectures represented in `d`. Set `rcom_reference_year` to match the
+reference year of the parcel data. If you have already downloaded the
+boundary ZIP files, pass their directory as `path`.
 
 ``` r
-b <- get_boundary(d, rcom_year = 2025)
+b <- get_boundary(d, rcom_reference_year = 2025)
 # b <- get_boundary(d, path = "~")
 ```
 
@@ -134,11 +135,12 @@ Matsuyama.
 library(ggplot2)
 
 map_data <- combine_fude(d, b, city = "松山市", rcom = "由良|北浦|鷲ケ巣|門田|馬磯|泊|御手洗|船越")
+#> 8 boundary features extracted.
 
 boundary_tree(map_data$fude)
-#> Agricultural community boundaries (rcom_year = 2025, boundary_data_year = 2025)
+#> Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)
 #> └─ 愛媛県 [38] Ehime / 1
-#>     └─ 松山市 [38201] Matsuyama / 1
+#>     └─ 松山市 [38201] Matsuyama-shi / 1
 #>         └─ 興居島村 [3820102] / 8
 #>             ├─ 御手洗 [3820102001] Mitarai
 #>             ├─ 泊 [3820102002] Tomari
@@ -148,7 +150,9 @@ boundary_tree(map_data$fude)
 #>             ├─ 北浦 [3820102007] Kitaura
 #>             ├─ 門田 [3820102008] Kadota
 #>             └─ 馬磯 [3820102009] Umaiso
+```
 
+``` r
 ggplot(map_data$fude) +
   geom_sf(aes(fill = rcom_name), alpha = 0.8) +
   guides(fill = guide_legend(reverse = TRUE, title = "興居島の集落別耕地")) +
@@ -164,6 +168,23 @@ ggplot(map_data$fude) +
 *Source*: Adapted from “Fude Polygon Data (released in FY 2026)” and
 “Agricultural Community Boundary Data (FY 2025)”, published by the
 Ministry of Agriculture, Forestry and Fisheries.
+
+``` r
+summarise_fude(map_data, name_style = "romaji")
+#> # A tibble: 8 × 11
+#>   key        pref  pref_romaji city_romaji   kcity_name rcom_romaji issue_year
+#>   <chr>      <chr> <chr>       <chr>         <chr>      <chr>            <int>
+#> 1 3820102001 38    Ehime       Matsuyama-shi 興居島村   Mitarai           2026
+#> 2 3820102002 38    Ehime       Matsuyama-shi 興居島村   Tomari            2026
+#> 3 3820102003 38    Ehime       Matsuyama-shi 興居島村   Funakoshi         2026
+#> 4 3820102005 38    Ehime       Matsuyama-shi 興居島村   Washigasu         2026
+#> 5 3820102006 38    Ehime       Matsuyama-shi 興居島村   Yura              2026
+#> 6 3820102007 38    Ehime       Matsuyama-shi 興居島村   Kitaura           2026
+#> 7 3820102008 38    Ehime       Matsuyama-shi 興居島村   Kadota            2026
+#> 8 3820102009 38    Ehime       Matsuyama-shi 興居島村   Umaiso            2026
+#> # ℹ 4 more variables: rcom_reference_year <dbl>, n_parcels <int>,
+#> #   total_area_ha <dbl>, median_parcel_area_a <dbl>
+```
 
 ### Explore the map interactively
 
@@ -186,9 +207,9 @@ Excel file from
 and adjust the local file path.
 
 ``` r
-b1 <- get_boundary("愛媛県", rcom_year = 2020)
-# b2 <- get_boundary(d, rcom_year = 2020, boundary_type = 2)
-# b3 <- get_boundary(d, rcom_year = 2020, boundary_type = 3)
+b1 <- get_boundary("愛媛県", rcom_reference_year = 2020)
+# b2 <- get_boundary(d, rcom_reference_year = 2020, boundary_type = 2)
+# b3 <- get_boundary(d, rcom_reference_year = 2020, boundary_type = 3)
 ```
 
 ``` r

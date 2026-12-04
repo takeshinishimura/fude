@@ -1,3 +1,12 @@
+standardize_fude_key_column <- function(layer) {
+  key_col <- which(tolower(names(layer)) == "key")
+  if (length(key_col) > 1L) {
+    stop("Each layer in `data` can contain only one `key` column (case-insensitive).", call. = FALSE)
+  }
+  names(layer)[key_col] <- "key"
+  layer
+}
+
 normalize_fude_keys <- function(
   data,
   source,

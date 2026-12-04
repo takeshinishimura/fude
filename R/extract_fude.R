@@ -24,7 +24,7 @@
 #' The community key column name is matched case-insensitively and standardized
 #' to `key`. Keys are stored as ten-character strings, with leading zeros
 #' restored for numeric keys and blank values treated as missing. Community
-#' names are looked up using each parcel's `rcom_year`, with 2020 used when that
+#' names are looked up using each parcel's `rcom_reference_year`, with 2020 used when that
 #' year is missing. Multiple key columns in a layer or a nonblank key with an
 #' invalid format cause an error.
 #'
@@ -59,9 +59,9 @@ extract_fude <- function(
   }
 
   reference_year <- rep("2020", nrow(x))
-  if ("rcom_year" %in% names(x)) {
-    known_year <- !is.na(x$rcom_year)
-    reference_year[known_year] <- as.character(x$rcom_year[known_year])
+  if ("rcom_reference_year" %in% names(x)) {
+    known_year <- !is.na(x$rcom_reference_year)
+    reference_year[known_year] <- as.character(x$rcom_reference_year[known_year])
   }
 
   key <- x[["key"]]
@@ -76,7 +76,7 @@ extract_fude <- function(
       city = city,
       kcity = kcity,
       rcom = rcom,
-      rcom_year = basis_year
+      rcom_reference_year = basis_year
     )
 
     if (length(target_key) == 0L) {
@@ -104,12 +104,8 @@ extract_fude <- function(
 normalize_extract_fude_keys <- function(
   layer
 ) {
-  key_col <- which(tolower(names(layer)) == "key")
-  if (length(key_col) > 1L) {
-    stop("Each layer in `data` can contain only one `key` column (case-insensitive).", call. = FALSE)
-  }
-  if (length(key_col) == 1L) {
-    names(layer)[key_col] <- "key"
+  layer <- standardize_fude_key_column(layer)
+  if ("key" %in% names(layer)) {
     layer <- normalize_fude_keys(layer, "`data`", allow_missing = TRUE)
   }
   layer

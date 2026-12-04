@@ -12,7 +12,7 @@ city_year_id
 
 A data frame with 5,753 rows and 2 variables:
 
-- rcom_year:
+- rcom_reference_year:
 
   Agricultural community reference year
 

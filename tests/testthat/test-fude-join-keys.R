@@ -51,7 +51,7 @@ test_that("historical name lookup adds attributes without adding boundary rows",
     key = rep("0320310010", 2L),
     geometry = sf::st_sfc(sf::st_point(c(0, 0)), sf::st_point(c(1, 1)), crs = 4326)
   )
-  result <- add_boundary_names(boundary, boundary_type = 1, rcom_year = 2010)
+  result <- add_boundary_names(boundary, boundary_type = 1, rcom_reference_year = 2010)
   expect_identical(result$key, boundary$key)
   expect_identical(sf::st_geometry(result), sf::st_geometry(boundary))
   expect_identical(result$rcom_romaji, c("Senzai", "Senzai"))

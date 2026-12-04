@@ -14,7 +14,7 @@
 #'   in the console. An existing file at the specified path is overwritten.
 #' @param show_romaji Logical. If `TRUE`, include Romanized names where available.
 #' @param show_year Logical. If `TRUE`, show the agricultural community reference
-#'   year (`rcom_year`) and boundary dataset year (`boundary_data_year`) in the
+#'   year (`rcom_reference_year`) and boundary dataset year (`boundary_year`) in the
 #'   heading. List all known dataset years when more than one is present. Use
 #'   `unknown` when a year is unavailable.
 #' @param show_key Logical. If `TRUE`, show available region codes next to names.
@@ -48,8 +48,8 @@
 #'   city_name = "\u677e\u5c71\u5e02",
 #'   kcity_name = "\u8208\u5c45\u5cf6\u6751",
 #'   rcom_name = c("\u5fa1\u624b\u6d17", "\u6cca"),
-#'   rcom_year = 2025L,
-#'   boundary_data_year = 2025L
+#'   rcom_reference_year = 2025L,
+#'   boundary_year = 2025L
 #' )
 #' boundary_tree(b, show_count = TRUE)
 #' boundary_tree(b, max_lines = 4)
@@ -106,7 +106,7 @@ boundary_tree <- function(
 
   name_cols <- c("pref_name", "city_name", "kcity_name", "rcom_name")
   romaji_cols <- sub("_name$", "_romaji", name_cols)
-  year_cols <- c("rcom_year", "boundary_data_year")
+  year_cols <- c("rcom_reference_year", "boundary_year")
   tree_cols <- c("key", name_cols, romaji_cols, year_cols)
   lower_label_cols <- c(name_cols[-1L], romaji_cols[-1L])
   x <- dplyr::bind_rows(lapply(layers, function(layer) {
@@ -208,7 +208,7 @@ boundary_tree <- function(
     }), use.names = FALSE)
   }
 
-  years <- x[["rcom_year"]]
+  years <- x[["rcom_reference_year"]]
   if (is.null(years)) {
     years <- rep(NA_character_, nrow(x))
   }
@@ -219,12 +219,12 @@ boundary_tree <- function(
     rows <- year_groups[[year]]
     title <- "Agricultural community boundaries"
     if (show_year) {
-      data_years <- x[["boundary_data_year"]][rows]
+      data_years <- x[["boundary_year"]][rows]
       data_years <- sort(unique(data_years[!is.na(data_years) & nzchar(data_years)]))
       data_year_label <- if (length(data_years)) paste(data_years, collapse = ", ") else "unknown"
-      title <- paste0(title, " (rcom_year = ", year, ", boundary_data_year = ", data_year_label, ")")
+      title <- paste0(title, " (rcom_reference_year = ", year, ", boundary_year = ", data_year_label, ")")
     } else if (length(year_groups) > 1L) {
-      title <- paste0(title, " (rcom_year = ", year, ")")
+      title <- paste0(title, " (rcom_reference_year = ", year, ")")
     }
     groups <- group_rows(rows, available_levels[[1L]])
     c(title, draw_tree(groups, available_levels))

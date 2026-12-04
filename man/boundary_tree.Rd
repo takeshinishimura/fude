@@ -29,7 +29,7 @@ in the console. An existing file at the specified path is overwritten.}
 \item{show_romaji}{Logical. If \code{TRUE}, include Romanized names where available.}
 
 \item{show_year}{Logical. If \code{TRUE}, show the agricultural community reference
-year (\code{rcom_year}) and boundary dataset year (\code{boundary_data_year}) in the
+year (\code{rcom_reference_year}) and boundary dataset year (\code{boundary_year}) in the
 heading. List all known dataset years when more than one is present. Use
 \code{unknown} when a year is unavailable.}
 
@@ -72,8 +72,8 @@ b <- data.frame(
   city_name = "\u677e\u5c71\u5e02",
   kcity_name = "\u8208\u5c45\u5cf6\u6751",
   rcom_name = c("\u5fa1\u624b\u6d17", "\u6cca"),
-  rcom_year = 2025L,
-  boundary_data_year = 2025L
+  rcom_reference_year = 2025L,
+  boundary_year = 2025L
 )
 boundary_tree(b, show_count = TRUE)
 boundary_tree(b, max_lines = 4)

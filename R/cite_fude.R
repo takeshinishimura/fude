@@ -7,7 +7,7 @@
 #'
 #' @param data
 #'   A data frame or a list, possibly nested, of data frames containing
-#'   a known `issue_year` or `boundary_data_year`, or the statistics source
+#'   a known `issue_year` or `boundary_year`, or the statistics source
 #'   metadata recorded by [read_ikasudb()]. Use a list to cite multiple objects
 #'   together. Missing and blank years are ignored.
 #'
@@ -22,7 +22,7 @@
 #'
 #' @examples
 #' polygons <- data.frame(issue_year = 2026L)
-#' boundaries <- data.frame(boundary_data_year = 2025L)
+#' boundaries <- data.frame(boundary_year = 2025L)
 #' cite_fude(list(polygons, boundaries))$en
 #'
 #' @export
@@ -50,11 +50,11 @@ cite_fude <- function(
   }
 
   issue_years <- collect_years("issue_year")
-  boundary_years <- collect_years("boundary_data_year")
+  boundary_years <- collect_years("boundary_year")
   sources <- unique(dplyr::bind_rows(lapply(frames, attr, which = "ikasudb_sources", exact = TRUE)))
   if (!length(issue_years) && !length(boundary_years) && !nrow(sources)) {
     stop(
-      "`data` must contain at least one known `issue_year` or `boundary_data_year`, ",
+      "`data` must contain at least one known `issue_year` or `boundary_year`, ",
       "or statistics source metadata from `read_ikasudb()`.",
       call. = FALSE
     )
@@ -114,18 +114,18 @@ format_ikasudb_citations <- function(
   sources
 ) {
   has_data_year <- !is.na(sources$data_year)
-  has_reference_year <- !is.na(sources$rcom_year)
+  has_reference_year <- !is.na(sources$rcom_reference_year)
   list(
     ja = paste0(
       "\u300C\u5730\u57DF\u306E\u8FB2\u696D\u3092\u898B\u3066\u30FB\u77E5\u3063\u3066\u30FB\u6D3B\u304B\u3059DB\uFF08", sources$filename,
       ifelse(has_data_year, paste0("\u3001\u539F\u5178\u5E74\u6B21 ", sources$data_year, "\u5E74"), ""),
-      ifelse(has_reference_year, paste0("\u3001", sources$rcom_year, "\u5E74\u8FB2\u696D\u96C6\u843D\u57FA\u6E96"), ""),
+      ifelse(has_reference_year, paste0("\u3001", sources$rcom_reference_year, "\u5E74\u8FB2\u696D\u96C6\u843D\u57FA\u6E96"), ""),
       "\uFF09\u300D"
     ),
     en = paste0(
       "\"Local Agriculture Database (Ikasu DB, ", sources$filename,
       ifelse(has_data_year, paste0(", source data year ", sources$data_year), ""),
-      ifelse(has_reference_year, paste0(", agricultural community reference year ", sources$rcom_year), ""),
+      ifelse(has_reference_year, paste0(", agricultural community reference year ", sources$rcom_reference_year), ""),
       ")\""
     )
   )

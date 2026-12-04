@@ -49,11 +49,11 @@ test_that("combine_fude() retains only the polygonal part of a mixed intersectio
 test_that("combine_fude() dissolves compatible boundary parts before joining by key", {
   square <- combine_fude_fixture_polygon
   boundary <- sf::st_sf(
-    key = "3820701001", rcom_name = c("Community", NA, "Community"), rcom_year = 2025L,
+    key = "3820701001", rcom_name = c("Community", NA, "Community"), rcom_reference_year = 2025L,
     geometry = sf::st_sfc(square(0, 1), square(1, 2), square(0, 1), crs = 6933)
   )
   parcels <- sf::st_sf(
-    key = boundary$key[1L], polygon_uuid = c("a", "b"), rcom_year = 2025L,
+    key = boundary$key[1L], polygon_uuid = c("a", "b"), rcom_reference_year = 2025L,
     geometry = sf::st_sfc(square(0, 1), square(1, 2), crs = 6933)
   )
 

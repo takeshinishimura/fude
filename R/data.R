@@ -54,7 +54,7 @@
 #'
 #' @format A data frame with 448,296 rows and 2 variables:
 #' \describe{
-#'   \item{rcom_year}{Agricultural community reference year}
+#'   \item{rcom_reference_year}{Agricultural community reference year}
 #'   \item{id}{Reference ID for rcom_id_table}
 #' }
 "rcom_year_id"
@@ -84,7 +84,7 @@
 #'
 #' @format A data frame with 36,375 rows and 2 variables:
 #' \describe{
-#'   \item{rcom_year}{Agricultural community reference year}
+#'   \item{rcom_reference_year}{Agricultural community reference year}
 #'   \item{id}{Reference ID for kcity_id_table}
 #' }
 "kcity_year_id"
@@ -113,7 +113,7 @@
 #'
 #' @format A data frame with 5,753 rows and 2 variables:
 #' \describe{
-#'   \item{rcom_year}{Agricultural community reference year}
+#'   \item{rcom_reference_year}{Agricultural community reference year}
 #'   \item{id}{Reference ID for city_id_table}
 #' }
 "city_year_id"

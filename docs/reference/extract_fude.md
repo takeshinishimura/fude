@@ -51,9 +51,10 @@ for spatial input.
 The community key column name is matched case-insensitively and
 standardized to `key`. Keys are stored as ten-character strings, with
 leading zeros restored for numeric keys and blank values treated as
-missing. Community names are looked up using each parcel's `rcom_year`,
-with 2020 used when that year is missing. Multiple key columns in a
-layer or a nonblank key with an invalid format cause an error.
+missing. Community names are looked up using each parcel's
+`rcom_reference_year`, with 2020 used when that year is missing.
+Multiple key columns in a layer or a nonblank key with an invalid format
+cause an error.
 
 Parcels without a community key can only be filtered by municipality
 code. A warning is issued if `kcity` or `rcom` is specified and the

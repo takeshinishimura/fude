@@ -46,7 +46,7 @@ bind_fude(d1, d2)
 #>   <chr>           <chr>       <dbl>    <int> <chr>               <dbl>
 #> 1 dummy-uuid-0001 #000000       0.5        3 #ff0000               0.5
 #> # ℹ 4 more variables: local_government_cd <chr>, issue_year <int>,
-#> #   rcom_year <int>, geometry <POLYGON [°]>
+#> #   rcom_reference_year <int>, geometry <POLYGON [°]>
 #> 
 #> $`2022_382019`
 #> Simple feature collection with 1 feature and 9 fields
@@ -59,7 +59,7 @@ bind_fude(d1, d2)
 #>   <chr>           <chr>       <dbl>    <int> <chr>               <dbl>
 #> 1 dummy-uuid-0002 #000000       0.5        3 #ff0000               0.5
 #> # ℹ 4 more variables: local_government_cd <chr>, issue_year <int>,
-#> #   rcom_year <int>, geometry <POLYGON [°]>
+#> #   rcom_reference_year <int>, geometry <POLYGON [°]>
 #> 
 #> $`2022_382078`
 #> Simple feature collection with 1 feature and 9 fields
@@ -72,6 +72,6 @@ bind_fude(d1, d2)
 #>   <chr>           <chr>       <dbl>    <int> <chr>               <dbl>
 #> 1 dummy-uuid-0003 #000000       0.5        3 #ff0000               0.5
 #> # ℹ 4 more variables: local_government_cd <chr>, issue_year <int>,
-#> #   rcom_year <int>, geometry <POLYGON [°]>
+#> #   rcom_reference_year <int>, geometry <POLYGON [°]>
 #> 
 ```

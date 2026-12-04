@@ -74,32 +74,33 @@
 </h3>
 <p>The example below downloads the 2026 Fude Polygon release for Ehime Prefecture using the 2025 agricultural community reference year. These are also the default years for automatic downloads.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_fude.html">read_fude</a></span><span class="op">(</span>pref <span class="op">=</span> <span class="st">"愛媛県"</span>, year <span class="op">=</span> <span class="fl">2026</span>, rcom_year <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/ls_fude.html">ls_fude</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb5"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co">#&gt; # A tibble: 20 × 8</span></span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt;    name             issue_year rcom_year local_government_cd pref_name city_name</span></span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;    &lt;chr&gt;                 &lt;int&gt;     &lt;int&gt; &lt;chr&gt;               &lt;chr&gt;     &lt;chr&gt;    </span></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;  1 MB0001_2026_202…       2026      2025 382019              愛媛県    松山市   </span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt;  2 MB0001_2026_202…       2026      2025 382027              愛媛県    今治市   </span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt;  3 MB0001_2026_202…       2026      2025 382035              愛媛県    宇和島市 </span></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt;  4 MB0001_2026_202…       2026      2025 382043              愛媛県    八幡浜市 </span></span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt;  5 MB0001_2026_202…       2026      2025 382051              愛媛県    新居浜市 </span></span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt;  6 MB0001_2026_202…       2026      2025 382060              愛媛県    西条市   </span></span>
-<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt;  7 MB0001_2026_202…       2026      2025 382078              愛媛県    大洲市   </span></span>
-<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt;  8 MB0001_2026_202…       2026      2025 382108              愛媛県    伊予市   </span></span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt;  9 MB0001_2026_202…       2026      2025 382132              愛媛県    四国中央市……</span></span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; 10 MB0001_2026_202…       2026      2025 382141              愛媛県    西予市   </span></span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; 11 MB0001_2026_202…       2026      2025 382159              愛媛県    東温市   </span></span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt; 12 MB0001_2026_202…       2026      2025 383562              愛媛県    上島町   </span></span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; 13 MB0001_2026_202…       2026      2025 383864              愛媛県    久万高原町……</span></span>
-<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; 14 MB0001_2026_202…       2026      2025 384011              愛媛県    松前町   </span></span>
-<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt; 15 MB0001_2026_202…       2026      2025 384020              愛媛県    砥部町   </span></span>
-<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt; 16 MB0001_2026_202…       2026      2025 384224              愛媛県    内子町   </span></span>
-<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co">#&gt; 17 MB0001_2026_202…       2026      2025 384429              愛媛県    伊方町   </span></span>
-<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co">#&gt; 18 MB0001_2026_202…       2026      2025 384844              愛媛県    松野町   </span></span>
-<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#&gt; 19 MB0001_2026_202…       2026      2025 384887              愛媛県    鬼北町   </span></span>
-<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co">#&gt; 20 MB0001_2026_202…       2026      2025 385069              愛媛県    愛南町   </span></span>
-<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co">#&gt; # ℹ 2 more variables: city_romaji &lt;chr&gt;, n &lt;int&gt;</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_fude.html">read_fude</a></span><span class="op">(</span>pref <span class="op">=</span> <span class="st">"愛媛県"</span>, year <span class="op">=</span> <span class="fl">2026</span>, rcom_reference_year <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/ls_fude.html">ls_fude</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 20 × 8</span></span>
+<span><span class="co">#&gt;    name       issue_year rcom_reference_year local_government_cd     n pref_name</span></span>
+<span><span class="co">#&gt;    &lt;chr&gt;           &lt;int&gt;               &lt;int&gt; &lt;chr&gt;               &lt;int&gt; &lt;chr&gt;    </span></span>
+<span><span class="co">#&gt;  1 MB0001_20…       2026                2025 382019              70801 愛媛県   </span></span>
+<span><span class="co">#&gt;  2 MB0001_20…       2026                2025 382027              43883 愛媛県   </span></span>
+<span><span class="co">#&gt;  3 MB0001_20…       2026                2025 382035              61431 愛媛県   </span></span>
+<span><span class="co">#&gt;  4 MB0001_20…       2026                2025 382043              37612 愛媛県   </span></span>
+<span><span class="co">#&gt;  5 MB0001_20…       2026                2025 382051              15174 愛媛県   </span></span>
+<span><span class="co">#&gt;  6 MB0001_20…       2026                2025 382060              60917 愛媛県   </span></span>
+<span><span class="co">#&gt;  7 MB0001_20…       2026                2025 382078              37354 愛媛県   </span></span>
+<span><span class="co">#&gt;  8 MB0001_20…       2026                2025 382108              28586 愛媛県   </span></span>
+<span><span class="co">#&gt;  9 MB0001_20…       2026                2025 382132              34238 愛媛県   </span></span>
+<span><span class="co">#&gt; 10 MB0001_20…       2026                2025 382141              73033 愛媛県   </span></span>
+<span><span class="co">#&gt; 11 MB0001_20…       2026                2025 382159              17511 愛媛県   </span></span>
+<span><span class="co">#&gt; 12 MB0001_20…       2026                2025 383562               2200 愛媛県   </span></span>
+<span><span class="co">#&gt; 13 MB0001_20…       2026                2025 383864              17504 愛媛県   </span></span>
+<span><span class="co">#&gt; 14 MB0001_20…       2026                2025 384011               7228 愛媛県   </span></span>
+<span><span class="co">#&gt; 15 MB0001_20…       2026                2025 384020               5867 愛媛県   </span></span>
+<span><span class="co">#&gt; 16 MB0001_20…       2026                2025 384224              27261 愛媛県   </span></span>
+<span><span class="co">#&gt; 17 MB0001_20…       2026                2025 384429              23217 愛媛県   </span></span>
+<span><span class="co">#&gt; 18 MB0001_20…       2026                2025 384844               9017 愛媛県   </span></span>
+<span><span class="co">#&gt; 19 MB0001_20…       2026                2025 384887              16607 愛媛県   </span></span>
+<span><span class="co">#&gt; 20 MB0001_20…       2026                2025 385069              22847 愛媛県   </span></span>
+<span><span class="co">#&gt; # ℹ 2 more variables: city_name &lt;chr&gt;, city_romaji &lt;chr&gt;</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="read-a-local-zip-archive">Read a local ZIP archive<a class="anchor" aria-label="anchor" href="#read-a-local-zip-archive"></a>
@@ -107,7 +108,7 @@
 <p><code><a href="reference/read_fude.html">read_fude()</a></code> reads ZIP archives containing GeoJSON or FlatGeobuf files. For a split archive, keep all parts in the same directory and pass the path to the first part (<code>.zip.001</code>).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_fude.html">read_fude</a></span><span class="op">(</span><span class="st">"~/MB0001_2026_2025_38.zip.001"</span><span class="op">)</span></span></code></pre></div>
-<p>MAFF provides <a href="https://open.fude.maff.go.jp" class="external-link">GeoJSON format</a> (<a href="https://open.fude.maff.go.jp" class="external-link uri">https://open.fude.maff.go.jp</a>) and <a href="https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/" class="external-link">FlatGeobuf format</a> (<a href="https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/" class="external-link uri">https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/</a>) on its Japanese-language data pages.</p>
+<p>MAFF provides GeoJSON format (<a href="https://open.fude.maff.go.jp" class="external-link uri">https://open.fude.maff.go.jp</a>) and FlatGeobuf format (<a href="https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/" class="external-link uri">https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/</a>) on its Japanese-language data pages.</p>
 <p>To save a merged ZIP separately, use <code><a href="reference/merge_split_zip.html">merge_split_zip()</a></code>.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/merge_split_zip.html">merge_split_zip</a></span><span class="op">(</span><span class="st">"~/MB0001_2026_2025_38.zip.001"</span><span class="op">)</span></span>
@@ -125,9 +126,9 @@
 <p>Use <code><a href="reference/extract_fude.html">extract_fude()</a></code> to filter parcels by municipality. With community keys in the data, you can also filter by former municipality (<code>kcity</code>) or agricultural community (<code>rcom</code>).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gogoshima</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/extract_fude.html">extract_fude</a></span><span class="op">(</span><span class="va">d</span>, city <span class="op">=</span> <span class="st">"松山市"</span>, kcity <span class="op">=</span> <span class="st">"興居島"</span><span class="op">)</span></span></code></pre></div>
-<p>Use <code><a href="reference/get_boundary.html">get_boundary()</a></code> to download community boundaries for the prefectures represented in <code>d</code>. Set <code>rcom_year</code> to match the reference year of the parcel data. If you have already downloaded the boundary ZIP files, pass their directory as <code>path</code>.</p>
+<p>Use <code><a href="reference/get_boundary.html">get_boundary()</a></code> to download community boundaries for the prefectures represented in <code>d</code>. Set <code>rcom_reference_year</code> to match the reference year of the parcel data. If you have already downloaded the boundary ZIP files, pass their directory as <code>path</code>.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_boundary.html">get_boundary</a></span><span class="op">(</span><span class="va">d</span>, rcom_year <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_boundary.html">get_boundary</a></span><span class="op">(</span><span class="va">d</span>, rcom_reference_year <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
 <span><span class="co"># b &lt;- get_boundary(d, path = "~")</span></span></code></pre></div>
 <ul>
 <li><a href="https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/ma/" class="external-link">農業集落境界データ（2025年農業集落基準）</a></li>
@@ -140,11 +141,12 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">map_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/combine_fude.html">combine_fude</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">b</span>, city <span class="op">=</span> <span class="st">"松山市"</span>, rcom <span class="op">=</span> <span class="st">"由良|北浦|鷲ケ巣|門田|馬磯|泊|御手洗|船越"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; 8 boundary features extracted.</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/boundary_tree.html">boundary_tree</a></span><span class="op">(</span><span class="va">map_data</span><span class="op">$</span><span class="va">fude</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Agricultural community boundaries (rcom_year = 2025, boundary_data_year = 2025)</span></span>
+<span><span class="co">#&gt; Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)</span></span>
 <span><span class="co">#&gt; └─ 愛媛県 [38] Ehime / 1</span></span>
-<span><span class="co">#&gt;     └─ 松山市 [38201] Matsuyama / 1</span></span>
+<span><span class="co">#&gt;     └─ 松山市 [38201] Matsuyama-shi / 1</span></span>
 <span><span class="co">#&gt;         └─ 興居島村 [3820102] / 8</span></span>
 <span><span class="co">#&gt;             ├─ 御手洗 [3820102001] Mitarai</span></span>
 <span><span class="co">#&gt;             ├─ 泊 [3820102002] Tomari</span></span>
@@ -153,9 +155,9 @@
 <span><span class="co">#&gt;             ├─ 由良 [3820102006] Yura</span></span>
 <span><span class="co">#&gt;             ├─ 北浦 [3820102007] Kitaura</span></span>
 <span><span class="co">#&gt;             ├─ 門田 [3820102008] Kadota</span></span>
-<span><span class="co">#&gt;             └─ 馬磯 [3820102009] Umaiso</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">map_data</span><span class="op">$</span><span class="va">fude</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="co">#&gt;             └─ 馬磯 [3820102009] Umaiso</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">map_data</span><span class="op">$</span><span class="va">fude</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">rcom_name</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>reverse <span class="op">=</span> <span class="cn">TRUE</span>, title <span class="op">=</span> <span class="st">"興居島の集落別耕地"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -165,11 +167,26 @@
 <span>  <span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-gogoshima-1.png" alt="" width="100%"></p>
 <p><em>Source</em>: Adapted from “Fude Polygon Data (released in FY 2026)” and “Agricultural Community Boundary Data (FY 2025)”, published by the Ministry of Agriculture, Forestry and Fisheries.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/summarise_fude.html">summarise_fude</a></span><span class="op">(</span><span class="va">map_data</span>, name_style <span class="op">=</span> <span class="st">"romaji"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 8 × 11</span></span>
+<span><span class="co">#&gt;   key        pref  pref_romaji city_romaji   kcity_name rcom_romaji issue_year</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;      &lt;chr&gt; &lt;chr&gt;       &lt;chr&gt;         &lt;chr&gt;      &lt;chr&gt;            &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1 3820102001 38    Ehime       Matsuyama-shi 興居島村   Mitarai           2026</span></span>
+<span><span class="co">#&gt; 2 3820102002 38    Ehime       Matsuyama-shi 興居島村   Tomari            2026</span></span>
+<span><span class="co">#&gt; 3 3820102003 38    Ehime       Matsuyama-shi 興居島村   Funakoshi         2026</span></span>
+<span><span class="co">#&gt; 4 3820102005 38    Ehime       Matsuyama-shi 興居島村   Washigasu         2026</span></span>
+<span><span class="co">#&gt; 5 3820102006 38    Ehime       Matsuyama-shi 興居島村   Yura              2026</span></span>
+<span><span class="co">#&gt; 6 3820102007 38    Ehime       Matsuyama-shi 興居島村   Kitaura           2026</span></span>
+<span><span class="co">#&gt; 7 3820102008 38    Ehime       Matsuyama-shi 興居島村   Kadota            2026</span></span>
+<span><span class="co">#&gt; 8 3820102009 38    Ehime       Matsuyama-shi 興居島村   Umaiso            2026</span></span>
+<span><span class="co">#&gt; # ℹ 4 more variables: rcom_reference_year &lt;dbl&gt;, n_parcels &lt;int&gt;,</span></span>
+<span><span class="co">#&gt; #   total_area_ha &lt;dbl&gt;, median_parcel_area_a &lt;dbl&gt;</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="explore-the-map-interactively">Explore the map interactively<a class="anchor" aria-label="anchor" href="#explore-the-map-interactively"></a>
 </h3>
 <p><code><a href="reference/shiny_fude.html">shiny_fude()</a></code> uses the optional packages <code>shiny</code>, <code>leaflet</code>, and <code>DT</code>. To launch the viewer in an interactive R session, uncomment the last line.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">viewer</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/shiny_fude.html">shiny_fude</a></span><span class="op">(</span><span class="va">map_data</span>, rcom <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/shinyApp.html" class="external-link">shinyApp</a></span><span class="op">(</span>ui <span class="op">=</span> <span class="va">viewer</span><span class="op">$</span><span class="va">ui</span>, server <span class="op">=</span> <span class="va">viewer</span><span class="op">$</span><span class="va">server</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -178,11 +195,11 @@
 <h2 id="join-maff-statistics-to-community-boundaries">Join MAFF statistics to community boundaries<a class="anchor" aria-label="anchor" href="#join-maff-statistics-to-community-boundaries"></a>
 </h2>
 <p><code><a href="reference/read_ikasudb.html">read_ikasudb()</a></code> joins an Excel or CSV table to agricultural community boundaries by community key. The example uses an Ehime table with a 2020 community reference year, so it requests 2020 boundaries. Download the Excel file from <a href="https://www.maff.go.jp/j/tokei/census/shuraku_data/" class="external-link">地域の農業を見て・知って・活かすDB</a> and adjust the local file path.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">b1</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_boundary.html">get_boundary</a></span><span class="op">(</span><span class="st">"愛媛県"</span>, rcom_year <span class="op">=</span> <span class="fl">2020</span><span class="op">)</span></span>
-<span><span class="co"># b2 &lt;- get_boundary(d, rcom_year = 2020, boundary_type = 2)</span></span>
-<span><span class="co"># b3 &lt;- get_boundary(d, rcom_year = 2020, boundary_type = 3)</span></span></code></pre></div>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">b1</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_boundary.html">get_boundary</a></span><span class="op">(</span><span class="st">"愛媛県"</span>, rcom_reference_year <span class="op">=</span> <span class="fl">2020</span><span class="op">)</span></span>
+<span><span class="co"># b2 &lt;- get_boundary(d, rcom_reference_year = 2020, boundary_type = 2)</span></span>
+<span><span class="co"># b3 &lt;- get_boundary(d, rcom_reference_year = 2020, boundary_type = 3)</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>

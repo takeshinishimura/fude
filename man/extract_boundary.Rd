@@ -33,7 +33,7 @@ returned by \code{\link[=get_boundary]{get_boundary()}} by municipality, former 
 agricultural community.
 }
 \details{
-Names are matched using the agricultural community reference year (\code{rcom_year})
+Names are matched using the agricultural community reference year (\code{rcom_reference_year})
 recorded in \code{boundary}. Use boundaries from a single reference year. If no
 reference year is recorded, the 2020 lookup is used for compatibility.
 With no search criteria, all supplied boundaries are returned. For filtered

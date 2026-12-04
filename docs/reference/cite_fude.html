@@ -55,7 +55,7 @@ Polygon data, agricultural community boundary data, and statistics joined by
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
 <dd><p>A data frame or a list, possibly nested, of data frames containing
-a known <code>issue_year</code> or <code>boundary_data_year</code>, or the statistics source
+a known <code>issue_year</code> or <code>boundary_year</code>, or the statistics source
 metadata recorded by <code><a href="read_ikasudb.html">read_ikasudb()</a></code>. Use a list to cite multiple objects
 together. Missing and blank years are ignored.</p></dd>
 
@@ -75,7 +75,7 @@ data year and agricultural community reference year when available.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">polygons</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>issue_year <span class="op">=</span> <span class="fl">2026L</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">boundaries</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>boundary_data_year <span class="op">=</span> <span class="fl">2025L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">boundaries</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>boundary_year <span class="op">=</span> <span class="fl">2025L</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">cite_fude</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">polygons</span>, <span class="va">boundaries</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">en</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Adapted from \"Fude Polygon Data (released in FY 2026)\" and \"Agricultural Community Boundary Data (FY 2025)\", published by the Ministry of Agriculture, Forestry and Fisheries."</span>
 <span class="r-in"><span></span></span>

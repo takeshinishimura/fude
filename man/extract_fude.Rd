@@ -34,7 +34,7 @@ agricultural community.
 The community key column name is matched case-insensitively and standardized
 to \code{key}. Keys are stored as ten-character strings, with leading zeros
 restored for numeric keys and blank values treated as missing. Community
-names are looked up using each parcel's \code{rcom_year}, with 2020 used when that
+names are looked up using each parcel's \code{rcom_reference_year}, with 2020 used when that
 year is missing. Multiple key columns in a layer or a nonblank key with an
 invalid format cause an error.
 

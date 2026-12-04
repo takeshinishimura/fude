@@ -141,9 +141,9 @@ Ministry of Agriculture, Forestry and Fisheries.
 boundary_tree(b, max_lines = 20)
 ```
 
-    ## Agricultural community boundaries (rcom_year = 2025, boundary_data_year = 2025)
+    ## Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)
     ## └─ 愛媛県 [38] Ehime / 20
-    ##     ├─ 松山市 [38201] Matsuyama / 24
+    ##     ├─ 松山市 [38201] Matsuyama-shi / 24
     ##     │   ├─ 松山市 [3820101] / 108
     ##     │   │   ├─ 土居田 [3820101001] Doida
     ##     │   │   ├─ 針田 [3820101002] Harita

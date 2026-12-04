@@ -3,7 +3,7 @@
 #' @description
 #' `ls_fude()` summarizes the contents of a Fude Polygon data object returned by
 #' [read_fude()]. It reports the data name, issue year, agricultural community
-#' reference year (`rcom_year`), local government code, prefecture and
+#' reference year (`rcom_reference_year`), local government code, prefecture and
 #' municipality names, and number of records.
 #'
 #' @param data
@@ -30,8 +30,7 @@ ls_fude <- function(
 
   x <- Map(process_ls_fude, layers, layer_names) |>
     dplyr::bind_rows() |>
-    dplyr::arrange(.data$name, .data$issue_year, .data$rcom_year, .data$local_government_cd) |>
-    dplyr::relocate("n", .after = "city_romaji")
+    dplyr::arrange(.data$name, .data$issue_year, .data$rcom_reference_year, .data$local_government_cd)
 
   return(x)
 }
@@ -42,8 +41,8 @@ process_ls_fude <- function(
 ) {
   data <- sf::st_drop_geometry(data)
   data$name <- rep(name, nrow(data))
-  reference_year <- data[["rcom_year"]]
-  data$rcom_year <- if (is.null(reference_year)) {
+  reference_year <- data[["rcom_reference_year"]]
+  data$rcom_reference_year <- if (is.null(reference_year)) {
     rep(NA_integer_, nrow(data))
   } else {
     as.integer(as.character(reference_year))
@@ -53,7 +52,7 @@ process_ls_fude <- function(
     dplyr::count(
       .data$name,
       .data$issue_year,
-      .data$rcom_year,
+      .data$rcom_reference_year,
       .data$local_government_cd,
       name = "n"
     ) |>

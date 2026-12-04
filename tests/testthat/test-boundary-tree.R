@@ -10,14 +10,14 @@ test_that("boundary_tree() shows counts by default and distinguishes same-name c
     kcity_name = "\u8208\u5c45\u5cf6\u6751",
     rcom_name = "\u6cca",
     rcom_romaji = "Tomari",
-    rcom_year = 2025L,
-    boundary_data_year = 2026L
+    rcom_reference_year = 2025L,
+    boundary_year = 2026L
   )
 
   expect_identical(
     capture_boundary_tree(boundary),
     c(
-      "Agricultural community boundaries (rcom_year = 2025, boundary_data_year = 2026)",
+      "Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2026)",
       "\u2514\u2500 \u611b\u5a9b\u770c [38] / 1",
       "    \u2514\u2500 \u677e\u5c71\u5e02 [38201] / 1",
       "        \u2514\u2500 \u8208\u5c45\u5cf6\u6751 [3820102] / 2",
@@ -30,14 +30,14 @@ test_that("boundary_tree() shows counts by default and distinguishes same-name c
 test_that("boundary_tree() handles lists with different reference years and CRSs", {
   old <- sf::st_sf(
     key = "3820701019", pref_name = "Ehime", city_name = "Ozu",
-    kcity_name = "Ozu", rcom_name = "Yunoki-machi", rcom_year = 2020L,
-    boundary_data_year = 2020L,
+    kcity_name = "Ozu", rcom_name = "Yunoki-machi", rcom_reference_year = 2020L,
+    boundary_year = 2020L,
     geometry = sf::st_sfc(sf::st_point(c(0, 0)), crs = 4326)
   )
   recent <- sf::st_transform(old, 3857)
   recent$rcom_name <- "Yunoki"
-  recent$rcom_year <- "2025"
-  recent$boundary_data_year <- "2025"
+  recent$rcom_reference_year <- "2025"
+  recent$boundary_year <- "2025"
 
   lines <- capture_boundary_tree(
     list(old, recent), show_year = FALSE, show_key = FALSE, show_count = FALSE, ascii = TRUE
@@ -45,9 +45,9 @@ test_that("boundary_tree() handles lists with different reference years and CRSs
   expect_identical(
     lines[c(1L, 5L, 6L, 10L)],
     c(
-      "Agricultural community boundaries (rcom_year = 2020)",
+      "Agricultural community boundaries (rcom_reference_year = 2020)",
       "            `- Yunoki-machi",
-      "Agricultural community boundaries (rcom_year = 2025)",
+      "Agricultural community boundaries (rcom_reference_year = 2025)",
       "            `- Yunoki"
     )
   )
@@ -58,16 +58,16 @@ test_that("boundary_tree() handles lists with different reference years and CRSs
   expect_identical(
     capture_boundary_tree(list(old, recent), show_year = TRUE, show_count = FALSE)[c(1L, 6L)],
     c(
-      "Agricultural community boundaries (rcom_year = 2020, boundary_data_year = 2020)",
-      "Agricultural community boundaries (rcom_year = 2025, boundary_data_year = 2025)"
+      "Agricultural community boundaries (rcom_reference_year = 2020, boundary_year = 2020)",
+      "Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)"
     )
   )
 
   updated <- recent
-  updated$boundary_data_year <- 2026L
+  updated$boundary_year <- 2026L
   expect_identical(
     capture_boundary_tree(list(recent, updated), show_year = TRUE, show_count = FALSE)[1L],
-    "Agricultural community boundaries (rcom_year = 2025, boundary_data_year = 2025, 2026)"
+    "Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025, 2026)"
   )
 })
 
@@ -98,7 +98,7 @@ test_that("boundary_tree() stops at the boundary level and labels unnamed region
   expect_identical(capture_boundary_tree(boundary[FALSE, ]), character())
   expect_identical(
     capture_boundary_tree(boundary, show_year = TRUE, show_count = FALSE)[1L],
-    "Agricultural community boundaries (rcom_year = unknown, boundary_data_year = unknown)"
+    "Agricultural community boundaries (rcom_reference_year = unknown, boundary_year = unknown)"
   )
   expect_error(boundary_tree(boundary["key"]), "Missing boundary columns")
 })
