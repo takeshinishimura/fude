@@ -7,7 +7,7 @@
 boundary_tree(
   boundary,
   file = NULL,
-  show_romaji = TRUE,
+  name_style = "all",
   show_year = TRUE,
   show_key = TRUE,
   show_count = TRUE,
@@ -18,22 +18,23 @@ boundary_tree(
 \arguments{
 \item{boundary}{A data frame or a list of data frames with boundary attributes,
 such as the result of \code{\link[=get_boundary]{get_boundary()}} or a data frame from
-\code{\link[=extract_boundary]{extract_boundary()}}. For prefecture-only data, \code{pref_name} is sufficient.
-For lower levels, include \code{key} and a name column (\code{city_name},
-\code{kcity_name}, or \code{rcom_name}) or, when \code{show_romaji = TRUE}, a corresponding
-\verb{_romaji} column.}
+\code{\link[=extract_boundary]{extract_boundary()}}. For prefecture-only data, a \code{pref_name}, \code{pref_kana},
+or \code{pref_romaji} column is sufficient. For lower levels, include \code{key}
+and the corresponding region name columns.}
 
 \item{file}{A file path for UTF-8 text output. If \code{NULL}, display the tree
 in the console. An existing file at the specified path is overwritten.}
 
-\item{show_romaji}{Logical. If \code{TRUE}, include Romanized names where available.}
+\item{name_style}{Name styles to display. Use \code{"all"} (the default), or one
+or more of \code{"kanji"}, \code{"kana"}, and \code{"romaji"}. Former municipality names
+use \code{kcity_name} for every style.}
 
 \item{show_year}{Logical. If \code{TRUE}, show the agricultural community reference
-year (\code{rcom_reference_year}) and boundary dataset year (\code{boundary_year}) in the
-heading. List all known dataset years when more than one is present. Use
+year (\code{rcom_reference_year}) and boundary dataset year (\code{boundary_year}) in
+the heading. List all known dataset years when more than one is present. Use
 \code{unknown} when a year is unavailable.}
 
-\item{show_key}{Logical. If \code{TRUE}, show available region codes next to names.}
+\item{show_key}{Logical. If \code{TRUE}, show available region codes after names.}
 
 \item{show_count}{Logical. If \code{TRUE}, append \verb{/ ...} to region labels with
 child nodes. The count includes the distinct nodes displayed immediately
@@ -57,10 +58,10 @@ and agricultural communities as a tree that can be printed or saved as text.
 Nodes are identified by the first 2, 5, 7, or 10 characters of \code{key}, so
 regions with the same name remain distinct. Levels with no label column
 across the input are skipped. Any available lower levels are
-attached to the nearest displayed parent. When a name is missing within a
-displayed level, the region code serves as its label. In prefecture-only
-data without \code{key}, missing or blank names are skipped and repeated names
-appear once per reference year. A name that matches a single prefecture
+attached to the nearest displayed parent. When none of the selected names
+are available for a region, its code serves as its label. In prefecture-only
+data without \code{key}, rows without a selected name are skipped and repeated
+names appear once per reference year. A name that matches a single prefecture
 code in the same tree is grouped with that prefecture. Boundaries spanning
 multiple reference years are shown as separate trees with the reference year
 in each heading.
@@ -72,10 +73,12 @@ b <- data.frame(
   city_name = "\u677e\u5c71\u5e02",
   kcity_name = "\u8208\u5c45\u5cf6\u6751",
   rcom_name = c("\u5fa1\u624b\u6d17", "\u6cca"),
+  rcom_romaji = c("Mitarai", "Tomari"),
   rcom_reference_year = 2025L,
   boundary_year = 2025L
 )
 boundary_tree(b, show_count = TRUE)
+boundary_tree(b, name_style = "kanji")
 boundary_tree(b, max_lines = 4)
 boundary_tree(b["pref_name"], show_year = FALSE)
 boundary_tree(b, file = tempfile(fileext = ".txt"))

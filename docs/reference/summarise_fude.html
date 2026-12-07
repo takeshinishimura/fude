@@ -42,9 +42,13 @@
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">summarise_fude</span><span class="op">(</span></span>
 <span>  <span class="va">data</span>,</span>
+<span>  file <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rcom"</span>, <span class="st">"kcity"</span>, <span class="st">"city"</span>, <span class="st">"pref"</span><span class="op">)</span>,</span>
 <span>  name_style <span class="op">=</span> <span class="st">"all"</span>,</span>
-<span>  by_land_type <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  by_land_type <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"table"</span>, <span class="st">"tree"</span><span class="op">)</span>,</span>
+<span>  ascii <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  max_lines <span class="op">=</span> <span class="cn">Inf</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -56,6 +60,11 @@
 <dd><p>The list returned by <code><a href="combine_fude.html">combine_fude()</a></code> or <code><a href="read_fude.html">read_fude()</a></code>, or a
 single <code>sf</code> layer of Fude polygons. Input without a boundary join must
 contain a valid agricultural community <code>key</code> for every parcel.</p></dd>
+
+
+<dt id="arg-file">file<a class="anchor" aria-label="anchor" href="#arg-file"></a></dt>
+<dd><p>For tree output, a file path for UTF-8 text. If <code>NULL</code>, print
+to the console. An existing file at the specified path is overwritten.</p></dd>
 
 
 <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
@@ -75,20 +84,36 @@ includes them.</p></dd>
 <dd><p>If <code>TRUE</code>, also group by <code>land_type</code>. Missing values
 form a separate group. A <code>land_type</code> column is required in this case.</p></dd>
 
+
+<dt id="arg-format">format<a class="anchor" aria-label="anchor" href="#arg-format"></a></dt>
+<dd><p>Choose <code>"table"</code> (the default) or <code>"tree"</code>.</p></dd>
+
+
+<dt id="arg-ascii">ascii<a class="anchor" aria-label="anchor" href="#arg-ascii"></a></dt>
+<dd><p>If <code>TRUE</code>, use ASCII branch markers in the tree.</p></dd>
+
+
+<dt id="arg-max-lines">max_lines<a class="anchor" aria-label="anchor" href="#arg-max-lines"></a></dt>
+<dd><p>The maximum number of tree lines displayed in the console.
+File output and the returned character vector contain the full tree.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data frame with one row per region, <code>issue_year</code>, and <code>rcom_reference_year</code>, and per
-<code>land_type</code> when requested. <code>rcom_reference_year</code> is the reference year of the boundaries
-for <code><a href="combine_fude.html">combine_fude()</a></code> input or the parcels for <code><a href="read_fude.html">read_fude()</a></code> input. It is <code>NA</code>
-if unavailable. <code>key</code> gives the ten-character region code, padded with
-zeros at coarser levels. <code>pref</code> gives the two-character prefecture code.
+    <p>A data frame with one row per region, <code>issue_year</code>, and <code>rcom_reference_year</code>,
+and per <code>land_type</code> when requested. <code>rcom_reference_year</code> is the reference year
+of the boundaries for <code><a href="combine_fude.html">combine_fude()</a></code> input or the parcels for <code><a href="read_fude.html">read_fude()</a></code>
+input. It is <code>NA</code> if unavailable. <code>key</code> gives the ten-character region code,
+padded with zeros at coarser levels. <code>pref</code> gives the two-character prefecture
+code.
 The regional name columns extend through the selected level and have
 suffixes <code>_name</code> (kanji), <code>_kana</code>, and <code>_romaji</code>.
 <code>n_parcels</code> counts original parcels. <code>total_area_ha</code> reports the total
 polygon area in hectares. <code>median_parcel_area_a</code> uses the full areas of
 the original parcels counted in each group, in ares. Groups with no
-assigned parcels have an <code>NA</code> median.</p>
+assigned parcels have an <code>NA</code> median.
+With <code>format = "tree"</code>, invisibly returns a character vector containing
+one element per line of the full tree.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -105,10 +130,14 @@ which <code><a href="combine_fude.html">combine_fude()</a></code> assigned it. I
 intersection geometries in <code>fude_split</code>. A region may therefore have a
 positive total area and zero assigned parcels. Parcels matched by <code>key</code>
 contribute their full area to the matched region.</p>
+<p>With <code>format = "tree"</code>, each branch displays its parcel count and total
+area in hectares. <code>level</code> sets the deepest visible regional level. Separate
+trees are shown for each combination of issue year, reference year, and
+land type when requested.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="combine_fude.html">combine_fude()</a></code>, <code><a href="read_fude.html">read_fude()</a></code>, <code><a href="ls_fude.html">ls_fude()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="combine_fude.html">combine_fude()</a></code>, <code><a href="read_fude.html">read_fude()</a></code>, <code><a href="ls_fude.html">ls_fude()</a></code>, <code><a href="boundary_tree.html">boundary_tree()</a></code></p></div>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

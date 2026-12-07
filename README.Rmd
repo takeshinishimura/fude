@@ -149,6 +149,7 @@ ggplot(map_data$fude) +
 
 ```{r}
 summarise_fude(map_data, name_style = "romaji")
+summarise_fude(map_data, name_style = "kanji", format = "tree")
 ```
 
 ### Explore the map interactively

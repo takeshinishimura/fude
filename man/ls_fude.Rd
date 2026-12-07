@@ -7,12 +7,14 @@
 ls_fude(data)
 }
 \arguments{
-\item{data}{A Fude Polygon data object returned by \code{\link[=read_fude]{read_fude()}}.}
+\item{data}{A Fude Polygon data object returned by \code{\link[=read_fude]{read_fude()}}, or a data frame or
+list of data frames with a \code{polygon_uuid} column.}
 }
 \value{
 A data frame with one row per combination of data name, issue year,
-agricultural community reference year, and local government code. An
-unavailable reference year is reported as \code{NA}.
+agricultural community reference year, and local government code. The
+\code{n_parcels} column gives the number of records. Missing years and local
+government codes are reported as \code{NA} using the recorded columns only.
 }
 \description{
 \code{ls_fude()} summarizes the contents of a Fude Polygon data object returned by

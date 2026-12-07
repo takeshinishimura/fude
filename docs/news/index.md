@@ -9,11 +9,12 @@
 - Added
   [`boundary_tree()`](https://takeshinishimura.github.io/fude/reference/boundary_tree.md)
   to display the hierarchy of prefectures, municipalities, former
-  municipalities, and agricultural communities as a text tree.
+  municipalities, and agricultural communities as a text tree, with
+  selectable kanji, kana, and romaji labels.
 - Added
   [`summarise_fude()`](https://takeshinishimura.github.io/fude/reference/summarise_fude.md)
   to report parcel counts and areas by region, release year, and
-  optionally land type.
+  optionally land type, as a table or a text tree.
 
 ## fude 0.4.2
 

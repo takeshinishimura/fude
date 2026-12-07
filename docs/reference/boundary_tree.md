@@ -10,7 +10,7 @@ printed or saved as text.
 boundary_tree(
   boundary,
   file = NULL,
-  show_romaji = TRUE,
+  name_style = "all",
   show_year = TRUE,
   show_key = TRUE,
   show_count = TRUE,
@@ -28,19 +28,20 @@ boundary_tree(
   [`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md)
   or a data frame from
   [`extract_boundary()`](https://takeshinishimura.github.io/fude/reference/extract_boundary.md).
-  For prefecture-only data, `pref_name` is sufficient. For lower levels,
-  include `key` and a name column (`city_name`, `kcity_name`, or
-  `rcom_name`) or, when `show_romaji = TRUE`, a corresponding `_romaji`
-  column.
+  For prefecture-only data, a `pref_name`, `pref_kana`, or `pref_romaji`
+  column is sufficient. For lower levels, include `key` and the
+  corresponding region name columns.
 
 - file:
 
   A file path for UTF-8 text output. If `NULL`, display the tree in the
   console. An existing file at the specified path is overwritten.
 
-- show_romaji:
+- name_style:
 
-  Logical. If `TRUE`, include Romanized names where available.
+  Name styles to display. Use `"all"` (the default), or one or more of
+  `"kanji"`, `"kana"`, and `"romaji"`. Former municipality names use
+  `kcity_name` for every style.
 
 - show_year:
 
@@ -51,7 +52,7 @@ boundary_tree(
 
 - show_key:
 
-  Logical. If `TRUE`, show available region codes next to names.
+  Logical. If `TRUE`, show available region codes after names.
 
 - show_count:
 
@@ -79,13 +80,13 @@ Invisibly returns a character vector containing one element per line.
 Nodes are identified by the first 2, 5, 7, or 10 characters of `key`, so
 regions with the same name remain distinct. Levels with no label column
 across the input are skipped. Any available lower levels are attached to
-the nearest displayed parent. When a name is missing within a displayed
-level, the region code serves as its label. In prefecture-only data
-without `key`, missing or blank names are skipped and repeated names
-appear once per reference year. A name that matches a single prefecture
-code in the same tree is grouped with that prefecture. Boundaries
-spanning multiple reference years are shown as separate trees with the
-reference year in each heading.
+the nearest displayed parent. When none of the selected names are
+available for a region, its code serves as its label. In prefecture-only
+data without `key`, rows without a selected name are skipped and
+repeated names appear once per reference year. A name that matches a
+single prefecture code in the same tree is grouped with that prefecture.
+Boundaries spanning multiple reference years are shown as separate trees
+with the reference year in each heading.
 
 ## Examples
 
@@ -96,10 +97,18 @@ b <- data.frame(
   city_name = "\u677e\u5c71\u5e02",
   kcity_name = "\u8208\u5c45\u5cf6\u6751",
   rcom_name = c("\u5fa1\u624b\u6d17", "\u6cca"),
+  rcom_romaji = c("Mitarai", "Tomari"),
   rcom_reference_year = 2025L,
   boundary_year = 2025L
 )
 boundary_tree(b, show_count = TRUE)
+#> Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)
+#> └─ 愛媛県 [38] / 1
+#>     └─ 松山市 [38201] / 1
+#>         └─ 興居島村 [3820102] / 2
+#>             ├─ 御手洗 Mitarai [3820102001]
+#>             └─ 泊 Tomari [3820102002]
+boundary_tree(b, name_style = "kanji")
 #> Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)
 #> └─ 愛媛県 [38] / 1
 #>     └─ 松山市 [38201] / 1

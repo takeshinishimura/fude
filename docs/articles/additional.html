@@ -180,25 +180,25 @@ and <code>extract_boundary()</code><a class="anchor" aria-label="anchor" href="#
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/boundary_tree.html">boundary_tree</a></span><span class="op">(</span><span class="va">b</span>, max_lines <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)</span></span>
-<span><span class="co">## └─ 愛媛県 [38] Ehime / 20</span></span>
-<span><span class="co">##     ├─ 松山市 [38201] Matsuyama-shi / 24</span></span>
+<span><span class="co">## └─ 愛媛県 えひめけん Ehime [38] / 20</span></span>
+<span><span class="co">##     ├─ 松山市 まつやまし Matsuyama-shi [38201] / 24</span></span>
 <span><span class="co">##     │   ├─ 松山市 [3820101] / 108</span></span>
-<span><span class="co">##     │   │   ├─ 土居田 [3820101001] Doida</span></span>
-<span><span class="co">##     │   │   ├─ 針田 [3820101002] Harita</span></span>
-<span><span class="co">##     │   │   ├─ 小栗第１ [3820101003] Oguridai1</span></span>
-<span><span class="co">##     │   │   ├─ 小栗第２ [3820101004] Oguridai2</span></span>
-<span><span class="co">##     │   │   ├─ 小栗第３ [3820101005] Oguridai3</span></span>
-<span><span class="co">##     │   │   ├─ 藤原第１ [3820101006] Fujiwaradai1</span></span>
-<span><span class="co">##     │   │   ├─ 藤原第２ [3820101007] Fujiwaradai2</span></span>
-<span><span class="co">##     │   │   ├─ 竹原東 [3820101008] Takewarahigashi</span></span>
-<span><span class="co">##     │   │   ├─ 竹原西 [3820101009] Takewaranishi</span></span>
-<span><span class="co">##     │   │   ├─ 生石南 [3820101010] Ikushiminami</span></span>
-<span><span class="co">##     │   │   ├─ 生石北 [3820101011] Ikushikita</span></span>
-<span><span class="co">##     │   │   ├─ 八代 [3820101012] Yashiro</span></span>
-<span><span class="co">##     │   │   ├─ 南味酒 [3820101013] Minamimisake</span></span>
-<span><span class="co">##     │   │   ├─ 南江戸 [3820101014] Minamiedo</span></span>
-<span><span class="co">##     │   │   ├─ 朝美１ [3820101015] Asami1</span></span>
-<span><span class="co">##     │   │   ├─ 朝美２ [3820101016] Asami2</span></span>
+<span><span class="co">##     │   │   ├─ 土居田 どいだ Doida [3820101001]</span></span>
+<span><span class="co">##     │   │   ├─ 針田 はりた Harita [3820101002]</span></span>
+<span><span class="co">##     │   │   ├─ 小栗第１ おぐりだい１ Oguridai1 [3820101003]</span></span>
+<span><span class="co">##     │   │   ├─ 小栗第２ おぐりだい２ Oguridai2 [3820101004]</span></span>
+<span><span class="co">##     │   │   ├─ 小栗第３ おぐりだい３ Oguridai3 [3820101005]</span></span>
+<span><span class="co">##     │   │   ├─ 藤原第１ ふじわらだい１ Fujiwaradai1 [3820101006]</span></span>
+<span><span class="co">##     │   │   ├─ 藤原第２ ふじわらだい２ Fujiwaradai2 [3820101007]</span></span>
+<span><span class="co">##     │   │   ├─ 竹原東 たけわらひがし Takewarahigashi [3820101008]</span></span>
+<span><span class="co">##     │   │   ├─ 竹原西 たけわらにし Takewaranishi [3820101009]</span></span>
+<span><span class="co">##     │   │   ├─ 生石南 いくしみなみ Ikushiminami [3820101010]</span></span>
+<span><span class="co">##     │   │   ├─ 生石北 いくしきた Ikushikita [3820101011]</span></span>
+<span><span class="co">##     │   │   ├─ 八代 やしろ Yashiro [3820101012]</span></span>
+<span><span class="co">##     │   │   ├─ 南味酒 みなみみさけ Minamimisake [3820101013]</span></span>
+<span><span class="co">##     │   │   ├─ 南江戸 みなみえど Minamiedo [3820101014]</span></span>
+<span><span class="co">##     │   │   ├─ 朝美１ あさみ１ Asami1 [3820101015]</span></span>
+<span><span class="co">##     │   │   ├─ 朝美２ あさみ２ Asami2 [3820101016]</span></span>
 <span><span class="co">## ... (3570 lines omitted)</span></span></code></pre>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">b</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"松山"</span>, <span class="va">kcity_name</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>

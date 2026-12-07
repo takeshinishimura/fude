@@ -7,12 +7,14 @@
 #' municipality names, and number of records.
 #'
 #' @param data
-#'   A Fude Polygon data object returned by [read_fude()].
+#'   A Fude Polygon data object returned by [read_fude()], or a data frame or
+#'   list of data frames with a `polygon_uuid` column.
 #'
 #' @returns
 #'   A data frame with one row per combination of data name, issue year,
-#'   agricultural community reference year, and local government code. An
-#'   unavailable reference year is reported as `NA`.
+#'   agricultural community reference year, and local government code. The
+#'   `n_parcels` column gives the number of records. Missing years and local
+#'   government codes are reported as `NA` using the recorded columns only.
 #'
 #' @seealso [read_fude()]
 #'
@@ -22,7 +24,7 @@ ls_fude <- function(
 ) {
   validate_fude(data)
 
-  layers <- normalize_fude_layers(data)
+  layers <- if (is.data.frame(data)) list(data) else data
   layer_names <- names(layers)
   if (is.null(layer_names)) {
     layer_names <- rep(NA_character_, length(layers))
@@ -40,13 +42,12 @@ process_ls_fude <- function(
   name = NA_character_
 ) {
   data <- sf::st_drop_geometry(data)
-  data$name <- rep(name, nrow(data))
-  reference_year <- data[["rcom_reference_year"]]
-  data$rcom_reference_year <- if (is.null(reference_year)) {
-    rep(NA_integer_, nrow(data))
-  } else {
-    as.integer(as.character(reference_year))
-  }
+  n <- nrow(data)
+  data$name <- rep(name, n)
+  data$issue_year <- fill_missing_fude_year(data[["issue_year"]], NA_integer_, n)
+  data$rcom_reference_year <- fill_missing_fude_year(data[["rcom_reference_year"]], NA_integer_, n)
+  codes <- rep_len(fude_to_lg_code(data), n)
+  data$local_government_cd <- dplyr::na_if(trimws(codes, whitespace = "[\\h\\v]"), "")
 
   data |>
     dplyr::count(
@@ -54,7 +55,7 @@ process_ls_fude <- function(
       .data$issue_year,
       .data$rcom_reference_year,
       .data$local_government_cd,
-      name = "n"
+      name = "n_parcels"
     ) |>
     dplyr::mutate(
       pref_name = fude::pref_code_table$pref_name[

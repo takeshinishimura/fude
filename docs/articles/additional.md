@@ -142,25 +142,25 @@ boundary_tree(b, max_lines = 20)
 ```
 
     ## Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)
-    ## └─ 愛媛県 [38] Ehime / 20
-    ##     ├─ 松山市 [38201] Matsuyama-shi / 24
+    ## └─ 愛媛県 えひめけん Ehime [38] / 20
+    ##     ├─ 松山市 まつやまし Matsuyama-shi [38201] / 24
     ##     │   ├─ 松山市 [3820101] / 108
-    ##     │   │   ├─ 土居田 [3820101001] Doida
-    ##     │   │   ├─ 針田 [3820101002] Harita
-    ##     │   │   ├─ 小栗第１ [3820101003] Oguridai1
-    ##     │   │   ├─ 小栗第２ [3820101004] Oguridai2
-    ##     │   │   ├─ 小栗第３ [3820101005] Oguridai3
-    ##     │   │   ├─ 藤原第１ [3820101006] Fujiwaradai1
-    ##     │   │   ├─ 藤原第２ [3820101007] Fujiwaradai2
-    ##     │   │   ├─ 竹原東 [3820101008] Takewarahigashi
-    ##     │   │   ├─ 竹原西 [3820101009] Takewaranishi
-    ##     │   │   ├─ 生石南 [3820101010] Ikushiminami
-    ##     │   │   ├─ 生石北 [3820101011] Ikushikita
-    ##     │   │   ├─ 八代 [3820101012] Yashiro
-    ##     │   │   ├─ 南味酒 [3820101013] Minamimisake
-    ##     │   │   ├─ 南江戸 [3820101014] Minamiedo
-    ##     │   │   ├─ 朝美１ [3820101015] Asami1
-    ##     │   │   ├─ 朝美２ [3820101016] Asami2
+    ##     │   │   ├─ 土居田 どいだ Doida [3820101001]
+    ##     │   │   ├─ 針田 はりた Harita [3820101002]
+    ##     │   │   ├─ 小栗第１ おぐりだい１ Oguridai1 [3820101003]
+    ##     │   │   ├─ 小栗第２ おぐりだい２ Oguridai2 [3820101004]
+    ##     │   │   ├─ 小栗第３ おぐりだい３ Oguridai3 [3820101005]
+    ##     │   │   ├─ 藤原第１ ふじわらだい１ Fujiwaradai1 [3820101006]
+    ##     │   │   ├─ 藤原第２ ふじわらだい２ Fujiwaradai2 [3820101007]
+    ##     │   │   ├─ 竹原東 たけわらひがし Takewarahigashi [3820101008]
+    ##     │   │   ├─ 竹原西 たけわらにし Takewaranishi [3820101009]
+    ##     │   │   ├─ 生石南 いくしみなみ Ikushiminami [3820101010]
+    ##     │   │   ├─ 生石北 いくしきた Ikushikita [3820101011]
+    ##     │   │   ├─ 八代 やしろ Yashiro [3820101012]
+    ##     │   │   ├─ 南味酒 みなみみさけ Minamimisake [3820101013]
+    ##     │   │   ├─ 南江戸 みなみえど Minamiedo [3820101014]
+    ##     │   │   ├─ 朝美１ あさみ１ Asami1 [3820101015]
+    ##     │   │   ├─ 朝美２ あさみ２ Asami2 [3820101016]
     ## ... (3570 lines omitted)
 
 ``` r

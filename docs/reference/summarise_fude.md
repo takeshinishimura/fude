@@ -7,9 +7,13 @@ Summarise Fude polygons by region
 ``` r
 summarise_fude(
   data,
+  file = NULL,
   level = c("rcom", "kcity", "city", "pref"),
   name_style = "all",
-  by_land_type = FALSE
+  by_land_type = FALSE,
+  format = c("table", "tree"),
+  ascii = FALSE,
+  max_lines = Inf
 )
 ```
 
@@ -23,6 +27,11 @@ summarise_fude(
   [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md),
   or a single `sf` layer of Fude polygons. Input without a boundary join
   must contain a valid agricultural community `key` for every parcel.
+
+- file:
+
+  For tree output, a file path for UTF-8 text. If `NULL`, print to the
+  console. An existing file at the specified path is overwritten.
 
 - level:
 
@@ -41,6 +50,19 @@ summarise_fude(
   If `TRUE`, also group by `land_type`. Missing values form a separate
   group. A `land_type` column is required in this case.
 
+- format:
+
+  Choose `"table"` (the default) or `"tree"`.
+
+- ascii:
+
+  If `TRUE`, use ASCII branch markers in the tree.
+
+- max_lines:
+
+  The maximum number of tree lines displayed in the console. File output
+  and the returned character vector contain the full tree.
+
 ## Value
 
 A data frame with one row per region, `issue_year`, and
@@ -56,7 +78,9 @@ the selected level and have suffixes `_name` (kanji), `_kana`, and
 `_romaji`. `n_parcels` counts original parcels. `total_area_ha` reports
 the total polygon area in hectares. `median_parcel_area_a` uses the full
 areas of the original parcels counted in each group, in ares. Groups
-with no assigned parcels have an `NA` median.
+with no assigned parcels have an `NA` median. With `format = "tree"`,
+invisibly returns a character vector containing one element per line of
+the full tree.
 
 ## Details
 
@@ -81,8 +105,14 @@ in `fude_split`. A region may therefore have a positive total area and
 zero assigned parcels. Parcels matched by `key` contribute their full
 area to the matched region.
 
+With `format = "tree"`, each branch displays its parcel count and total
+area in hectares. `level` sets the deepest visible regional level.
+Separate trees are shown for each combination of issue year, reference
+year, and land type when requested.
+
 ## See also
 
 [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md),
 [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md),
-[`ls_fude()`](https://takeshinishimura.github.io/fude/reference/ls_fude.md)
+[`ls_fude()`](https://takeshinishimura.github.io/fude/reference/ls_fude.md),
+[`boundary_tree()`](https://takeshinishimura.github.io/fude/reference/boundary_tree.md)

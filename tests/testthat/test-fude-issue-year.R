@@ -22,7 +22,8 @@ test_that("saved named layers recover missing years without overwriting recorded
   expect_identical(extract_fude(d, year = 2022L)$polygon_uuid, "inferred")
   expect_identical(extract_fude(d, year = 2021L)$polygon_uuid, "recorded")
   summary <- ls_fude(d)
-  expect_identical(summary$local_government_cd, rep("382019", 2L))
+  expect_identical(summary$issue_year, c(2021L, NA_integer_))
+  expect_identical(summary$local_government_cd, rep(NA_character_, 2L))
   expect_identical(summary$rcom_reference_year, rep(NA_integer_, 2L))
 })
 
@@ -84,12 +85,16 @@ test_that("FlatGeobuf member metadata fills gaps and reports conflicting years",
     "Conflicting `rcom_reference_year`.*2025.*2020"
   )
   expect_identical(result[[1L]]$rcom_reference_year, c(2025L, 2020L))
+})
 
-  layer$issue_year <- NULL
-  layer$rcom_reference_year <- NULL
+test_that("ls_fude() leaves missing metadata unknown even when layer names and keys are available", {
+  layer <- data.frame(polygon_uuid = c("a", "b"), key = "3820102001")
   summary <- ls_fude(list("MB0001_2026_2025_38" = layer))
-  expect_identical(summary$issue_year, 2026L)
-  expect_identical(summary$rcom_reference_year, 2025L)
+  expect_identical(summary$name, "MB0001_2026_2025_38")
+  expect_identical(summary$issue_year, NA_integer_)
+  expect_identical(summary$rcom_reference_year, NA_integer_)
+  expect_identical(summary$local_government_cd, NA_character_)
+  expect_identical(summary$n_parcels, 2L)
 })
 
 test_that("ls_fude() counts known and missing reference years together", {
@@ -103,7 +108,7 @@ test_that("ls_fude() counts known and missing reference years together", {
   result <- ls_fude(list(known, saved))
 
   expect_identical(result$rcom_reference_year, c(2020L, 2025L, NA_integer_))
-  expect_identical(result$n, c(1L, 2L, 1L))
+  expect_identical(result$n_parcels, c(1L, 2L, 1L))
 })
 
 test_that("combine_fude() applies issue years and keeps both types of polygons", {

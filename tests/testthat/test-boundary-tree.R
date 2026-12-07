@@ -9,6 +9,7 @@ test_that("boundary_tree() shows counts by default and distinguishes same-name c
     city_name = "\u677e\u5c71\u5e02",
     kcity_name = "\u8208\u5c45\u5cf6\u6751",
     rcom_name = "\u6cca",
+    rcom_kana = "\u3068\u307e\u308a",
     rcom_romaji = "Tomari",
     rcom_reference_year = 2025L,
     boundary_year = 2026L
@@ -21,8 +22,8 @@ test_that("boundary_tree() shows counts by default and distinguishes same-name c
       "\u2514\u2500 \u611b\u5a9b\u770c [38] / 1",
       "    \u2514\u2500 \u677e\u5c71\u5e02 [38201] / 1",
       "        \u2514\u2500 \u8208\u5c45\u5cf6\u6751 [3820102] / 2",
-      "            \u251c\u2500 \u6cca [3820102001] Tomari",
-      "            \u2514\u2500 \u6cca [3820102002] Tomari"
+      "            \u251c\u2500 \u6cca \u3068\u307e\u308a Tomari [3820102001]",
+      "            \u2514\u2500 \u6cca \u3068\u307e\u308a Tomari [3820102002]"
     )
   )
 })
@@ -147,16 +148,69 @@ test_that("boundary_tree() skips levels whose name columns are absent", {
     c(
       tree,
       "        `- Gogoshima",
-      "            |- [3820102001] Mitonodai",
-      "            `- [3820102002] Tomari"
+      "            |- Mitonodai",
+      "            `- Tomari"
     )
   )
   expect_identical(
     capture_boundary_tree(
-      boundary, show_romaji = FALSE, show_year = FALSE,
+      boundary, name_style = "kanji", show_year = FALSE,
       show_key = FALSE, show_count = FALSE, ascii = TRUE
     ),
-    c(tree, "        `- Gogoshima")
+    c(tree, "        `- Gogoshima", "            |- [3820102001]", "            `- [3820102002]")
+  )
+})
+
+test_that("boundary_tree() displays the selected name styles", {
+  boundary <- data.frame(
+    key = "3820102001",
+    pref_name = "\u611b\u5a9b\u770c", pref_kana = "\u3048\u3072\u3081\u3051\u3093", pref_romaji = "Ehime",
+    city_name = "\u677e\u5c71\u5e02", city_kana = "\u307e\u3064\u3084\u307e\u3057", city_romaji = "Matsuyama",
+    kcity_name = "\u8208\u5c45\u5cf6\u6751",
+    rcom_name = "\u6cca", rcom_kana = "\u3068\u307e\u308a", rcom_romaji = "Tomari"
+  )
+  labels <- function(...) {
+    lines <- capture_boundary_tree(
+      boundary, show_year = FALSE, show_key = FALSE, show_count = FALSE, ascii = TRUE, ...
+    )
+    sub("^ *`- ", "", lines[-1L])
+  }
+  kanji <- unlist(boundary[c("pref_name", "city_name", "kcity_name", "rcom_name")], use.names = FALSE)
+  kana <- unlist(boundary[c("pref_kana", "city_kana", "kcity_name", "rcom_kana")], use.names = FALSE)
+  romaji <- c("Ehime", "Matsuyama", boundary$kcity_name, "Tomari")
+
+  expect_identical(labels(name_style = "kanji"), kanji)
+  expect_identical(labels(name_style = "kana"), kana)
+  expect_identical(labels(name_style = "romaji"), romaji)
+  expect_identical(
+    labels(name_style = c("kana", "romaji")),
+    replace(paste(kana, romaji), 3L, boundary$kcity_name)
+  )
+  expect_identical(labels(), replace(paste(kanji, kana, romaji), 3L, boundary$kcity_name))
+  expect_identical(labels(name_style = "all"), labels())
+  expect_identical(
+    labels(name_style = c("kanji", "romaji")),
+    replace(paste(kanji, romaji), 3L, boundary$kcity_name)
+  )
+  expect_error(boundary_tree(boundary, name_style = "other"), "should be one of")
+
+  boundary$rcom_kana <- NULL
+  expect_identical(labels(name_style = "kana"), replace(kana, 4L, "[3820102001]"))
+})
+
+test_that("boundary_tree() displays keyless prefectures in the selected style", {
+  prefectures <- data.frame(pref_romaji = c("Ehime", "Ehime", " "))
+  boundary <- data.frame(key = "3820100000", pref_romaji = "Ehime", city_romaji = "Matsuyama")
+
+  expect_identical(
+    capture_boundary_tree(prefectures, name_style = "romaji", show_year = FALSE, ascii = TRUE),
+    c("Agricultural community boundaries", "`- Ehime")
+  )
+  expect_identical(
+    capture_boundary_tree(
+      list(prefectures, boundary), name_style = "romaji", show_year = FALSE, ascii = TRUE
+    ),
+    c("Agricultural community boundaries", "`- Ehime [38] / 1", "    `- Matsuyama [38201]")
   )
 })
 

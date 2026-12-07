@@ -40,6 +40,14 @@ test_that("summarise_fude() allocates split areas and counts original parcels on
   expect_identical(pref$key, "3800000000")
   expect_identical(pref$pref, "38")
   expect_equal(pref$total_area_ha, 0.10)
+
+  expect_output(
+    tree <- summarise_fude(combined, format = "tree", ascii = TRUE),
+    "Fude Polygon summary", fixed = TRUE
+  )
+  expect_true("`- Ehime [38] (1 parcel, 0.1 ha)" %in% tree)
+  expect_true("        |   `- West [3820701001] (1 parcel, 0.06 ha)" %in% tree)
+  expect_true("            `- East [3820702002] (0 parcels, 0.04 ha)" %in% tree)
 })
 
 test_that("summarise_fude() groups keyed parcels by issue year and optional land type", {
@@ -179,4 +187,37 @@ test_that("summarise_fude() displays or selects name styles for both input types
   pref <- summarise_fude(parcel, level = "pref", name_style = "romaji")
   expect_identical(pref$pref_romaji, raw$pref_romaji)
   expect_identical(intersect(names(pref), name_columns), "pref_romaji")
+})
+
+test_that("summarise_fude() separates trees by year and land type and can write the full output", {
+  polygon <- fude_summary_rectangle(0, 10)
+  data <- sf::st_sf(
+    polygon_uuid = c("a", "a", "b"), key = "3820701019",
+    issue_year = c(2025L, 2026L, 2026L), rcom_reference_year = c(2020L, 2025L, 2025L),
+    land_type = c(100L, 200L, NA_integer_),
+    geometry = sf::st_sfc(polygon, polygon, polygon, crs = 6933)
+  )
+  file <- tempfile(fileext = ".txt")
+  on.exit(unlink(file), add = TRUE)
+
+  written <- withVisible(summarise_fude(
+    data, format = "tree", level = "city", name_style = "kanji", by_land_type = TRUE,
+    file = file, max_lines = 1L
+  ))
+  lines <- written$value
+  expect_false(written$visible)
+  expect_identical(readLines(file, encoding = "UTF-8"), lines)
+  expect_length(lines, 9L)
+  expect_identical(lines[c(1L, 4L, 7L)], c(
+    "Fude Polygon summary (issue_year = 2025, rcom_reference_year = 2020, land_type = 100)",
+    "Fude Polygon summary (issue_year = 2026, rcom_reference_year = 2025, land_type = 200)",
+    "Fude Polygon summary (issue_year = 2026, rcom_reference_year = 2025, land_type = unknown)"
+  ))
+  expect_true(all(grepl("\u5927\u6D32\u5E02", lines[c(3L, 6L, 9L)], fixed = TRUE)))
+
+  displayed <- capture.output(result <- summarise_fude(
+    data, format = "tree", level = "city", name_style = "kanji", by_land_type = TRUE, max_lines = 1L
+  ))
+  expect_identical(displayed, c(lines[1L], "... (8 lines omitted)"))
+  expect_identical(result, lines)
 })

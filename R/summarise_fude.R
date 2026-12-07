@@ -3,6 +3,8 @@
 #' @param data The list returned by [combine_fude()] or [read_fude()], or a
 #'   single `sf` layer of Fude polygons. Input without a boundary join must
 #'   contain a valid agricultural community `key` for every parcel.
+#' @param file For tree output, a file path for UTF-8 text. If `NULL`, print
+#'   to the console. An existing file at the specified path is overwritten.
 #' @param level The level to summarise. Choose `"rcom"` for agricultural
 #'   communities, `"kcity"` for former municipalities, `"city"` for
 #'   municipalities, or `"pref"` for prefectures.
@@ -12,6 +14,10 @@
 #'   includes them.
 #' @param by_land_type If `TRUE`, also group by `land_type`. Missing values
 #'   form a separate group. A `land_type` column is required in this case.
+#' @param format Choose `"table"` (the default) or `"tree"`.
+#' @param ascii If `TRUE`, use ASCII branch markers in the tree.
+#' @param max_lines The maximum number of tree lines displayed in the console.
+#'   File output and the returned character vector contain the full tree.
 #'
 #' @details
 #' The summary covers the supplied parcels. For a subset of communities,
@@ -30,31 +36,49 @@
 #' positive total area and zero assigned parcels. Parcels matched by `key`
 #' contribute their full area to the matched region.
 #'
+#' With `format = "tree"`, each branch displays its parcel count and total
+#' area in hectares. `level` sets the deepest visible regional level. Separate
+#' trees are shown for each combination of issue year, reference year, and
+#' land type when requested.
+#'
 #' @returns
-#' A data frame with one row per region, `issue_year`, and `rcom_reference_year`, and per
-#' `land_type` when requested. `rcom_reference_year` is the reference year of the boundaries
-#' for [combine_fude()] input or the parcels for [read_fude()] input. It is `NA`
-#' if unavailable. `key` gives the ten-character region code, padded with
-#' zeros at coarser levels. `pref` gives the two-character prefecture code.
+#' A data frame with one row per region, `issue_year`, and `rcom_reference_year`,
+#' and per `land_type` when requested. `rcom_reference_year` is the reference year
+#' of the boundaries for [combine_fude()] input or the parcels for [read_fude()]
+#' input. It is `NA` if unavailable. `key` gives the ten-character region code,
+#' padded with zeros at coarser levels. `pref` gives the two-character prefecture
+#' code.
 #' The regional name columns extend through the selected level and have
 #' suffixes `_name` (kanji), `_kana`, and `_romaji`.
 #' `n_parcels` counts original parcels. `total_area_ha` reports the total
 #' polygon area in hectares. `median_parcel_area_a` uses the full areas of
 #' the original parcels counted in each group, in ares. Groups with no
 #' assigned parcels have an `NA` median.
+#' With `format = "tree"`, invisibly returns a character vector containing
+#' one element per line of the full tree.
 #'
-#' @seealso [combine_fude()], [read_fude()], [ls_fude()]
+#' @seealso [combine_fude()], [read_fude()], [ls_fude()], [boundary_tree()]
 #' @export
 summarise_fude <- function(
   data,
+  file = NULL,
   level = c("rcom", "kcity", "city", "pref"),
   name_style = "all",
-  by_land_type = FALSE
+  by_land_type = FALSE,
+  format = c("table", "tree"),
+  ascii = FALSE,
+  max_lines = Inf
 ) {
   level <- match.arg(level)
-  name_style <- match.arg(name_style, c("all", "kanji", "kana", "romaji"), several.ok = TRUE)
+  format <- match.arg(format)
+  levels <- c(pref = 2L, city = 5L, kcity = 7L, rcom = 10L)
+  regions <- names(levels)[seq_len(match(level, names(levels)))]
+  name_columns <- unlist(region_name_columns(regions, name_style), use.names = FALSE)
   if (!is.logical(by_land_type) || length(by_land_type) != 1L || is.na(by_land_type)) {
     stop("`by_land_type` must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (format == "tree") {
+    validate_region_tree_output(file, max_lines)
   }
   combined <- is.list(data) && inherits(data[["fude"]], "sf") && inherits(data[["rcom"]], "sf")
   if (combined) {
@@ -64,7 +88,6 @@ summarise_fude <- function(
     rows <- fude_summary_read(data, by_land_type)
   }
 
-  levels <- c(pref = 2L, city = 5L, kcity = 7L, rcom = 10L)
   width <- levels[[level]]
   if ((width >= 7L && any(substr(rows$key, 6L, 10L) == "00000")) ||
       (width == 10L && any(substr(rows$key, 8L, 10L) == "000"))) {
@@ -85,15 +108,6 @@ summarise_fude <- function(
       median_parcel_area_a = stats::median(.data$parcel_area_m2, na.rm = TRUE) / 100,
       .groups = "drop"
     )
-
-  regions <- names(levels)[seq_len(match(level, names(levels)))]
-  suffixes <- c(kanji = "name", kana = "kana", romaji = "romaji")
-  if (!"all" %in% name_style) {
-    suffixes <- suffixes[names(suffixes) %in% name_style]
-  }
-  name_columns <- unlist(lapply(regions, \(region) {
-    paste0(region, "_", if (region == "kcity") "name" else suffixes)
-  }), use.names = FALSE)
 
   if (combined) {
     labels <- input$boundary |>
@@ -119,10 +133,54 @@ summarise_fude <- function(
       .groups = "drop"
     )
 
-  summary |>
+  result <- summary |>
     dplyr::left_join(region_names, by = region_id) |>
     dplyr::mutate(pref = substr(.data$key, 1L, 2L)) |>
     dplyr::relocate(dplyr::all_of(c("key", "pref", name_columns, "issue_year", "rcom_reference_year")))
+
+  if (format == "tree") {
+    lines <- fude_summary_tree(result, levels[regions], name_columns, by_land_type, ascii)
+    return(write_region_tree(lines, file, max_lines))
+  }
+  result
+}
+
+fude_summary_tree <- function(summary, widths, name_columns, by_land_type, ascii) {
+  if (!nrow(summary)) {
+    return(character())
+  }
+
+  name_by_region <- split(name_columns, sub("_[^_]+$", "", name_columns))
+  group_rows <- function(rows, level) {
+    split(rows, substr(summary$key[rows], 1L, widths[[level]]))
+  }
+  label_region <- function(rows, level, code, ...) {
+    columns <- name_by_region[[names(widths)[[level]]]]
+    labels <- vapply(columns, \(column) unique_fude_summary_name(summary[[column]][rows]), character(1))
+    label <- paste(c(unique(labels[!is.na(labels)]), paste0("[", code, "]")), collapse = " ")
+    n <- sum(summary$n_parcels[rows])
+    parcel_label <- sprintf(ngettext(n, "%d parcel", "%d parcels"), n)
+    area <- sum(summary$total_area_ha[rows])
+    rounded_area <- round(area, 4L)
+    area_label <- if (area > 0 && rounded_area == 0) {
+      "<0.0001"
+    } else {
+      format(rounded_area, trim = TRUE, scientific = FALSE, decimal.mark = ".")
+    }
+    paste0(label, " (", parcel_label, ", ", area_label, " ha)")
+  }
+
+  heading_columns <- c("issue_year", "rcom_reference_year", if (by_land_type) "land_type")
+  groups <- dplyr::group_by(summary, dplyr::across(dplyr::all_of(heading_columns)))
+  unlist(lapply(dplyr::group_rows(groups), function(rows) {
+    values <- vapply(summary[heading_columns], \(column) as.character(column[rows[1L]]), character(1))
+    values[is.na(values) | !nzchar(values)] <- "unknown"
+    heading <- paste(heading_columns, values, sep = " = ", collapse = ", ")
+    c(
+      paste0("Fude Polygon summary (", heading, ")"),
+      draw_region_tree(rows, seq_along(widths), group_rows, label_region, ascii)
+    )
+  }), use.names = FALSE)
 }
 
 fude_summary_combined <- function(data, by_land_type) {

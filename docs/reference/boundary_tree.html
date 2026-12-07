@@ -46,7 +46,7 @@ and agricultural communities as a tree that can be printed or saved as text.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">boundary_tree</span><span class="op">(</span></span>
 <span>  <span class="va">boundary</span>,</span>
 <span>  file <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  show_romaji <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  name_style <span class="op">=</span> <span class="st">"all"</span>,</span>
 <span>  show_year <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  show_key <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  show_count <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -62,10 +62,9 @@ and agricultural communities as a tree that can be printed or saved as text.</p>
 <dl><dt id="arg-boundary">boundary<a class="anchor" aria-label="anchor" href="#arg-boundary"></a></dt>
 <dd><p>A data frame or a list of data frames with boundary attributes,
 such as the result of <code><a href="get_boundary.html">get_boundary()</a></code> or a data frame from
-<code><a href="extract_boundary.html">extract_boundary()</a></code>. For prefecture-only data, <code>pref_name</code> is sufficient.
-For lower levels, include <code>key</code> and a name column (<code>city_name</code>,
-<code>kcity_name</code>, or <code>rcom_name</code>) or, when <code>show_romaji = TRUE</code>, a corresponding
-<code>_romaji</code> column.</p></dd>
+<code><a href="extract_boundary.html">extract_boundary()</a></code>. For prefecture-only data, a <code>pref_name</code>, <code>pref_kana</code>,
+or <code>pref_romaji</code> column is sufficient. For lower levels, include <code>key</code>
+and the corresponding region name columns.</p></dd>
 
 
 <dt id="arg-file">file<a class="anchor" aria-label="anchor" href="#arg-file"></a></dt>
@@ -73,19 +72,21 @@ For lower levels, include <code>key</code> and a name column (<code>city_name</c
 in the console. An existing file at the specified path is overwritten.</p></dd>
 
 
-<dt id="arg-show-romaji">show_romaji<a class="anchor" aria-label="anchor" href="#arg-show-romaji"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, include Romanized names where available.</p></dd>
+<dt id="arg-name-style">name_style<a class="anchor" aria-label="anchor" href="#arg-name-style"></a></dt>
+<dd><p>Name styles to display. Use <code>"all"</code> (the default), or one
+or more of <code>"kanji"</code>, <code>"kana"</code>, and <code>"romaji"</code>. Former municipality names
+use <code>kcity_name</code> for every style.</p></dd>
 
 
 <dt id="arg-show-year">show_year<a class="anchor" aria-label="anchor" href="#arg-show-year"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, show the agricultural community reference
-year (<code>rcom_reference_year</code>) and boundary dataset year (<code>boundary_year</code>) in the
-heading. List all known dataset years when more than one is present. Use
+year (<code>rcom_reference_year</code>) and boundary dataset year (<code>boundary_year</code>) in
+the heading. List all known dataset years when more than one is present. Use
 <code>unknown</code> when a year is unavailable.</p></dd>
 
 
 <dt id="arg-show-key">show_key<a class="anchor" aria-label="anchor" href="#arg-show-key"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, show available region codes next to names.</p></dd>
+<dd><p>Logical. If <code>TRUE</code>, show available region codes after names.</p></dd>
 
 
 <dt id="arg-show-count">show_count<a class="anchor" aria-label="anchor" href="#arg-show-count"></a></dt>
@@ -114,10 +115,10 @@ the returned character vector contain the full tree.</p></dd>
     <p>Nodes are identified by the first 2, 5, 7, or 10 characters of <code>key</code>, so
 regions with the same name remain distinct. Levels with no label column
 across the input are skipped. Any available lower levels are
-attached to the nearest displayed parent. When a name is missing within a
-displayed level, the region code serves as its label. In prefecture-only
-data without <code>key</code>, missing or blank names are skipped and repeated names
-appear once per reference year. A name that matches a single prefecture
+attached to the nearest displayed parent. When none of the selected names
+are available for a region, its code serves as its label. In prefecture-only
+data without <code>key</code>, rows without a selected name are skipped and repeated
+names appear once per reference year. A name that matches a single prefecture
 code in the same tree is grouped with that prefecture. Boundaries spanning
 multiple reference years are shown as separate trees with the reference year
 in each heading.</p>
@@ -131,10 +132,18 @@ in each heading.</p>
 <span class="r-in"><span>  city_name <span class="op">=</span> <span class="st">"\u677e\u5c71\u5e02"</span>,</span></span>
 <span class="r-in"><span>  kcity_name <span class="op">=</span> <span class="st">"\u8208\u5c45\u5cf6\u6751"</span>,</span></span>
 <span class="r-in"><span>  rcom_name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"\u5fa1\u624b\u6d17"</span>, <span class="st">"\u6cca"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  rcom_romaji <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Mitarai"</span>, <span class="st">"Tomari"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  rcom_reference_year <span class="op">=</span> <span class="fl">2025L</span>,</span></span>
 <span class="r-in"><span>  boundary_year <span class="op">=</span> <span class="fl">2025L</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">boundary_tree</span><span class="op">(</span><span class="va">b</span>, show_count <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> └─ 愛媛県 [38] / 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     └─ 松山市 [38201] / 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         └─ 興居島村 [3820102] / 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             ├─ 御手洗 Mitarai [3820102001]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             └─ 泊 Tomari [3820102002]</span>
+<span class="r-in"><span><span class="fu">boundary_tree</span><span class="op">(</span><span class="va">b</span>, name_style <span class="op">=</span> <span class="st">"kanji"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> └─ 愛媛県 [38] / 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     └─ 松山市 [38201] / 1</span>

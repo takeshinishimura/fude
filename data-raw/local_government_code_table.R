@@ -55,11 +55,15 @@ if (!file.exists(destfile)) {
 exdir <- sub(".zip$", "", destfile)
 utils::unzip(destfile, exdir = exdir)
 
-ken_all_rome <- read_csv(list.files(exdir,
-                                    pattern = "\\.CSV",
-                                    full.names = TRUE),
-                         col_names = FALSE,
-                         locale = readr::locale(encoding = "CP932"))
+ken_all_rome <- read_csv(
+  list.files(
+    exdir,
+    pattern = "\\.CSV",
+    full.names = TRUE
+  ),
+  col_names = FALSE,
+  locale = readr::locale(encoding = "CP932")
+)
 
 file.remove(destfile)
 unlink(exdir, recursive = TRUE)
@@ -82,9 +86,11 @@ romaji[kanji %in% "\u6d5c\u677e\u5e02\u3000\u6d5c\u540d\u533a"] <- "HAMAMATSU SH
 
 lg_code_table$romaji <- gsub(" ", "-", sub(" SHI ", " SHI_", romaji))
 
-names(lg_code_table) <- c("lg_code",
-                          "pref_kanji", "city_kanji",
-                          "pref_kana", "city_kana",
-                          "romaji")
+names(lg_code_table) <- c(
+  "lg_code",
+  "pref_kanji", "city_kanji",
+  "pref_kana", "city_kana",
+  "romaji"
+)
 
 usethis::use_data(lg_code_table, internal = FALSE, overwrite = TRUE)

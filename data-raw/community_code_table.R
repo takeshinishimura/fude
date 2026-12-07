@@ -5,7 +5,7 @@ library(stringi)
 library(purrr)
 library(sf)
 
-read_boundary <- function(boundary_type, boundary_source_year, rcom_reference_year, pref_code, path = "~/ma") {
+read_boundary <- function(boundary_type, boundary_year, rcom_reference_year, pref_code, path = "~/ma") {
   url <- sprintf(
     ifelse(
       rcom_reference_year %in% c(2020, 2015, 2010),
@@ -15,7 +15,7 @@ read_boundary <- function(boundary_type, boundary_source_year, rcom_reference_ye
     ),
     rcom_reference_year,
     boundary_type,
-    boundary_source_year,
+    boundary_year,
     rcom_reference_year,
     pref_code
   )
@@ -208,12 +208,12 @@ rcom <- setNames(vector("list", length(years)), as.character(years))
 
 for (rcom_reference_year in years){
   x <- setNames(vector("list", 47), sprintf("%02d", 1:47))
-  boundary_source_year <- rcom_reference_year
+  boundary_year <- rcom_reference_year
 
   for (pref_code in sprintf("%02d", 1:47)) {
     x[[pref_code]] <- read_boundary(
       boundary_type = 1,
-      boundary_source_year = boundary_source_year,
+      boundary_year = boundary_year,
       rcom_reference_year = rcom_reference_year,
       pref_code = pref_code
     ) |>
@@ -285,12 +285,12 @@ kcity <- setNames(vector("list", length(years)), as.character(years))
 
 for (rcom_reference_year in years){
   x <- setNames(vector("list", 47), sprintf("%02d", 1:47))
-  boundary_source_year <- rcom_reference_year
+  boundary_year <- rcom_reference_year
 
   for (pref_code in sprintf("%02d", 1:47)) {
     x[[pref_code]] <- read_boundary(
       boundary_type = 2,
-      boundary_source_year = boundary_source_year,
+      boundary_year = boundary_year,
       rcom_reference_year = rcom_reference_year,
       pref_code = pref_code
     ) |>
@@ -345,12 +345,12 @@ city <- setNames(vector("list", length(years)), as.character(years))
 
 for (rcom_reference_year in years){
   x <- setNames(vector("list", 47), sprintf("%02d", 1:47))
-  boundary_source_year <- rcom_reference_year
+  boundary_year <- rcom_reference_year
 
   for (pref_code in sprintf("%02d", 1:47)) {
     x[[pref_code]] <- read_boundary(
       boundary_type = 3,
-      boundary_source_year = boundary_source_year,
+      boundary_year = boundary_year,
       rcom_reference_year = rcom_reference_year,
       pref_code = pref_code
     ) |>
