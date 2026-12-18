@@ -12,9 +12,9 @@
 #'   one or more of `"kanji"`, `"kana"`, and `"romaji"`. Former municipality
 #'   names are always included as `kcity_name` when the selected level
 #'   includes them.
+#' @param format Choose `"tree"` (the default) or `"table"`.
 #' @param by_land_type If `TRUE`, also group by `land_type`. Missing values
 #'   form a separate group. A `land_type` column is required in this case.
-#' @param format Choose `"table"` (the default) or `"tree"`.
 #' @param ascii If `TRUE`, use ASCII branch markers in the tree.
 #' @param max_lines The maximum number of tree lines displayed in the console.
 #'   File output and the returned character vector contain the full tree.
@@ -57,15 +57,15 @@
 #' With `format = "tree"`, invisibly returns a character vector containing
 #' one element per line of the full tree.
 #'
-#' @seealso [combine_fude()], [read_fude()], [ls_fude()], [boundary_tree()]
+#' @seealso [combine_fude()], [read_fude()], [ls_fude()], [summarise_boundary()]
 #' @export
 summarise_fude <- function(
   data,
   file = NULL,
   level = c("rcom", "kcity", "city", "pref"),
   name_style = "all",
+  format = c("tree", "table"),
   by_land_type = FALSE,
-  format = c("table", "tree"),
   ascii = FALSE,
   max_lines = Inf
 ) {

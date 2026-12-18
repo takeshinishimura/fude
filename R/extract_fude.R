@@ -2,13 +2,13 @@
 #'
 #' @description
 #' `extract_fude()` extracts a subset of Fude Polygon data returned by
-#' [read_fude()] by year, municipality, former municipality, and/or
+#' [read_fude()] by issue year, municipality, former municipality, and/or
 #' agricultural community.
 #'
 #' @param data
 #'   A Fude Polygon data object returned by [read_fude()]. `data` may be a single
 #'   data frame or a list of data frames.
-#' @param year
+#' @param issue_year
 #'   A numeric vector of issue years to extract. If `NULL`, all years are kept.
 #' @param city
 #'   A character vector of municipality names or local government codes used to
@@ -42,7 +42,7 @@
 #' @export
 extract_fude <- function(
   data,
-  year = NULL,
+  issue_year = NULL,
   city = NULL,
   kcity = "",
   rcom = ""
@@ -50,7 +50,7 @@ extract_fude <- function(
   validate_fude(data)
 
   layers <- if (is.data.frame(data)) list(data) else data
-  x <- fude_by_issue_year(lapply(layers, normalize_extract_fude_keys), year)
+  x <- fude_by_issue_year(lapply(layers, normalize_extract_fude_keys), issue_year)
 
   has_kcity_or_rcom <- any(nzchar(c(kcity, rcom), keepNA = TRUE), na.rm = TRUE)
   has_location_filter <- has_kcity_or_rcom || any(nzchar(city, keepNA = TRUE), na.rm = TRUE)

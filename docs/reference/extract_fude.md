@@ -2,13 +2,13 @@
 
 `extract_fude()` extracts a subset of Fude Polygon data returned by
 [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md)
-by year, municipality, former municipality, and/or agricultural
+by issue year, municipality, former municipality, and/or agricultural
 community.
 
 ## Usage
 
 ``` r
-extract_fude(data, year = NULL, city = NULL, kcity = "", rcom = "")
+extract_fude(data, issue_year = NULL, city = NULL, kcity = "", rcom = "")
 ```
 
 ## Arguments
@@ -19,7 +19,7 @@ extract_fude(data, year = NULL, city = NULL, kcity = "", rcom = "")
   [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md).
   `data` may be a single data frame or a list of data frames.
 
-- year:
+- issue_year:
 
   A numeric vector of issue years to extract. If `NULL`, all years are
   kept.

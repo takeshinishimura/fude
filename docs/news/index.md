@@ -6,10 +6,15 @@
   column to `rcom_reference_year`.
 - Renamed the boundary source data year argument and output column to
   `boundary_year`.
+- Renamed the `year` argument of
+  [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md),
+  [`extract_fude()`](https://takeshinishimura.github.io/fude/reference/extract_fude.md),
+  and
+  [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)
+  to `issue_year`.
 - Added
-  [`boundary_tree()`](https://takeshinishimura.github.io/fude/reference/boundary_tree.md)
-  to display the hierarchy of prefectures, municipalities, former
-  municipalities, and agricultural communities as a text tree, with
+  [`summarise_boundary()`](https://takeshinishimura.github.io/fude/reference/summarise_boundary.md)
+  to display the regional hierarchy as a table or a text tree, with
   selectable kanji, kana, and romaji labels.
 - Added
   [`summarise_fude()`](https://takeshinishimura.github.io/fude/reference/summarise_fude.md)

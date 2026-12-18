@@ -10,8 +10,8 @@ summarise_fude(
   file = NULL,
   level = c("rcom", "kcity", "city", "pref"),
   name_style = "all",
+  format = c("tree", "table"),
   by_land_type = FALSE,
-  format = c("table", "tree"),
   ascii = FALSE,
   max_lines = Inf
 )
@@ -45,14 +45,14 @@ summarise_fude(
   `"kanji"`, `"kana"`, and `"romaji"`. Former municipality names are
   always included as `kcity_name` when the selected level includes them.
 
+- format:
+
+  Choose `"tree"` (the default) or `"table"`.
+
 - by_land_type:
 
   If `TRUE`, also group by `land_type`. Missing values form a separate
   group. A `land_type` column is required in this case.
-
-- format:
-
-  Choose `"table"` (the default) or `"tree"`.
 
 - ascii:
 
@@ -115,4 +115,4 @@ year, and land type when requested.
 [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md),
 [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md),
 [`ls_fude()`](https://takeshinishimura.github.io/fude/reference/ls_fude.md),
-[`boundary_tree()`](https://takeshinishimura.github.io/fude/reference/boundary_tree.md)
+[`summarise_boundary()`](https://takeshinishimura.github.io/fude/reference/summarise_boundary.md)

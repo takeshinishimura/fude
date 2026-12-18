@@ -7,7 +7,7 @@ municipality, former municipality, and/or agricultural community.
 ## Usage
 
 ``` r
-combine_fude(data, boundary, city, kcity = "", rcom = "", year = NULL)
+combine_fude(data, boundary, city, kcity = "", rcom = "", issue_year = NULL)
 ```
 
 ## Arguments
@@ -39,11 +39,12 @@ combine_fude(data, boundary, city, kcity = "", rcom = "", year = NULL)
   A character vector of regular expression patterns used to match
   agricultural community names in Japanese.
 
-- year:
+- issue_year:
 
-  Numeric scalar or `NULL`. If supplied, keep only polygons released in
-  that year. For polygons without community keys, specify a year if
-  multiple release years match the target municipality.
+  A single numeric Fude Polygon release year or `NULL`. If supplied,
+  filter `data` to that release year before joining. Supply `issue_year`
+  when polygons without community keys match the target municipality in
+  multiple release years.
 
 ## Value
 
@@ -84,6 +85,6 @@ if (FALSE) { # interactive()
 path <- system.file("extdata", "castle.zip", package = "fude")
 d <- read_fude(path)
 b <- get_boundary(d)
-db <- combine_fude(d, b, "\u677e\u5c71\u5e02", "\u57ce\u6771", year = 2022)
+db <- combine_fude(d, b, "\u677e\u5c71\u5e02", "\u57ce\u6771", issue_year = 2022)
 }
 ```

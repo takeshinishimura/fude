@@ -7,7 +7,7 @@
 read_fude(
   path = NULL,
   pref = NULL,
-  year = NULL,
+  issue_year = NULL,
   rcom_reference_year = NULL,
   crs = NULL,
   supplementary = FALSE,
@@ -17,13 +17,13 @@ read_fude(
 \arguments{
 \item{path}{Path to a ZIP file containing one or more supported spatial files. If \code{NULL},
 the file is downloaded automatically from the MAFF website using \code{pref},
-\code{year}, and \code{rcom_reference_year}.}
+\code{issue_year}, and \code{rcom_reference_year}.}
 
 \item{pref}{Prefecture name or prefecture code used when downloading data. Ignored if
 \code{path} is supplied.}
 
-\item{year}{The Fude Polygon data year used in the download file name.
-Defaults to 2026 when downloading.}
+\item{issue_year}{The Fude Polygon release year used in the download file name. Defaults to
+2026 when downloading. Ignored if \code{path} is supplied.}
 
 \item{rcom_reference_year}{The agricultural community reference year used in the download file name
 and to fill missing reference years in local files. Defaults to 2025 for
@@ -44,7 +44,7 @@ A named list of \code{\link[sf:sf]{sf::sf()}} objects with \code{issue_year} and
 \code{read_fude()} reads MAFF Fude Polygon data from a ZIP file and returns the
 layers as a named list of \code{\link[sf:sf]{sf::sf()}} objects. If \code{path} is not supplied, the
 function downloads the ZIP file for the specified prefecture and year using
-\code{pref}, \code{year}, and \code{rcom_reference_year}.
+\code{pref}, \code{issue_year}, and \code{rcom_reference_year}.
 
 The ZIP archive may contain one or more supported spatial files in GeoJSON
 (\code{.json} or \code{.geojson}) or FlatGeobuf (\code{.fgb}) format. The function also

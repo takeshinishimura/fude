@@ -4,13 +4,13 @@
 \alias{extract_fude}
 \title{Extract a subset of Fude Polygon data}
 \usage{
-extract_fude(data, year = NULL, city = NULL, kcity = "", rcom = "")
+extract_fude(data, issue_year = NULL, city = NULL, kcity = "", rcom = "")
 }
 \arguments{
 \item{data}{A Fude Polygon data object returned by \code{\link[=read_fude]{read_fude()}}. \code{data} may be a single
 data frame or a list of data frames.}
 
-\item{year}{A numeric vector of issue years to extract. If \code{NULL}, all years are kept.}
+\item{issue_year}{A numeric vector of issue years to extract. If \code{NULL}, all years are kept.}
 
 \item{city}{A character vector of municipality names or local government codes used to
 identify target municipalities. If \code{NULL}, all municipalities are kept.}
@@ -27,7 +27,7 @@ object for spatial input.
 }
 \description{
 \code{extract_fude()} extracts a subset of Fude Polygon data returned by
-\code{\link[=read_fude]{read_fude()}} by year, municipality, former municipality, and/or
+\code{\link[=read_fude]{read_fude()}} by issue year, municipality, former municipality, and/or
 agricultural community.
 }
 \details{

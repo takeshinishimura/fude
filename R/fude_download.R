@@ -1,44 +1,44 @@
 resolve_fude_release <- function(
-  year,
+  issue_year,
   rcom_reference_year
 ) {
-  default_year <- 2026L
+  default_issue_year <- 2026L
   default_rcom_reference_year <- 2025L
 
-  if (is.null(year)) {
-    year <- default_year
+  if (is.null(issue_year)) {
+    issue_year <- default_issue_year
   }
-  if (length(year) != 1L || is.na(year) || !grepl("^[0-9]{4}$", year)) {
-    stop("`year` must be a single four-digit year.", call. = FALSE)
+  if (length(issue_year) != 1L || is.na(issue_year) || !grepl("^[0-9]{4}$", issue_year)) {
+    stop("`issue_year` must be a single four-digit year.", call. = FALSE)
   }
-  year <- as.integer(year)
+  issue_year <- as.integer(issue_year)
 
   if (is.null(rcom_reference_year)) {
-    if (year != default_year) {
-      stop("Specify `rcom_reference_year` when downloading the ", year, " release.", call. = FALSE)
+    if (issue_year != default_issue_year) {
+      stop("Specify `rcom_reference_year` when downloading the ", issue_year, " release.", call. = FALSE)
     }
     rcom_reference_year <- default_rcom_reference_year
   }
 
-  list(year = year, rcom_reference_year = rcom_reference_year)
+  list(issue_year = issue_year, rcom_reference_year = rcom_reference_year)
 }
 
 get_fude <- function(
   pref_code,
-  year,
+  issue_year,
   rcom_reference_year,
   quiet,
   cache_dir = getwd(),
   download = utils::download.file
 ) {
-  split <- !(year %in% c(2024L, 2025L))
+  split <- !(issue_year %in% c(2024L, 2025L))
   base_url <- if (split) {
     "https://www.maff.go.jp/j/tokei/census/shuraku_data"
   } else {
     "https://www.machimura.maff.go.jp/shurakudata"
   }
 
-  archive_name <- sprintf("MB0001_%s_%s_%02d.zip", year, rcom_reference_year, as.integer(pref_code))
+  archive_name <- sprintf("MB0001_%s_%s_%02d.zip", issue_year, rcom_reference_year, as.integer(pref_code))
   url <- paste(base_url, rcom_reference_year, "mb", archive_name, sep = "/")
   archive <- file.path(cache_dir, archive_name)
 

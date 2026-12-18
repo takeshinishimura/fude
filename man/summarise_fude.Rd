@@ -9,8 +9,8 @@ summarise_fude(
   file = NULL,
   level = c("rcom", "kcity", "city", "pref"),
   name_style = "all",
+  format = c("tree", "table"),
   by_land_type = FALSE,
-  format = c("table", "tree"),
   ascii = FALSE,
   max_lines = Inf
 )
@@ -32,10 +32,10 @@ one or more of \code{"kanji"}, \code{"kana"}, and \code{"romaji"}. Former munici
 names are always included as \code{kcity_name} when the selected level
 includes them.}
 
+\item{format}{Choose \code{"tree"} (the default) or \code{"table"}.}
+
 \item{by_land_type}{If \code{TRUE}, also group by \code{land_type}. Missing values
 form a separate group. A \code{land_type} column is required in this case.}
-
-\item{format}{Choose \code{"table"} (the default) or \code{"tree"}.}
 
 \item{ascii}{If \code{TRUE}, use ASCII branch markers in the tree.}
 
@@ -84,5 +84,5 @@ trees are shown for each combination of issue year, reference year, and
 land type when requested.
 }
 \seealso{
-\code{\link[=combine_fude]{combine_fude()}}, \code{\link[=read_fude]{read_fude()}}, \code{\link[=ls_fude]{ls_fude()}}, \code{\link[=boundary_tree]{boundary_tree()}}
+\code{\link[=combine_fude]{combine_fude()}}, \code{\link[=read_fude]{read_fude()}}, \code{\link[=ls_fude]{ls_fude()}}, \code{\link[=summarise_boundary]{summarise_boundary()}}
 }

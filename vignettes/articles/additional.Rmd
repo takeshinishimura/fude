@@ -103,7 +103,7 @@ ggplot() +
 # Possible values for `rcom` in `combine_fude()` and `extract_boundary()`
 
 ```{r rcom_in_data, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150}
-boundary_tree(b, max_lines = 20)
+summarise_boundary(b, format = "tree", max_lines = 20)
 
 ggplot(data = b[[1]] |> filter(grepl("松山", kcity_name))) + 
   geom_sf(fill = NA) +

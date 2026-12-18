@@ -11,8 +11,9 @@ test_that("extract_fude() works", {
     }
   )
 
-  expect_match(unique(extract_fude(d, year = 2022)$local_government_cd)[1], "261025")
-  expect_match(unique(extract_fude(d, year = 2021)$local_government_cd), "261033")
+  expect_match(unique(extract_fude(d, issue_year = 2022)$local_government_cd)[1], "261025")
+  expect_match(unique(extract_fude(d, issue_year = 2021)$local_government_cd), "261033")
+  expect_error(extract_fude(d, year = 2022), "unused argument")
 })
 
 test_that("extract_fude() finds a community added in the 2025 reference data", {

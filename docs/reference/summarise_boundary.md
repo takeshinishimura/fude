@@ -1,16 +1,16 @@
-# Format agricultural community boundaries as a text tree
+# Summarise agricultural community boundaries by region
 
-`boundary_tree()` displays prefectures, municipalities, former
-municipalities, and agricultural communities as a tree that can be
-printed or saved as text.
+`summarise_boundary()` summarises prefectures, municipalities, former
+municipalities, and agricultural communities in a table or text tree.
 
 ## Usage
 
 ``` r
-boundary_tree(
+summarise_boundary(
   boundary,
   file = NULL,
   name_style = "all",
+  format = c("tree", "table"),
   show_year = TRUE,
   show_key = TRUE,
   show_count = TRUE,
@@ -34,7 +34,7 @@ boundary_tree(
 
 - file:
 
-  A file path for UTF-8 text output. If `NULL`, display the tree in the
+  For tree output, a file path for UTF-8 text. If `NULL`, print to the
   console. An existing file at the specified path is overwritten.
 
 - name_style:
@@ -43,21 +43,25 @@ boundary_tree(
   `"kanji"`, `"kana"`, and `"romaji"`. Former municipality names use
   `kcity_name` for every style.
 
+- format:
+
+  Choose `"tree"` (the default) or `"table"`.
+
 - show_year:
 
-  Logical. If `TRUE`, show the agricultural community reference year
+  In the tree, show the agricultural community reference year
   (`rcom_reference_year`) and boundary dataset year (`boundary_year`) in
   the heading. List all known dataset years when more than one is
   present. Use `unknown` when a year is unavailable.
 
 - show_key:
 
-  Logical. If `TRUE`, show available region codes after names.
+  In the tree, show available region codes after names.
 
 - show_count:
 
-  Logical. If `TRUE`, append `/ ...` to region labels with child nodes.
-  The count includes the distinct nodes displayed immediately below that
+  In the tree, append `/ ...` to region labels with child nodes. The
+  count includes the distinct nodes displayed immediately below that
   label.
 
 - ascii:
@@ -73,7 +77,17 @@ boundary_tree(
 
 ## Value
 
-Invisibly returns a character vector containing one element per line.
+With `format = "table"`, a tibble with one row per region, agricultural
+community reference year (`rcom_reference_year`), and boundary dataset
+year (`boundary_year`). The first two columns are `key`, the regional
+code, and `level`, the regional level (`pref`, `city`, `kcity`, or
+`rcom`). The `name`, `kana`, and `romaji` columns give the selected
+names, with former municipality names in `name`. `n_children` counts
+distinct regions at the next displayed level. Missing names, codes, and
+years are reported as `NA`. Both year columns are character vectors.
+
+With `format = "tree"`, invisibly returns a character vector containing
+one element per line of the full tree.
 
 ## Details
 
@@ -88,6 +102,12 @@ single prefecture code in the same tree is grouped with that prefecture.
 Boundaries spanning multiple reference years are shown as separate trees
 with the reference year in each heading.
 
+## See also
+
+[`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md),
+[`extract_boundary()`](https://takeshinishimura.github.io/fude/reference/extract_boundary.md),
+[`summarise_fude()`](https://takeshinishimura.github.io/fude/reference/summarise_fude.md)
+
 ## Examples
 
 ``` r
@@ -101,28 +121,23 @@ b <- data.frame(
   rcom_reference_year = 2025L,
   boundary_year = 2025L
 )
-boundary_tree(b, show_count = TRUE)
-#> Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)
-#> └─ 愛媛県 [38] / 1
-#>     └─ 松山市 [38201] / 1
-#>         └─ 興居島村 [3820102] / 2
-#>             ├─ 御手洗 Mitarai [3820102001]
-#>             └─ 泊 Tomari [3820102002]
-boundary_tree(b, name_style = "kanji")
-#> Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)
-#> └─ 愛媛県 [38] / 1
-#>     └─ 松山市 [38201] / 1
-#>         └─ 興居島村 [3820102] / 2
-#>             ├─ 御手洗 [3820102001]
-#>             └─ 泊 [3820102002]
-boundary_tree(b, max_lines = 4)
+summarise_boundary(b, format = "table")
+#> # A tibble: 5 × 8
+#>   key      level name  kana  romaji rcom_reference_year boundary_year n_children
+#>   <chr>    <chr> <chr> <chr> <chr>  <chr>               <chr>              <int>
+#> 1 38       pref  愛媛県…… NA    NA     2025                2025                   1
+#> 2 38201    city  松山市…… NA    NA     2025                2025                   1
+#> 3 3820102  kcity 興居島村… NA    NA     2025                2025                   2
+#> 4 3820102… rcom  御手洗…… NA    Mitar… 2025                2025                   0
+#> 5 3820102… rcom  泊    NA    Tomari 2025                2025                   0
+summarise_boundary(b, format = "tree", name_style = "kanji", max_lines = 4)
 #> Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)
 #> └─ 愛媛県 [38] / 1
 #>     └─ 松山市 [38201] / 1
 #>         └─ 興居島村 [3820102] / 2
 #> ... (2 lines omitted)
-boundary_tree(b["pref_name"], show_year = FALSE)
+summarise_boundary(b["pref_name"], format = "tree", show_year = FALSE)
 #> Agricultural community boundaries
 #> └─ 愛媛県
-boundary_tree(b, file = tempfile(fileext = ".txt"))
+summarise_boundary(b, format = "tree", file = tempfile(fileext = ".txt"))
 ```

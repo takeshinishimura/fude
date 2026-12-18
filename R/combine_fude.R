@@ -19,10 +19,10 @@
 #' @param rcom
 #'   A character vector of regular expression patterns used to match agricultural
 #'   community names in Japanese.
-#' @param year
-#'   Numeric scalar or `NULL`. If supplied, keep only polygons released in that
-#'   year. For polygons without community keys, specify a year if multiple
-#'   release years match the target municipality.
+#' @param issue_year
+#'   A single numeric Fude Polygon release year or `NULL`. If supplied, filter
+#'   `data` to that release year before joining. Supply `issue_year` when polygons
+#'   without community keys match the target municipality in multiple release years.
 #'
 #' @details
 #' Polygons with agricultural community keys are matched to the selected
@@ -53,7 +53,7 @@
 #' path <- system.file("extdata", "castle.zip", package = "fude")
 #' d <- read_fude(path)
 #' b <- get_boundary(d)
-#' db <- combine_fude(d, b, "\u677e\u5c71\u5e02", "\u57ce\u6771", year = 2022)
+#' db <- combine_fude(d, b, "\u677e\u5c71\u5e02", "\u57ce\u6771", issue_year = 2022)
 #'
 #' @export
 combine_fude <- function(
@@ -62,17 +62,22 @@ combine_fude <- function(
   city,
   kcity = "",
   rcom = "",
-  year = NULL
+  issue_year = NULL
 ) {
   validate_fude(data)
 
-  if (!is.null(year) && (!is.numeric(year) || length(year) != 1L || !is.finite(year))) {
-    stop("`year` must be a single issue year or NULL.", call. = FALSE)
+  if (!is.null(issue_year) &&
+      (!is.numeric(issue_year) || length(issue_year) != 1L || !is.finite(issue_year))) {
+    stop("`issue_year` must be a single issue year or NULL.", call. = FALSE)
   }
 
-  x <- fude_by_issue_year(data, year)
+  x <- fude_by_issue_year(data, issue_year)
   if (nrow(x) == 0L) {
-    msg <- if (is.null(year)) "No Fude polygons found." else paste("No Fude polygons found for issue year", year)
+    msg <- if (is.null(issue_year)) {
+      "No Fude polygons found."
+    } else {
+      paste("No Fude polygons found for issue year", issue_year)
+    }
     stop(msg, call. = FALSE)
   }
 
@@ -133,8 +138,8 @@ combine_fude <- function(
     target_lg <- modulus11(target_key)
     legacy <- x[!has_key & x$local_government_cd %in% target_lg, , drop = FALSE]
 
-    if (is.null(year) && length(unique(legacy$issue_year)) > 1L) {
-      stop("Specify `year` because polygons without community keys match multiple issue years.", call. = FALSE)
+    if (is.null(issue_year) && length(unique(legacy$issue_year)) > 1L) {
+      stop("Specify `issue_year` because polygons without community keys match multiple issue years.", call. = FALSE)
     }
 
     if (nrow(legacy) > 0L) {

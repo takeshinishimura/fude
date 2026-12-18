@@ -4,7 +4,7 @@
 \alias{combine_fude}
 \title{Combine Fude Polygon data with agricultural community boundary data}
 \usage{
-combine_fude(data, boundary, city, kcity = "", rcom = "", year = NULL)
+combine_fude(data, boundary, city, kcity = "", rcom = "", issue_year = NULL)
 }
 \arguments{
 \item{data}{A Fude Polygon data object returned by \code{\link[=read_fude]{read_fude()}}.}
@@ -21,9 +21,9 @@ municipality names in Japanese.}
 \item{rcom}{A character vector of regular expression patterns used to match agricultural
 community names in Japanese.}
 
-\item{year}{Numeric scalar or \code{NULL}. If supplied, keep only polygons released in that
-year. For polygons without community keys, specify a year if multiple
-release years match the target municipality.}
+\item{issue_year}{A single numeric Fude Polygon release year or \code{NULL}. If supplied, filter
+\code{data} to that release year before joining. Supply \code{issue_year} when polygons
+without community keys match the target municipality in multiple release years.}
 }
 \value{
 A named list of \code{\link[sf:sf]{sf::sf()}} objects.
@@ -58,7 +58,7 @@ latitude in degrees. For split parcels, the recalculated \code{point_lng} and
 path <- system.file("extdata", "castle.zip", package = "fude")
 d <- read_fude(path)
 b <- get_boundary(d)
-db <- combine_fude(d, b, "\u677e\u5c71\u5e02", "\u57ce\u6771", year = 2022)
+db <- combine_fude(d, b, "\u677e\u5c71\u5e02", "\u57ce\u6771", issue_year = 2022)
 \dontshow{\}) # examplesIf}
 }
 \seealso{

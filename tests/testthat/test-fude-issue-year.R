@@ -7,8 +7,8 @@ test_that("legacy ZIP members provide the issue year for each layer", {
     c("2021_382019" = 2021L, "2022_382019" = 2022L, "2022_382078" = 2022L)
   )
   expect_identical(ls_fude(d)$issue_year, c(2021L, 2022L, 2022L))
-  expect_equal(nrow(extract_fude(d, year = 2022L)), 2L)
-  expect_equal(nrow(extract_fude(d, year = 2026L)), 0L)
+  expect_equal(nrow(extract_fude(d, issue_year = 2022L)), 2L)
+  expect_equal(nrow(extract_fude(d, issue_year = 2026L)), 0L)
 })
 
 test_that("saved named layers recover missing years without overwriting recorded years", {
@@ -19,8 +19,8 @@ test_that("saved named layers recover missing years without overwriting recorded
   )
   d <- list("2022_382019" = x)
 
-  expect_identical(extract_fude(d, year = 2022L)$polygon_uuid, "inferred")
-  expect_identical(extract_fude(d, year = 2021L)$polygon_uuid, "recorded")
+  expect_identical(extract_fude(d, issue_year = 2022L)$polygon_uuid, "inferred")
+  expect_identical(extract_fude(d, issue_year = 2021L)$polygon_uuid, "recorded")
   summary <- ls_fude(d)
   expect_identical(summary$issue_year, c(2021L, NA_integer_))
   expect_identical(summary$local_government_cd, rep(NA_character_, 2L))
@@ -57,7 +57,7 @@ test_that("renamed ZIPs recover the years of individual FlatGeobuf members", {
   expect_identical(data$mb0001_2024_2020_38$issue_year, 2024L)
   expect_identical(data$mb0001_2024_2020_38$rcom_reference_year, 2020L)
   selected <- extract_fude(
-    data, year = 2026L, city = "\u718a\u8c37\u5e02", rcom = "^\u6c60\u4e0a\u9ad8\u6839$"
+    data, issue_year = 2026L, city = "\u718a\u8c37\u5e02", rcom = "^\u6c60\u4e0a\u9ad8\u6839$"
   )
   expect_identical(selected$key, "1120218001")
 
@@ -135,7 +135,7 @@ test_that("combine_fude() applies issue years and keeps both types of polygons",
   prior$polygon_uuid <- "prior"
   city <- "382078"
 
-  result <- suppressMessages(combine_fude(list(prior, keyed, old), list(b), city, year = 2022L))
+  result <- suppressMessages(combine_fude(list(prior, keyed, old), list(b), city, issue_year = 2022L))
   expect_setequal(result$fude$polygon_uuid, c("legacy", "keyed"))
   expect_identical(result$fude$issue_year, c(2022L, 2022L))
   expect_identical(result$fude_split$polygon_uuid, "legacy")
@@ -148,12 +148,24 @@ test_that("combine_fude() applies issue years and keeps both types of polygons",
   expect_equal(result$fude_split$point_lng, unname(lonlat[1L, "X"]))
   expect_equal(result$fude_split$point_lat, unname(lonlat[1L, "Y"]))
 
-  expect_error(combine_fude(old, list(b), city, year = 2021L), "issue year 2021")
-  expect_error(combine_fude(keyed, list(b), city, year = 2021L), "issue year 2021")
+  expect_error(combine_fude(old, list(b), city, issue_year = 2021L), "issue year 2021")
+  expect_error(combine_fude(keyed, list(b), city, issue_year = 2021L), "issue year 2021")
+  expect_error(combine_fude(keyed, list(b), city, year = 2022L), "unused argument")
+  expect_error(
+    combine_fude(keyed, list(b), city, issue_year = c(2021L, 2022L)),
+    "`issue_year` must be a single issue year"
+  )
+
+  prior_legacy <- old
+  prior_legacy$issue_year <- 2021L
+  expect_error(
+    suppressMessages(combine_fude(list(old, prior_legacy), list(b), city)),
+    "Specify `issue_year`.*multiple issue years"
+  )
 
   outside <- old
   sf::st_geometry(outside) <- square(5, 6)
-  empty <- suppressMessages(combine_fude(outside, list(b), city, year = 2022L))
+  empty <- suppressMessages(combine_fude(outside, list(b), city, issue_year = 2022L))
   expect_equal(nrow(empty$fude), 0L)
   expect_equal(nrow(empty$fude_split), 0L)
 })

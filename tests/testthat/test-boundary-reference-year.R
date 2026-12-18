@@ -83,7 +83,7 @@ test_that("extract_boundary() and combine_fude() find new communities", {
   )
 
   extracted <- suppressMessages(extract_boundary(b, city = city, rcom = rcom))
-  combined <- suppressMessages(combine_fude(d, list(b), city, rcom = rcom, year = 2026L))
+  combined <- suppressMessages(combine_fude(d, list(b), city, rcom = rcom, issue_year = 2026L))
 
   expect_identical(extracted$key, b$key)
   expect_identical(extracted$rcom_reference_year, 2025L)

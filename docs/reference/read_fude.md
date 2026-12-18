@@ -4,7 +4,7 @@
 the layers as a named list of
 [`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html) objects.
 If `path` is not supplied, the function downloads the ZIP file for the
-specified prefecture and year using `pref`, `year`, and
+specified prefecture and year using `pref`, `issue_year`, and
 `rcom_reference_year`.
 
 The ZIP archive may contain one or more supported spatial files in
@@ -18,7 +18,7 @@ original file names are preserved.
 read_fude(
   path = NULL,
   pref = NULL,
-  year = NULL,
+  issue_year = NULL,
   rcom_reference_year = NULL,
   crs = NULL,
   supplementary = FALSE,
@@ -32,17 +32,17 @@ read_fude(
 
   Path to a ZIP file containing one or more supported spatial files. If
   `NULL`, the file is downloaded automatically from the MAFF website
-  using `pref`, `year`, and `rcom_reference_year`.
+  using `pref`, `issue_year`, and `rcom_reference_year`.
 
 - pref:
 
   Prefecture name or prefecture code used when downloading data. Ignored
   if `path` is supplied.
 
-- year:
+- issue_year:
 
-  The Fude Polygon data year used in the download file name. Defaults to
-  2026 when downloading.
+  The Fude Polygon release year used in the download file name. Defaults
+  to 2026 when downloading. Ignored if `path` is supplied.
 
 - rcom_reference_year:
 
@@ -87,7 +87,7 @@ information, the function warns and applies the same precedence.
 path <- system.file("extdata", "castle.zip", package = "fude")
 d <- read_fude(path)
 #> Reading layer `2021_382019' from data source 
-#>   `/private/var/folders/34/cc5j3spj0xs23b_r3j27pcr00000gn/T/Rtmp4s0iK5/file1774e783111cd/castle/2021_382019.json' 
+#>   `/private/var/folders/34/cc5j3spj0xs23b_r3j27pcr00000gn/T/RtmpYF9OhQ/file170033c0bebd4/castle/2021_382019.json' 
 #>   using driver `GeoJSON'
 #> Simple feature collection with 1 feature and 7 fields
 #> Geometry type: POLYGON
@@ -95,7 +95,7 @@ d <- read_fude(path)
 #> Bounding box:  xmin: 132.7653 ymin: 33.84506 xmax: 132.7662 ymax: 33.84575
 #> Geodetic CRS:  WGS 84
 #> Reading layer `2022_382019' from data source 
-#>   `/private/var/folders/34/cc5j3spj0xs23b_r3j27pcr00000gn/T/Rtmp4s0iK5/file1774e783111cd/castle/2022_382019.json' 
+#>   `/private/var/folders/34/cc5j3spj0xs23b_r3j27pcr00000gn/T/RtmpYF9OhQ/file170033c0bebd4/castle/2022_382019.json' 
 #>   using driver `GeoJSON'
 #> Simple feature collection with 1 feature and 7 fields
 #> Geometry type: POLYGON
@@ -103,7 +103,7 @@ d <- read_fude(path)
 #> Bounding box:  xmin: 132.7653 ymin: 33.84506 xmax: 132.7662 ymax: 33.84575
 #> Geodetic CRS:  WGS 84
 #> Reading layer `2022_382078' from data source 
-#>   `/private/var/folders/34/cc5j3spj0xs23b_r3j27pcr00000gn/T/Rtmp4s0iK5/file1774e783111cd/castle/2022_382078.json' 
+#>   `/private/var/folders/34/cc5j3spj0xs23b_r3j27pcr00000gn/T/RtmpYF9OhQ/file170033c0bebd4/castle/2022_382078.json' 
 #>   using driver `GeoJSON'
 #> Simple feature collection with 1 feature and 7 fields
 #> Geometry type: POLYGON

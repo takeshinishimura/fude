@@ -45,8 +45,8 @@
 <span>  file <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rcom"</span>, <span class="st">"kcity"</span>, <span class="st">"city"</span>, <span class="st">"pref"</span><span class="op">)</span>,</span>
 <span>  name_style <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tree"</span>, <span class="st">"table"</span><span class="op">)</span>,</span>
 <span>  by_land_type <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"table"</span>, <span class="st">"tree"</span><span class="op">)</span>,</span>
 <span>  ascii <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  max_lines <span class="op">=</span> <span class="cn">Inf</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -80,13 +80,13 @@ names are always included as <code>kcity_name</code> when the selected level
 includes them.</p></dd>
 
 
+<dt id="arg-format">format<a class="anchor" aria-label="anchor" href="#arg-format"></a></dt>
+<dd><p>Choose <code>"tree"</code> (the default) or <code>"table"</code>.</p></dd>
+
+
 <dt id="arg-by-land-type">by_land_type<a class="anchor" aria-label="anchor" href="#arg-by-land-type"></a></dt>
 <dd><p>If <code>TRUE</code>, also group by <code>land_type</code>. Missing values
 form a separate group. A <code>land_type</code> column is required in this case.</p></dd>
-
-
-<dt id="arg-format">format<a class="anchor" aria-label="anchor" href="#arg-format"></a></dt>
-<dd><p>Choose <code>"table"</code> (the default) or <code>"tree"</code>.</p></dd>
 
 
 <dt id="arg-ascii">ascii<a class="anchor" aria-label="anchor" href="#arg-ascii"></a></dt>
@@ -137,7 +137,7 @@ land type when requested.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="combine_fude.html">combine_fude()</a></code>, <code><a href="read_fude.html">read_fude()</a></code>, <code><a href="ls_fude.html">ls_fude()</a></code>, <code><a href="boundary_tree.html">boundary_tree()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="combine_fude.html">combine_fude()</a></code>, <code><a href="read_fude.html">read_fude()</a></code>, <code><a href="ls_fude.html">ls_fude()</a></code>, <code><a href="summarise_boundary.html">summarise_boundary()</a></code></p></div>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -132,14 +132,14 @@ warn_fude_year_conflict <- function(
 
 fude_by_issue_year <- function(
   data,
-  year
+  issue_year
 ) {
   layers <- normalize_fude_layers(data)
 
-  if (!is.null(year)) {
+  if (!is.null(issue_year)) {
     layers <- lapply(
       layers,
-      \(d) d[!is.na(d$issue_year) & d$issue_year %in% year, , drop = FALSE]
+      \(d) d[!is.na(d$issue_year) & d$issue_year %in% issue_year, , drop = FALSE]
     )
     matching <- vapply(layers, nrow, integer(1)) > 0L
     layers <- if (any(matching)) layers[matching] else layers[1L]

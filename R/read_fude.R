@@ -4,7 +4,7 @@
 #' `read_fude()` reads MAFF Fude Polygon data from a ZIP file and returns the
 #' layers as a named list of [sf::sf()] objects. If `path` is not supplied, the
 #' function downloads the ZIP file for the specified prefecture and year using
-#' `pref`, `year`, and `rcom_reference_year`.
+#' `pref`, `issue_year`, and `rcom_reference_year`.
 #'
 #' The ZIP archive may contain one or more supported spatial files in GeoJSON
 #' (`.json` or `.geojson`) or FlatGeobuf (`.fgb`) format. The function also
@@ -14,13 +14,13 @@
 #' @param path
 #'   Path to a ZIP file containing one or more supported spatial files. If `NULL`,
 #'   the file is downloaded automatically from the MAFF website using `pref`,
-#'   `year`, and `rcom_reference_year`.
+#'   `issue_year`, and `rcom_reference_year`.
 #' @param pref
 #'   Prefecture name or prefecture code used when downloading data. Ignored if
 #'   `path` is supplied.
-#' @param year
-#'   The Fude Polygon data year used in the download file name.
-#'   Defaults to 2026 when downloading.
+#' @param issue_year
+#'   The Fude Polygon release year used in the download file name. Defaults to
+#'   2026 when downloading. Ignored if `path` is supplied.
 #' @param rcom_reference_year
 #'   The agricultural community reference year used in the download file name
 #'   and to fill missing reference years in local files. Defaults to 2025 for
@@ -54,7 +54,7 @@
 read_fude <- function(
   path = NULL,
   pref = NULL,
-  year = NULL,
+  issue_year = NULL,
   rcom_reference_year = NULL,
   crs = NULL,
   supplementary = FALSE,
@@ -81,8 +81,8 @@ read_fude <- function(
       stop("Invalid `pref`.", call. = FALSE)
     }
 
-    release <- resolve_fude_release(year, rcom_reference_year)
-    path <- get_fude(pref_code, release$year, release$rcom_reference_year, quiet)
+    release <- resolve_fude_release(issue_year, rcom_reference_year)
+    path <- get_fude(pref_code, release$issue_year, release$rcom_reference_year, quiet)
   }
 
   if (!grepl("\\.zip$|\\.001$", path, ignore.case = TRUE)) {

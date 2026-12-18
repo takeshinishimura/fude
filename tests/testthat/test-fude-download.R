@@ -10,10 +10,11 @@ with_fude_download_cache <- function(code) {
 }
 
 test_that("automatic downloads resolve the default release and reference year", {
-  expect_identical(resolve_fude_release(NULL, NULL), list(year = 2026L, rcom_reference_year = 2025L))
-  expect_identical(resolve_fude_release(2026, NULL), list(year = 2026L, rcom_reference_year = 2025L))
+  default_release <- list(issue_year = 2026L, rcom_reference_year = 2025L)
+  expect_identical(resolve_fude_release(NULL, NULL), default_release)
+  expect_identical(resolve_fude_release(2026, NULL), default_release)
   expect_error(resolve_fude_release(2025, NULL), "Specify.*rcom_reference_year")
-  expect_error(resolve_fude_release(c(2025, 2026), NULL), "four-digit year")
+  expect_error(resolve_fude_release(c(2025, 2026), NULL), "`issue_year`.*four-digit year")
 
   with_fude_download_cache(function(cache, bytes, parts) {
     old_wd <- setwd(cache)
@@ -22,6 +23,12 @@ test_that("automatic downloads resolve the default release and reference year", 
 
     d <- read_fude(pref = "38", quiet = TRUE)
     expect_true(all(vapply(d, \(layer) all(layer$rcom_reference_year == 2025L), logical(1))))
+
+    writeBin(bytes, "MB0001_2025_2020_38.zip")
+    explicit <- read_fude(pref = "38", issue_year = 2025, rcom_reference_year = 2020, quiet = TRUE)
+    expect_true(all(vapply(explicit, \(layer) all(layer$rcom_reference_year == 2020L), logical(1))))
+
+    expect_error(read_fude(pref = "38", year = 2025, quiet = TRUE), "unused argument")
   })
 })
 

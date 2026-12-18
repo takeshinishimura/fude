@@ -4,8 +4,6 @@
 
 - [`bind_fude()`](https://takeshinishimura.github.io/fude/reference/bind_fude.md)
   : Bind multiple Fude Polygon data objects
-- [`boundary_tree()`](https://takeshinishimura.github.io/fude/reference/boundary_tree.md)
-  : Format agricultural community boundaries as a text tree
 - [`cite_fude()`](https://takeshinishimura.github.io/fude/reference/cite_fude.md)
   : Generate citation text for Fude Polygon and related data
 - [`city_id_table`](https://takeshinishimura.github.io/fude/reference/city_id_table.md)
@@ -44,5 +42,7 @@
   : Rename Fude Polygon data
 - [`shiny_fude()`](https://takeshinishimura.github.io/fude/reference/shiny_fude.md)
   : Prepare a Shiny Leaflet viewer for Fude Polygon data
+- [`summarise_boundary()`](https://takeshinishimura.github.io/fude/reference/summarise_boundary.md)
+  : Summarise agricultural community boundaries by region
 - [`summarise_fude()`](https://takeshinishimura.github.io/fude/reference/summarise_fude.md)
   : Summarise Fude polygons by region

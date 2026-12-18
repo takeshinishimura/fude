@@ -70,7 +70,7 @@ library(fude)
 The example below downloads the 2026 Fude Polygon release for Ehime Prefecture using the 2025 agricultural community reference year. These are also the default years for automatic downloads.
 
 ```{r, echo = TRUE, eval = FALSE}
-d <- read_fude(pref = "愛媛県", year = 2026, rcom_reference_year = 2025)
+d <- read_fude(pref = "愛媛県", issue_year = 2026, rcom_reference_year = 2025)
 ```
 
 ```{r read-local-parcels, echo = FALSE, eval = has_parcels}
@@ -131,7 +131,8 @@ library(ggplot2)
 
 map_data <- combine_fude(d, b, city = "松山市", rcom = "由良|北浦|鷲ケ巣|門田|馬磯|泊|御手洗|船越")
 
-boundary_tree(map_data$fude)
+summarise_boundary(map_data$fude)
+summarise_boundary(map_data$fude, name_style = "kana", format = "table")
 ```
 
 ```{r gogoshima, eval = build_parcel_map, message = FALSE, dpi = 150}
@@ -149,7 +150,7 @@ ggplot(map_data$fude) +
 
 ```{r}
 summarise_fude(map_data, name_style = "romaji")
-summarise_fude(map_data, name_style = "kanji", format = "tree")
+summarise_fude(map_data, name_style = "kanji", format = "table")
 ```
 
 ### Explore the map interactively

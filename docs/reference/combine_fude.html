@@ -46,7 +46,7 @@ municipality, former municipality, and/or agricultural community.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">combine_fude</span><span class="op">(</span><span class="va">data</span>, <span class="va">boundary</span>, <span class="va">city</span>, kcity <span class="op">=</span> <span class="st">""</span>, rcom <span class="op">=</span> <span class="st">""</span>, year <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">combine_fude</span><span class="op">(</span><span class="va">data</span>, <span class="va">boundary</span>, <span class="va">city</span>, kcity <span class="op">=</span> <span class="st">""</span>, rcom <span class="op">=</span> <span class="st">""</span>, issue_year <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -77,10 +77,10 @@ municipality names in Japanese.</p></dd>
 community names in Japanese.</p></dd>
 
 
-<dt id="arg-year">year<a class="anchor" aria-label="anchor" href="#arg-year"></a></dt>
-<dd><p>Numeric scalar or <code>NULL</code>. If supplied, keep only polygons released in that
-year. For polygons without community keys, specify a year if multiple
-release years match the target municipality.</p></dd>
+<dt id="arg-issue-year">issue_year<a class="anchor" aria-label="anchor" href="#arg-issue-year"></a></dt>
+<dd><p>A single numeric Fude Polygon release year or <code>NULL</code>. If supplied, filter
+<code>data</code> to that release year before joining. Supply <code>issue_year</code> when polygons
+without community keys match the target municipality in multiple release years.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -117,7 +117,7 @@ latitude in degrees. For split parcels, the recalculated <code>point_lng</code> 
 <span class="r-in"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"castle.zip"</span>, package <span class="op">=</span> <span class="st">"fude"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="read_fude.html">read_fude</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_boundary.html">get_boundary</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu">combine_fude</span><span class="op">(</span><span class="va">d</span>, <span class="va">b</span>, <span class="st">"\u677e\u5c71\u5e02"</span>, <span class="st">"\u57ce\u6771"</span>, year <span class="op">=</span> <span class="fl">2022</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu">combine_fude</span><span class="op">(</span><span class="va">d</span>, <span class="va">b</span>, <span class="st">"\u677e\u5c71\u5e02"</span>, <span class="st">"\u57ce\u6771"</span>, issue_year <span class="op">=</span> <span class="fl">2022</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
     </div>

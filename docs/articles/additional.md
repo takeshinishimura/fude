@@ -138,7 +138,7 @@ Ministry of Agriculture, Forestry and Fisheries.
 
 ``` r
 
-boundary_tree(b, max_lines = 20)
+summarise_boundary(b, format = "tree", max_lines = 20)
 ```
 
     ## Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)

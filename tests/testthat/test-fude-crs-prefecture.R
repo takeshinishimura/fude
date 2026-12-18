@@ -48,16 +48,16 @@ test_that("combine_fude() allows the same custom CRS and rejects missing or mism
     geometry = sf::st_sfc(area, crs = custom)
   )
 
-  out <- suppressMessages(combine_fude(polygons, list(b), "382078", year = 2022L))
+  out <- suppressMessages(combine_fude(polygons, list(b), "382078", issue_year = 2022L))
   expect_identical(out$fude$polygon_uuid, "one")
   expect_true(sf::st_crs(out$fude) == custom)
 
   other <- sf::st_transform(b, "+proj=aeqd +lat_0=35 +lon_0=138 +datum=WGS84 +units=m +type=crs")
-  expect_error(combine_fude(polygons, other, "382078", year = 2022L), "inconsistent")
+  expect_error(combine_fude(polygons, other, "382078", issue_year = 2022L), "inconsistent")
 
   no_polygon_crs <- sf::st_set_crs(polygons, sf::NA_crs_)
   no_boundary_crs <- sf::st_set_crs(b, sf::NA_crs_)
-  expect_error(combine_fude(no_polygon_crs, no_boundary_crs, "382078", year = 2022L), "defined CRS")
+  expect_error(combine_fude(no_polygon_crs, no_boundary_crs, "382078", issue_year = 2022L), "defined CRS")
 })
 
 test_that("combine_fude() projects recorded longitude and latitude into the parcel CRS", {
