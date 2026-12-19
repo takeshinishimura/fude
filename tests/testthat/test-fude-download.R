@@ -32,6 +32,33 @@ test_that("automatic downloads resolve the default release and reference year", 
   })
 })
 
+test_that("land improvement downloads use the project-specific ZIP and reuse the cache", {
+  with_fude_download_cache(function(cache, bytes, parts) {
+    urls <- character()
+    download <- function(url, destfile, mode, quiet) {
+      urls <<- c(urls, url)
+      writeBin(bytes, destfile)
+      0L
+    }
+
+    national <- get_land_improvement("38", "national", NULL, TRUE, cache, download)
+    prefectural <- get_land_improvement("38", "prefectural", 2025L, TRUE, cache, download)
+    archive_names <- c("MC0001_2024_2025_38.zip", "MC0002_2024_2025_38.zip")
+    expect_identical(basename(c(national, prefectural)), archive_names)
+    expect_identical(urls, paste0("https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mc/", archive_names))
+    expect_identical(get_land_improvement("38", "national", NULL, TRUE, cache, download), national)
+    expect_length(urls, 2L)
+
+    expect_error(get_land_improvement("14", "national", NULL, TRUE, cache, download), "does not list.*national.*14")
+    expect_error(get_land_improvement("13", "prefectural", NULL, TRUE, cache, download), "does not list.*prefectural.*13")
+    expect_length(urls, 2L)
+  })
+
+  expect_error(read_fude(pref = "38", project_type = c("national", "prefectural")), "project_type")
+  expect_error(read_fude(pref = "38", project_type = "national", issue_year = 2026), "issue_year.*only")
+  expect_error(read_fude(pref = "38", project_type = "national", rcom_reference_year = 2020), "rcom_reference_year = 2025")
+})
+
 test_that("merge_split_zip() keeps incomplete archives out of the destination", {
   with_fude_download_cache(function(cache, bytes, parts) {
     target <- file.path(cache, "fixture.zip")

@@ -2,23 +2,25 @@
 % Please edit documentation in R/ls_fude.R
 \name{ls_fude}
 \alias{ls_fude}
-\title{List the contents of Fude Polygon data}
+\title{List the contents of Fude or land improvement project polygon data}
 \usage{
 ls_fude(data)
 }
 \arguments{
-\item{data}{A Fude Polygon data object returned by \code{\link[=read_fude]{read_fude()}}, or a data frame or
-list of data frames with a \code{polygon_uuid} column.}
+\item{data}{Fude or land improvement project polygon data returned by \code{\link[=read_fude]{read_fude()}},
+or a data frame or list of data frames with a \code{polygon_uuid} or \code{uuid} column.}
 }
 \value{
-A data frame with one row per combination of data name, issue year,
-agricultural community reference year, and local government code. The
-\code{n_parcels} column gives the number of records. Missing years and local
+A data frame with one row per combination of data name, issue or data year,
+agricultural community reference year, and local government code. Fude
+Polygon counts are given in \code{n_parcels} by \code{issue_year}. Land improvement
+project polygon counts are given in \code{n_polygons} by \code{data_year}. Both sets
+of columns are included for mixed input. Missing years and local
 government codes are reported as \code{NA} using the recorded columns only.
 }
 \description{
-\code{ls_fude()} summarizes the contents of a Fude Polygon data object returned by
-\code{\link[=read_fude]{read_fude()}}. It reports the data name, issue year, agricultural community
+\code{ls_fude()} summarizes the contents of a polygon data object returned by
+\code{\link[=read_fude]{read_fude()}}. It reports the data name, issue or data year, agricultural community
 reference year (\code{rcom_reference_year}), local government code, prefecture and
 municipality names, and number of records.
 }

@@ -1,28 +1,37 @@
-# Extract a subset of Fude Polygon data
+# Extract a subset of Fude or land improvement project polygon data
 
-`extract_fude()` extracts a subset of Fude Polygon data returned by
+`extract_fude()` extracts a subset of Fude or land improvement project
+polygon data returned by
 [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md)
-by issue year, municipality, former municipality, and/or agricultural
+by year, municipality, former municipality, and/or agricultural
 community.
 
 ## Usage
 
 ``` r
-extract_fude(data, issue_year = NULL, city = NULL, kcity = "", rcom = "")
+extract_fude(
+  data,
+  issue_year = NULL,
+  city = NULL,
+  kcity = "",
+  rcom = "",
+  data_year = NULL
+)
 ```
 
 ## Arguments
 
 - data:
 
-  A Fude Polygon data object returned by
+  Fude or land improvement project polygon data returned by
   [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md).
-  `data` may be a single data frame or a list of data frames.
+  Supply one polygon type per call, as a single data frame or a list of
+  data frames.
 
 - issue_year:
 
-  A numeric vector of issue years to extract. If `NULL`, all years are
-  kept.
+  A numeric vector of Fude Polygon release years to extract. If `NULL`,
+  all release years are kept.
 
 - city:
 
@@ -40,6 +49,11 @@ extract_fude(data, issue_year = NULL, city = NULL, kcity = "", rcom = "")
   A character vector of regular expression patterns used to match
   agricultural community names in Japanese.
 
+- data_year:
+
+  A numeric vector of source data years to extract for land improvement
+  project polygons. If `NULL`, all data years are kept.
+
 ## Value
 
 A data frame containing the extracted subset, returned as an
@@ -51,16 +65,16 @@ for spatial input.
 The community key column name is matched case-insensitively and
 standardized to `key`. Keys are stored as ten-character strings, with
 leading zeros restored for numeric keys and blank values treated as
-missing. Community names are looked up using each parcel's
+missing. Community names are looked up using each polygon's
 `rcom_reference_year`, with 2020 used when that year is missing.
 Multiple key columns in a layer or a nonblank key with an invalid format
 cause an error.
 
-Parcels without a community key can only be filtered by municipality
+Polygons without a community key can only be filtered by municipality
 code. A warning is issued if `kcity` or `rcom` is specified and the
-result includes these parcels. Use
+result includes these polygons. For Fude polygons without keys, use
 [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)
-with community boundaries for spatial matching of parcels without keys.
+with community boundaries for spatial matching.
 
 ## See also
 

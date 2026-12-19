@@ -196,13 +196,58 @@ summarise_fude(map_data, name_style = "romaji")
 ### Explore the map interactively
 
 [`shiny_fude()`](https://takeshinishimura.github.io/fude/reference/shiny_fude.md)
-uses the optional packages `shiny`, `leaflet`, and `DT`. To launch the
-viewer in an interactive R session, uncomment the last line.
+uses the optional packages `shiny`, `leaflet`, and `DT`. Run the
+following code in an interactive R session to launch the viewer.
 
 ``` r
 
 viewer <- shiny_fude(map_data, rcom = TRUE)
 shiny::shinyApp(ui = viewer$ui, server = viewer$server)
+```
+
+## Work with land improvement project polygons
+
+Use
+[`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md)
+to download [MAFF’s land improvement project
+polygons](https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mc/).
+Set `project_type` to `"national"` for nationally administered projects
+or `"prefectural"` for prefecturally administered projects. These files
+use 2024 source data and the 2025 agricultural community reference year.
+
+``` r
+
+national <- read_fude(pref = "愛媛県", project_type = "national")
+prefectural <- read_fude(pref = "愛媛県", project_type = "prefectural")
+```
+
+Use
+[`extract_fude()`](https://takeshinishimura.github.io/fude/reference/extract_fude.md)
+to filter by region and source data year, then use
+[`summarise_fude()`](https://takeshinishimura.github.io/fude/reference/summarise_fude.md)
+to report polygon counts and areas by region.
+
+``` r
+
+matsuyama_projects <- extract_fude(national, city = "松山市", data_year = 2024)
+summarise_fude(matsuyama_projects, format = "table")
+#> # A tibble: 163 × 18
+#>    key     pref  pref_name pref_kana pref_romaji city_name city_kana city_romaji
+#>    <chr>   <chr> <chr>     <chr>     <chr>       <chr>     <chr>     <chr>      
+#>  1 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
+#>  2 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
+#>  3 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
+#>  4 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
+#>  5 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
+#>  6 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
+#>  7 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
+#>  8 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
+#>  9 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
+#> 10 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
+#> # ℹ 153 more rows
+#> # ℹ 10 more variables: kcity_name <chr>, rcom_name <chr>, rcom_kana <chr>,
+#> #   rcom_romaji <chr>, data_year <int>, rcom_reference_year <int>, count <int>,
+#> #   n_polygons <int>, total_area_ha <dbl>, median_polygon_area_a <dbl>
 ```
 
 ## Join MAFF statistics to community boundaries
@@ -227,7 +272,7 @@ b1 <- get_boundary("愛媛県", rcom_reference_year = 2020)
 library(dplyr)
 library(ggplot2)
 
-map_data <- b1 |>
+statistics_map <- b1 |>
   read_ikasudb("~/IA0001_2023_2020_38.xlsx") |>
   mutate(
     地域類型1次分類 = factor(
@@ -237,7 +282,7 @@ map_data <- b1 |>
     )
   )
 
-ggplot(map_data) +
+ggplot(statistics_map) +
   geom_sf(aes(fill = 地域類型1次分類)) +
   scale_fill_brewer(palette = "BuGn", na.translate = FALSE) +
   theme_void() +

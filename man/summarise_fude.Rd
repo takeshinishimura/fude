@@ -2,7 +2,7 @@
 % Please edit documentation in R/summarise_fude.R
 \name{summarise_fude}
 \alias{summarise_fude}
-\title{Summarise Fude polygons by region}
+\title{Summarise Fude or land improvement project polygons by region}
 \usage{
 summarise_fude(
   data,
@@ -20,8 +20,9 @@ summarise_fude(
 }
 \arguments{
 \item{data}{The list returned by \code{\link[=combine_fude]{combine_fude()}} or \code{\link[=read_fude]{read_fude()}}, or a
-single \code{sf} layer of Fude polygons. Input without a boundary join must
-contain a valid agricultural community \code{key} for every parcel.}
+single \code{sf} layer of Fude or land improvement project polygons. Supply
+one type of polygon per call. Input without a boundary join must contain
+a valid agricultural community \code{key} for every polygon.}
 
 \item{file}{For tree output, a file path for UTF-8 text. If \code{NULL}, print
 to the console. An existing file at the specified path is overwritten.}
@@ -40,9 +41,10 @@ includes them.}
 \item{by_land_type}{If \code{TRUE}, also group by \code{land_type}. Missing values
 form a separate group. A \code{land_type} column is required in this case.}
 
-\item{show_year}{In the tree, show the issue year and the agricultural
-community reference years for the parcels and, for combined input, the
-boundaries. A shared reference year appears once. Different reference
+\item{show_year}{In the tree, show the issue year (or \code{data_year} for
+land improvement projects) and the agricultural community reference year.
+For combined input, also show the boundary reference year. A shared
+reference year appears once. Different reference
 years appear together with the parcel year first and the boundary year
 second, each labelled. If \code{FALSE}, retain only the years that vary across trees.}
 
@@ -58,9 +60,10 @@ number of distinct regions at the next level. Zero counts are omitted.}
 File output and the returned character vector contain the full tree.}
 }
 \value{
-A data frame with one row per region, \code{issue_year}, and \code{rcom_reference_year},
-and per \code{land_type} when requested. \code{rcom_reference_year} is the reference year
-recorded for the parcel key. For a full \code{\link[=combine_fude]{combine_fude()}} result,
+A data frame with one row per region, \code{issue_year} (or \code{data_year} for land
+improvement projects), and \code{rcom_reference_year}, and per \code{land_type} when
+requested. \code{rcom_reference_year} is the reference year recorded for the region
+key. For a full \code{\link[=combine_fude]{combine_fude()}} result,
 \code{boundary_rcom_reference_year} gives the reference year of \code{data$rcom}. An
 unavailable year is \code{NA}. \code{key} gives the ten-character region code,
 padded with zeros at coarser levels. \code{pref} gives the two-character prefecture
@@ -68,20 +71,27 @@ code.
 The regional name columns extend through the selected level and have
 suffixes \verb{_name} (kanji), \verb{_kana}, and \verb{_romaji}.
 \code{count} counts distinct regions at the next level represented by the input
-parcels in each group. \code{n_parcels} counts original parcels. \code{total_area_ha} reports the total
+polygons in each group. \code{n_parcels} counts original parcels. \code{total_area_ha} reports the total
 polygon area in hectares. \code{median_parcel_area_a} uses the full areas of
 the original parcels counted in each group, in ares. Groups with no
 assigned parcels have an \code{NA} median.
+The land improvement project equivalents of \code{n_parcels} and
+\code{median_parcel_area_a} are \code{n_polygons} and \code{median_polygon_area_a}.
 With \code{format = "tree"}, invisibly returns a character vector containing
 one element per line of the full tree.
 }
 \description{
-Summarise Fude polygons by region
+Summarise Fude or land improvement project polygons by region
 }
 \details{
-The summary covers the supplied parcels. For a subset of communities,
+The summary covers the supplied polygons. For a subset of communities,
 higher-level totals cover that subset. Each original parcel is identified by
 \code{polygon_uuid} within its issue and reference years.
+
+Land improvement project polygons are identified by \code{uuid} within each
+\code{data_year} and \code{rcom_reference_year}. They are counted as polygons. A project
+district can comprise several polygons. Area statistics are calculated from
+the geometries. Overlapping polygons each contribute their full area.
 
 For input from \code{\link[=read_fude]{read_fude()}}, municipality and community names are looked up
 by \code{key} and \code{rcom_reference_year} in the package's tables. Prefecture names at
@@ -100,10 +110,10 @@ intersection geometries in \code{fude_split}. A region may therefore have a
 positive total area and zero assigned parcels. Parcels matched by \code{key}
 contribute their full area to the matched region.
 
-With \code{format = "tree"}, each branch displays its parcel count and total area
+With \code{format = "tree"}, each branch displays its polygon count and total area
 in hectares. \code{level} sets the deepest visible regional level. Child counts
 include regions immediately below that level. Separate trees are shown for
-each combination of issue year, reference year, and land type when requested.
+each combination of data or issue year, reference year, and land type when requested.
 }
 \seealso{
 \code{\link[=combine_fude]{combine_fude()}}, \code{\link[=read_fude]{read_fude()}}, \code{\link[=ls_fude]{ls_fude()}}, \code{\link[=summarise_boundary]{summarise_boundary()}}

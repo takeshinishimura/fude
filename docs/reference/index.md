@@ -15,7 +15,7 @@
 - [`extract_boundary()`](https://takeshinishimura.github.io/fude/reference/extract_boundary.md)
   : Extract specified agricultural community boundary data
 - [`extract_fude()`](https://takeshinishimura.github.io/fude/reference/extract_fude.md)
-  : Extract a subset of Fude Polygon data
+  : Extract a subset of Fude or land improvement project polygon data
 - [`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md)
   : Get agricultural community boundary data
 - [`kcity_id_table`](https://takeshinishimura.github.io/fude/reference/kcity_id_table.md)
@@ -25,7 +25,7 @@
 - [`lg_code_table`](https://takeshinishimura.github.io/fude/reference/lg_code_table.md)
   : Local government code/name correspondence table
 - [`ls_fude()`](https://takeshinishimura.github.io/fude/reference/ls_fude.md)
-  : List the contents of Fude Polygon data
+  : List the contents of Fude or land improvement project polygon data
 - [`merge_split_zip()`](https://takeshinishimura.github.io/fude/reference/merge_split_zip.md)
   : Merge Split ZIP Files of MAFF Fude Polygon Data
 - [`pref_code_table`](https://takeshinishimura.github.io/fude/reference/pref_code_table.md)
@@ -35,7 +35,7 @@
 - [`rcom_year_id`](https://takeshinishimura.github.io/fude/reference/rcom_year_id.md)
   : Community year/ID correspondence table
 - [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md)
-  : Read Fude Polygon data from a ZIP file
+  : Read Fude Polygon or land improvement project data from a ZIP file
 - [`read_ikasudb()`](https://takeshinishimura.github.io/fude/reference/read_ikasudb.md)
   : Read a shuraku excel file
 - [`rename_fude()`](https://takeshinishimura.github.io/fude/reference/rename_fude.md)
@@ -45,4 +45,4 @@
 - [`summarise_boundary()`](https://takeshinishimura.github.io/fude/reference/summarise_boundary.md)
   : Summarise agricultural community boundaries by region
 - [`summarise_fude()`](https://takeshinishimura.github.io/fude/reference/summarise_fude.md)
-  : Summarise Fude polygons by region
+  : Summarise Fude or land improvement project polygons by region

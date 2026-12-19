@@ -2,7 +2,7 @@
 % Please edit documentation in R/read_fude.R
 \name{read_fude}
 \alias{read_fude}
-\title{Read Fude Polygon data from a ZIP file}
+\title{Read Fude Polygon or land improvement project data from a ZIP file}
 \usage{
 read_fude(
   path = NULL,
@@ -11,40 +11,49 @@ read_fude(
   rcom_reference_year = NULL,
   crs = NULL,
   supplementary = FALSE,
-  quiet = FALSE
+  quiet = FALSE,
+  project_type = NULL
 )
 }
 \arguments{
 \item{path}{Path to a ZIP file containing one or more supported spatial files. If \code{NULL},
-the file is downloaded automatically from the MAFF website using \code{pref},
-\code{issue_year}, and \code{rcom_reference_year}.}
+a ZIP file is downloaded from the MAFF website and cached in the current
+working directory.}
 
 \item{pref}{Prefecture name or prefecture code used when downloading data. Ignored if
 \code{path} is supplied.}
 
 \item{issue_year}{The Fude Polygon release year used in the download file name. Defaults to
-2026 when downloading. Ignored if \code{path} is supplied.}
+2026 when downloading Fude polygons. Ignored if \code{path} is supplied.}
 
 \item{rcom_reference_year}{The agricultural community reference year used in the download file name
 and to fill missing reference years in local files. Defaults to 2025 for
-the default download. Supply this argument when downloading another release.}
+the default download. Supply this argument when downloading another Fude
+Polygon release. Land improvement project downloads use the 2025 reference year.}
 
 \item{crs}{Coordinate reference system to transform the output layers to. If \code{NULL}, the
 original CRS is kept.}
 
-\item{supplementary}{Logical. If \code{TRUE}, add supplementary columns such as land-use labels and
-polygon area.}
+\item{supplementary}{Logical. If \code{TRUE}, calculate polygon areas and add land-use labels when
+\code{land_type} is available.}
 
 \item{quiet}{Logical. If \code{TRUE}, suppress messages during download and reading.}
+
+\item{project_type}{For automatic downloads, use \code{"national"} for nationally administered
+land improvement projects or \code{"prefectural"} for prefecturally administered
+projects. Both use the 2024 source data. The default, \code{NULL}, downloads Fude
+polygons. Ignored if \code{path} is supplied.}
 }
 \value{
-A named list of \code{\link[sf:sf]{sf::sf()}} objects with \code{issue_year} and \code{rcom_reference_year} columns.
+A named list of \code{\link[sf:sf]{sf::sf()}} objects with \code{rcom_reference_year} and
+\code{local_government_cd} columns. Fude Polygon layers include \code{issue_year}.
+Land improvement project layers include \code{data_year}.
 }
 \description{
-\code{read_fude()} reads MAFF Fude Polygon data from a ZIP file and returns the
-layers as a named list of \code{\link[sf:sf]{sf::sf()}} objects. If \code{path} is not supplied, the
-function downloads the ZIP file for the specified prefecture and year using
-\code{pref}, \code{issue_year}, and \code{rcom_reference_year}.
+\code{read_fude()} reads MAFF Fude Polygon or land improvement project polygon
+data from a ZIP file and returns the layers as a named list of \code{\link[sf:sf]{sf::sf()}}
+objects. Supply \code{pref} to download a ZIP file. Use \code{project_type} to select
+a land improvement project dataset.
 
 The ZIP archive may contain one or more supported spatial files in GeoJSON
 (\code{.json} or \code{.geojson}) or FlatGeobuf (\code{.fgb}) format. The function also
@@ -59,9 +68,23 @@ from \code{rcom_reference_year}, the member name, or the ZIP name, in that order
 of 2025 even when the enclosing ZIP has a custom name. When an \code{MB0001}
 member has conflicting year information, the function warns and applies
 the same precedence.
+
+Land improvement project ZIPs from \href{https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mc/}{MAFF's data page}
+are identified by an \code{MC} file name, such as \code{MC0001_2024_2025_38.fgb}.
+Their column names are standardized to lowercase. The official \code{uuid}
+identifies a project polygon. The \code{key} column identifies the agricultural
+community and preserves leading zeros. In the example name, 2024 is the
+source \code{data_year} and 2025 is the \code{rcom_reference_year}. The source \code{area}
+is preserved. With \code{supplementary = TRUE}, the areas calculated from
+geometries are given in square metres in \code{geometry_area} and in ares in \code{a}.
 }
 \examples{
 path <- system.file("extdata", "castle.zip", package = "fude")
-d <- read_fude(path)
+d <- read_fude(path, quiet = TRUE)
 
+\dontshow{if (FALSE) withAutoprint(\{ # examplesIf}
+national <- read_fude(pref = "38", project_type = "national")
+prefectural <- read_fude(pref = "38", project_type = "prefectural")
+local <- read_fude("~/MC0001_2024_2025_38.zip")
+\dontshow{\}) # examplesIf}
 }

@@ -80,6 +80,42 @@ get_fude <- function(
   stop("No complete ZIP found after reading 999 parts for ", archive_name, ".", call. = FALSE)
 }
 
+get_land_improvement <- function(
+  pref_code,
+  project_type,
+  rcom_reference_year,
+  quiet,
+  cache_dir = getwd(),
+  download = utils::download.file
+) {
+  data_year <- 2024L
+  reference_year <- 2025L
+  if (!is.null(rcom_reference_year) && rcom_reference_year != reference_year) {
+    stop("Land improvement project downloads use `rcom_reference_year = 2025`.", call. = FALSE)
+  }
+
+  national <- project_type == "national"
+  prefix <- if (national) "MC0001" else "MC0002"
+  archive_name <- sprintf("%s_%d_%d_%s.zip", prefix, data_year, reference_year, pref_code)
+  archive <- file.path(cache_dir, archive_name)
+  if (is_readable_zip(archive)) {
+    return(archive)
+  }
+
+  # Prefectures without a ZIP on the MAFF download page for this release.
+  unpublished <- if (national) c("13", "14", "30") else "13"
+  if (pref_code %in% unpublished) {
+    stop(
+      "MAFF does not list a ", project_type, " land improvement project ZIP for prefecture ",
+      pref_code, " in the 2024 source data.", call. = FALSE
+    )
+  }
+
+  url <- paste("https://www.maff.go.jp/j/tokei/census/shuraku_data", reference_year, "mc", archive_name, sep = "/")
+  download_fude_file(url, archive, quiet, download, validate_zip = TRUE)
+  archive
+}
+
 download_fude_file <- function(
   url,
   destination,

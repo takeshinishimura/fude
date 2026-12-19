@@ -2,15 +2,23 @@
 % Please edit documentation in R/extract_fude.R
 \name{extract_fude}
 \alias{extract_fude}
-\title{Extract a subset of Fude Polygon data}
+\title{Extract a subset of Fude or land improvement project polygon data}
 \usage{
-extract_fude(data, issue_year = NULL, city = NULL, kcity = "", rcom = "")
+extract_fude(
+  data,
+  issue_year = NULL,
+  city = NULL,
+  kcity = "",
+  rcom = "",
+  data_year = NULL
+)
 }
 \arguments{
-\item{data}{A Fude Polygon data object returned by \code{\link[=read_fude]{read_fude()}}. \code{data} may be a single
-data frame or a list of data frames.}
+\item{data}{Fude or land improvement project polygon data returned by \code{\link[=read_fude]{read_fude()}}.
+Supply one polygon type per call, as a single data frame or a list of data frames.}
 
-\item{issue_year}{A numeric vector of issue years to extract. If \code{NULL}, all years are kept.}
+\item{issue_year}{A numeric vector of Fude Polygon release years to extract. If \code{NULL}, all
+release years are kept.}
 
 \item{city}{A character vector of municipality names or local government codes used to
 identify target municipalities. If \code{NULL}, all municipalities are kept.}
@@ -20,28 +28,31 @@ municipality names in Japanese.}
 
 \item{rcom}{A character vector of regular expression patterns used to match agricultural
 community names in Japanese.}
+
+\item{data_year}{A numeric vector of source data years to extract for land improvement
+project polygons. If \code{NULL}, all data years are kept.}
 }
 \value{
 A data frame containing the extracted subset, returned as an \code{\link[sf:sf]{sf::sf()}}
 object for spatial input.
 }
 \description{
-\code{extract_fude()} extracts a subset of Fude Polygon data returned by
-\code{\link[=read_fude]{read_fude()}} by issue year, municipality, former municipality, and/or
-agricultural community.
+\code{extract_fude()} extracts a subset of Fude or land improvement project
+polygon data returned by \code{\link[=read_fude]{read_fude()}} by year, municipality, former
+municipality, and/or agricultural community.
 }
 \details{
 The community key column name is matched case-insensitively and standardized
 to \code{key}. Keys are stored as ten-character strings, with leading zeros
 restored for numeric keys and blank values treated as missing. Community
-names are looked up using each parcel's \code{rcom_reference_year}, with 2020 used when that
-year is missing. Multiple key columns in a layer or a nonblank key with an
+names are looked up using each polygon's \code{rcom_reference_year}, with 2020
+used when that year is missing. Multiple key columns in a layer or a nonblank key with an
 invalid format cause an error.
 
-Parcels without a community key can only be filtered by municipality code.
+Polygons without a community key can only be filtered by municipality code.
 A warning is issued if \code{kcity} or \code{rcom} is specified and the result includes
-these parcels. Use \code{\link[=combine_fude]{combine_fude()}} with community boundaries for spatial
-matching of parcels without keys.
+these polygons. For Fude polygons without keys, use \code{\link[=combine_fude]{combine_fude()}} with
+community boundaries for spatial matching.
 }
 \seealso{
 \code{\link[=read_fude]{read_fude()}}, \code{\link[=combine_fude]{combine_fude()}}

@@ -1,6 +1,6 @@
-# Summarise Fude polygons by region
+# Summarise Fude or land improvement project polygons by region
 
-Summarise Fude polygons by region
+Summarise Fude or land improvement project polygons by region
 
 ## Usage
 
@@ -28,8 +28,9 @@ summarise_fude(
   [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)
   or
   [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md),
-  or a single `sf` layer of Fude polygons. Input without a boundary join
-  must contain a valid agricultural community `key` for every parcel.
+  or a single `sf` layer of Fude or land improvement project polygons.
+  Supply one type of polygon per call. Input without a boundary join
+  must contain a valid agricultural community `key` for every polygon.
 
 - file:
 
@@ -59,12 +60,12 @@ summarise_fude(
 
 - show_year:
 
-  In the tree, show the issue year and the agricultural community
-  reference years for the parcels and, for combined input, the
-  boundaries. A shared reference year appears once. Different reference
-  years appear together with the parcel year first and the boundary year
-  second, each labelled. If `FALSE`, retain only the years that vary
-  across trees.
+  In the tree, show the issue year (or `data_year` for land improvement
+  projects) and the agricultural community reference year. For combined
+  input, also show the boundary reference year. A shared reference year
+  appears once. Different reference years appear together with the
+  parcel year first and the boundary year second, each labelled. If
+  `FALSE`, retain only the years that vary across trees.
 
 - show_key:
 
@@ -87,10 +88,10 @@ summarise_fude(
 
 ## Value
 
-A data frame with one row per region, `issue_year`, and
-`rcom_reference_year`, and per `land_type` when requested.
-`rcom_reference_year` is the reference year recorded for the parcel key.
-For a full
+A data frame with one row per region, `issue_year` (or `data_year` for
+land improvement projects), and `rcom_reference_year`, and per
+`land_type` when requested. `rcom_reference_year` is the reference year
+recorded for the region key. For a full
 [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)
 result, `boundary_rcom_reference_year` gives the reference year of
 `data$rcom`. An unavailable year is `NA`. `key` gives the ten-character
@@ -98,18 +99,26 @@ region code, padded with zeros at coarser levels. `pref` gives the
 two-character prefecture code. The regional name columns extend through
 the selected level and have suffixes `_name` (kanji), `_kana`, and
 `_romaji`. `count` counts distinct regions at the next level represented
-by the input parcels in each group. `n_parcels` counts original parcels.
-`total_area_ha` reports the total polygon area in hectares.
+by the input polygons in each group. `n_parcels` counts original
+parcels. `total_area_ha` reports the total polygon area in hectares.
 `median_parcel_area_a` uses the full areas of the original parcels
 counted in each group, in ares. Groups with no assigned parcels have an
-`NA` median. With `format = "tree"`, invisibly returns a character
-vector containing one element per line of the full tree.
+`NA` median. The land improvement project equivalents of `n_parcels` and
+`median_parcel_area_a` are `n_polygons` and `median_polygon_area_a`.
+With `format = "tree"`, invisibly returns a character vector containing
+one element per line of the full tree.
 
 ## Details
 
-The summary covers the supplied parcels. For a subset of communities,
+The summary covers the supplied polygons. For a subset of communities,
 higher-level totals cover that subset. Each original parcel is
 identified by `polygon_uuid` within its issue and reference years.
+
+Land improvement project polygons are identified by `uuid` within each
+`data_year` and `rcom_reference_year`. They are counted as polygons. A
+project district can comprise several polygons. Area statistics are
+calculated from the geometries. Overlapping polygons each contribute
+their full area.
 
 For input from
 [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md),
@@ -137,11 +146,11 @@ in `fude_split`. A region may therefore have a positive total area and
 zero assigned parcels. Parcels matched by `key` contribute their full
 area to the matched region.
 
-With `format = "tree"`, each branch displays its parcel count and total
+With `format = "tree"`, each branch displays its polygon count and total
 area in hectares. `level` sets the deepest visible regional level. Child
 counts include regions immediately below that level. Separate trees are
-shown for each combination of issue year, reference year, and land type
-when requested.
+shown for each combination of data or issue year, reference year, and
+land type when requested.
 
 ## See also
 

@@ -2,6 +2,16 @@
 
 ## fude (development version)
 
+- [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md)
+  now reads MAFF land improvement project polygon ZIP files.
+- Added
+  [`summarise_fude()`](https://takeshinishimura.github.io/fude/reference/summarise_fude.md)
+  to report parcel counts and areas by region, release year, and
+  optionally land type, as a table or a text tree.
+- Added
+  [`summarise_boundary()`](https://takeshinishimura.github.io/fude/reference/summarise_boundary.md)
+  to display the regional hierarchy as a table or a text tree, with
+  selectable kanji, kana, and romaji labels.
 - Renamed the agricultural community reference year argument and output
   column to `rcom_reference_year`.
 - Renamed the boundary source data year argument and output column to
@@ -14,14 +24,6 @@
   to `issue_year`.
 - Renamed `fill` to `flag` in the municipality and former municipality
   boundary layers.
-- Added
-  [`summarise_boundary()`](https://takeshinishimura.github.io/fude/reference/summarise_boundary.md)
-  to display the regional hierarchy as a table or a text tree, with
-  selectable kanji, kana, and romaji labels.
-- Added
-  [`summarise_fude()`](https://takeshinishimura.github.io/fude/reference/summarise_fude.md)
-  to report parcel counts and areas by region, release year, and
-  optionally land type, as a table or a text tree.
 
 ## fude 0.4.2
 

@@ -3,6 +3,37 @@ fude_summary_rectangle <- function(left, right, bottom = 0, top = 10) {
   sf::st_polygon(list(ring))
 }
 
+test_that("summarise_fude() reports land improvement polygons by region and data year", {
+  rectangle <- fude_summary_rectangle
+  projects <- sf::st_sf(
+    uuid = c("a", "b", "a"), key = "3820701019", data_year = c(2024L, 2024L, 2025L),
+    rcom_reference_year = 2025L, n_tiku_code = "12345678", area = 1,
+    geometry = sf::st_sfc(rectangle(0, 10), rectangle(0, 30), rectangle(0, 10), crs = 6933)
+  )
+  layers <- list(MC0001_2024_2025_38 = projects[1:2, ], MC0001_2025_2025_38 = projects[3, ])
+  result <- summarise_fude(layers, format = "table")
+  expect_identical(result, summarise_fude(projects, format = "table"))
+  expect_identical(result$rcom_name, rep("\u67DA\u6728", 2L))
+  expect_identical(result$data_year, c(2024L, 2025L))
+  expect_identical(result$rcom_reference_year, rep(2025L, 2L))
+  expect_identical(result$n_polygons, c(2L, 1L))
+  expect_equal(result$total_area_ha, c(0.04, 0.01))
+  expect_equal(result$median_polygon_area_a, c(2, 1))
+  expect_false(any(c("issue_year", "n_parcels") %in% names(result)))
+
+  tree <- capture.output(summarise_fude(projects, level = "city", ascii = TRUE, name_style = "romaji"))
+  expect_identical(tree[c(1L, 4L)], paste0(
+    "Land improvement project polygons (data_year = ", c(2024, 2025), ", rcom_reference_year = 2025)"
+  ))
+  expect_match(tree[3L], "(2 polygons, 0.04 ha) / 1", fixed = TRUE)
+  expect_match(tree[6L], "(1 polygon, 0.01 ha) / 1", fixed = TRUE)
+
+  expect_error(summarise_fude(projects[c(1L, 1L), ]), "unique `uuid`")
+  parcels <- projects[1L, ]
+  parcels$polygon_uuid <- parcels$uuid
+  expect_error(summarise_fude(list(projects, parcels)), "each call")
+})
+
 test_that("summarise_fude() allocates split areas and counts original parcels once", {
   rectangle <- fude_summary_rectangle
   boundary <- sf::st_sf(
