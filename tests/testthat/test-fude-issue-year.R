@@ -94,7 +94,7 @@ test_that("ls_fude() leaves missing metadata unknown even when layer names and k
   expect_identical(summary$issue_year, NA_integer_)
   expect_identical(summary$rcom_reference_year, NA_integer_)
   expect_identical(summary$local_government_cd, NA_character_)
-  expect_identical(summary$n_parcels, 2L)
+  expect_identical(summary$n_polygons, 2L)
 })
 
 test_that("ls_fude() counts known and missing reference years together", {
@@ -108,7 +108,7 @@ test_that("ls_fude() counts known and missing reference years together", {
   result <- ls_fude(list(known, saved))
 
   expect_identical(result$rcom_reference_year, c(2020L, 2025L, NA_integer_))
-  expect_identical(result$n_parcels, c(1L, 2L, 1L))
+  expect_identical(result$n_polygons, c(1L, 2L, 1L))
 })
 
 test_that("combine_fude() applies issue years and keeps both types of polygons", {

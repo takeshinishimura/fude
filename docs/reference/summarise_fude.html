@@ -98,7 +98,7 @@ form a separate group. A <code>land_type</code> column is required in this case.
 land improvement projects) and the agricultural community reference year.
 For combined input, also show the boundary reference year. A shared
 reference year appears once. Different reference
-years appear together with the parcel year first and the boundary year
+years appear together with the Fude Polygon year first and the boundary year
 second, each labelled. If <code>FALSE</code>, retain only the years that vary across trees.</p></dd>
 
 
@@ -134,19 +134,17 @@ code.
 The regional name columns extend through the selected level and have
 suffixes <code>_name</code> (kanji), <code>_kana</code>, and <code>_romaji</code>.
 <code>count</code> counts distinct regions at the next level represented by the input
-polygons in each group. <code>n_parcels</code> counts original parcels. <code>total_area_ha</code> reports the total
-polygon area in hectares. <code>median_parcel_area_a</code> uses the full areas of
-the original parcels counted in each group, in ares. Groups with no
-assigned parcels have an <code>NA</code> median.
-The land improvement project equivalents of <code>n_parcels</code> and
-<code>median_parcel_area_a</code> are <code>n_polygons</code> and <code>median_polygon_area_a</code>.
+polygons in each group. <code>n_polygons</code> counts original polygons, and
+<code>total_area_ha</code> reports the total polygon area in hectares.
+<code>median_polygon_area_a</code> uses the full areas of the original polygons counted
+in each group, in ares. Groups with no assigned polygons have an <code>NA</code> median.
 With <code>format = "tree"</code>, invisibly returns a character vector containing
 one element per line of the full tree.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The summary covers the supplied polygons. For a subset of communities,
-higher-level totals cover that subset. Each original parcel is identified by
+higher-level totals cover that subset. Each original Fude polygon is identified by
 <code>polygon_uuid</code> within its issue and reference years.</p>
 <p>Land improvement project polygons are identified by <code>uuid</code> within each
 <code>data_year</code> and <code>rcom_reference_year</code>. They are counted as polygons. A project
@@ -155,16 +153,16 @@ the geometries. Overlapping polygons each contribute their full area.</p>
 <p>For input from <code><a href="read_fude.html">read_fude()</a></code>, municipality and community names are looked up
 by <code>key</code> and <code>rcom_reference_year</code> in the package's tables. Prefecture names at
 <code>level = "pref"</code> are looked up by prefecture code. An unavailable or
-ambiguous name is returned as <code>NA</code>. Use <code><a href="combine_fude.html">combine_fude()</a></code> first for parcels
+ambiguous name is returned as <code>NA</code>. Use <code><a href="combine_fude.html">combine_fude()</a></code> first for Fude polygons
 without keys.</p>
 <p>For a full <code><a href="combine_fude.html">combine_fude()</a></code> result, region names come from <code>data$rcom</code>.
-The parcel reference year is retained alongside the reference year of those
+The Fude Polygon reference year is retained alongside the reference year of those
 boundaries. For an individual <code>sf</code> layer such as <code>data$fude</code>, names are
 looked up using the reference year in that layer, as for <code><a href="read_fude.html">read_fude()</a></code> input.</p>
-<p>A legacy parcel crossing boundaries is counted once in the community to
+<p>A legacy Fude polygon crossing boundaries is counted once in the community to
 which <code><a href="combine_fude.html">combine_fude()</a></code> assigned it. Its area is apportioned using the
 intersection geometries in <code>fude_split</code>. A region may therefore have a
-positive total area and zero assigned parcels. Parcels matched by <code>key</code>
+positive total area and zero assigned polygons. Polygons matched by <code>key</code>
 contribute their full area to the matched region.</p>
 <p>With <code>format = "tree"</code>, each branch displays its polygon count and total area
 in hectares. <code>level</code> sets the deepest visible regional level. Child counts

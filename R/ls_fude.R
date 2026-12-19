@@ -12,10 +12,10 @@
 #'
 #' @returns
 #'   A data frame with one row per combination of data name, issue or data year,
-#'   agricultural community reference year, and local government code. Fude
-#'   Polygon counts are given in `n_parcels` by `issue_year`. Land improvement
-#'   project polygon counts are given in `n_polygons` by `data_year`. Both sets
-#'   of columns are included for mixed input. Missing years and local
+#'   agricultural community reference year, and local government code.
+#'   `n_polygons` gives the number of records. Fude Polygon layers use
+#'   `issue_year`, and land improvement project layers use `data_year`.
+#'   Mixed input includes both year columns. Missing years and local
 #'   government codes are reported as `NA` using the recorded columns only.
 #'
 #' @seealso [read_fude()]
@@ -47,7 +47,6 @@ process_ls_fude <- function(
 ) {
   project <- is_land_improvement_layer(data)
   year_column <- if (project) "data_year" else "issue_year"
-  count_column <- if (project) "n_polygons" else "n_parcels"
   data <- sf::st_drop_geometry(data)
   n <- nrow(data)
   data$name <- rep(name, n)
@@ -62,7 +61,7 @@ process_ls_fude <- function(
       .data[[year_column]],
       .data$rcom_reference_year,
       .data$local_government_cd,
-      name = count_column
+      name = "n_polygons"
     ) |>
     dplyr::mutate(
       pref_name = fude::pref_code_table$pref_name[

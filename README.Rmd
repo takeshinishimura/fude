@@ -19,10 +19,7 @@ find_local_file <- function(filenames, directories = data_dir) {
   paths[file.exists(paths) & !dir.exists(paths)][1L]
 }
 
-parcel_path <- find_local_file(
-  c("MB0001_2026_2025_38.zip", "MB0001_2026_2025_38.zip.001"),
-  c(data_dir, file.path(data_dir, "mb"))
-)
+fude_path <- find_local_file("MB0001_2026_2025_38.zip.001", c(file.path(data_dir, "mb"), data_dir))
 boundary_dirs <- c(file.path(data_dir, "ma"), data_dir)
 boundary_2025_path <- find_local_file("MA0001_2025_2025_38.zip", boundary_dirs)
 boundary_2020_path <- find_local_file("MA0001_2020_2020_38.zip", boundary_dirs)
@@ -31,12 +28,12 @@ national_project_path <- find_local_file("MC0001_2024_2025_38.zip", project_dirs
 prefectural_project_path <- find_local_file("MC0002_2024_2025_38.zip", project_dirs)
 statistics_path <- find_local_file("IA0001_2023_2020_38.xlsx")
 
-has_parcels <- !is.na(parcel_path)
+has_fude <- !is.na(fude_path)
 has_national_projects <- !is.na(national_project_path)
 has_prefectural_projects <- !is.na(prefectural_project_path)
-has_parcels_and_boundaries <- has_parcels && !is.na(boundary_2025_path)
+has_fude_and_boundaries <- has_fude && !is.na(boundary_2025_path)
 has_ggplot2 <- requireNamespace("ggplot2", quietly = TRUE)
-build_parcel_map <- has_parcels_and_boundaries && has_ggplot2
+build_parcel_map <- has_fude_and_boundaries && has_ggplot2
 build_statistics_map <- !is.na(statistics_path) && !is.na(boundary_2020_path) && has_ggplot2
 ```
 
@@ -78,11 +75,11 @@ The example below downloads the 2026 Fude Polygon release for Ehime Prefecture u
 d <- read_fude(pref = "愛媛県", issue_year = 2026, rcom_reference_year = 2025)
 ```
 
-```{r read-local-parcels, include = FALSE, eval = has_parcels}
-d <- read_fude(parcel_path, quiet = TRUE)
+```{r read-local-parcels, include = FALSE, eval = has_fude}
+d <- read_fude(fude_path, quiet = TRUE)
 ```
 
-```{r list-parcels, eval = has_parcels}
+```{r list-parcels, eval = has_fude}
 ls_fude(d)
 ```
 
@@ -109,7 +106,7 @@ merge_split_zip("~/MB0001_2026_2025_38.zip.001")
 
 Use `extract_fude()` to filter parcels by municipality. With community keys in the data, you can also filter by former municipality (`kcity`) or agricultural community (`rcom`).
 
-```{r filter-parcels, eval = has_parcels}
+```{r filter-parcels, eval = has_fude}
 gogoshima <- extract_fude(d, city = "松山市", kcity = "興居島")
 ```
 
@@ -125,13 +122,13 @@ b <- get_boundary(d, rcom_reference_year = 2025)
 - [農業集落境界データ（2015年農業集落基準）](https://www.maff.go.jp/j/tokei/census/shuraku_data/2015/ma/)
 - [農業集落境界データ（2010年農業集落基準）](https://www.maff.go.jp/j/tokei/census/shuraku_data/2010/ma/)
 
-```{r read-local-boundaries-2025, include = FALSE, eval = has_parcels_and_boundaries}
+```{r read-local-boundaries-2025, include = FALSE, eval = has_fude_and_boundaries}
 b <- get_boundary(d, rcom_reference_year = 2025, path = dirname(boundary_2025_path), quiet = TRUE)
 ```
 
 `combine_fude()` links parcels to the selected agricultural communities. The example below maps parcels in eight communities on Gogoshima, Matsuyama.
 
-```{r combine-parcels, eval = has_parcels_and_boundaries}
+```{r combine-parcels, eval = has_fude_and_boundaries}
 map_data <- combine_fude(d, b, city = "松山市", rcom = "由良|北浦|鷲ケ巣|門田|馬磯|泊|御手洗|船越")
 
 summarise_boundary(map_data$fude)
@@ -152,7 +149,7 @@ ggplot(map_data$fude) +
 
 `r if (build_parcel_map) paste("*Source*:", cite_fude(map_data)$en) else ""`
 
-```{r summarise-parcels, eval = has_parcels_and_boundaries}
+```{r summarise-parcels, eval = has_fude_and_boundaries}
 summarise_fude(map_data, name_style = "romaji")
 ```
 
@@ -167,7 +164,7 @@ shiny::shinyApp(ui = viewer$ui, server = viewer$server)
 
 ## Work with land improvement project polygons
 
-Use `read_fude()` to download [MAFF's land improvement project polygons](https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mc/). Set `project_type` to `"national"` for nationally administered projects or `"prefectural"` for prefecturally administered projects. These files use 2024 source data and the 2025 agricultural community reference year.
+Use `read_fude()` to download [土地改良事業（国営・都道府県営）_ポリゴンデータ（MAFF's land improvement project polygons）](https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mc/). Set `project_type` to `"national"` for nationally administered projects or `"prefectural"` for prefecturally administered projects. These files use 2024 source data and the 2025 agricultural community reference year.
 
 ```{r land-improvement-download, eval = FALSE}
 national <- read_fude(pref = "愛媛県", project_type = "national")

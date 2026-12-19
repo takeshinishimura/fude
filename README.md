@@ -50,28 +50,28 @@ d <- read_fude(pref = "愛媛県", issue_year = 2026, rcom_reference_year = 2025
 ``` r
 ls_fude(d)
 #> # A tibble: 20 × 8
-#>    name   issue_year rcom_reference_year local_government_cd n_parcels pref_name
-#>    <chr>       <int>               <int> <chr>                   <int> <chr>    
-#>  1 MB000…       2026                2025 382019                  70801 愛媛県   
-#>  2 MB000…       2026                2025 382027                  43883 愛媛県   
-#>  3 MB000…       2026                2025 382035                  61431 愛媛県   
-#>  4 MB000…       2026                2025 382043                  37612 愛媛県   
-#>  5 MB000…       2026                2025 382051                  15174 愛媛県   
-#>  6 MB000…       2026                2025 382060                  60917 愛媛県   
-#>  7 MB000…       2026                2025 382078                  37354 愛媛県   
-#>  8 MB000…       2026                2025 382108                  28586 愛媛県   
-#>  9 MB000…       2026                2025 382132                  34238 愛媛県   
-#> 10 MB000…       2026                2025 382141                  73033 愛媛県   
-#> 11 MB000…       2026                2025 382159                  17511 愛媛県   
-#> 12 MB000…       2026                2025 383562                   2200 愛媛県   
-#> 13 MB000…       2026                2025 383864                  17504 愛媛県   
-#> 14 MB000…       2026                2025 384011                   7228 愛媛県   
-#> 15 MB000…       2026                2025 384020                   5867 愛媛県   
-#> 16 MB000…       2026                2025 384224                  27261 愛媛県   
-#> 17 MB000…       2026                2025 384429                  23217 愛媛県   
-#> 18 MB000…       2026                2025 384844                   9017 愛媛県   
-#> 19 MB000…       2026                2025 384887                  16607 愛媛県   
-#> 20 MB000…       2026                2025 385069                  22847 愛媛県   
+#>    name  issue_year rcom_reference_year local_government_cd n_polygons pref_name
+#>    <chr>      <int>               <int> <chr>                    <int> <chr>    
+#>  1 MB00…       2026                2025 382019                   70801 愛媛県   
+#>  2 MB00…       2026                2025 382027                   43883 愛媛県   
+#>  3 MB00…       2026                2025 382035                   61431 愛媛県   
+#>  4 MB00…       2026                2025 382043                   37612 愛媛県   
+#>  5 MB00…       2026                2025 382051                   15174 愛媛県   
+#>  6 MB00…       2026                2025 382060                   60917 愛媛県   
+#>  7 MB00…       2026                2025 382078                   37354 愛媛県   
+#>  8 MB00…       2026                2025 382108                   28586 愛媛県   
+#>  9 MB00…       2026                2025 382132                   34238 愛媛県   
+#> 10 MB00…       2026                2025 382141                   73033 愛媛県   
+#> 11 MB00…       2026                2025 382159                   17511 愛媛県   
+#> 12 MB00…       2026                2025 383562                    2200 愛媛県   
+#> 13 MB00…       2026                2025 383864                   17504 愛媛県   
+#> 14 MB00…       2026                2025 384011                    7228 愛媛県   
+#> 15 MB00…       2026                2025 384020                    5867 愛媛県   
+#> 16 MB00…       2026                2025 384224                   27261 愛媛県   
+#> 17 MB00…       2026                2025 384429                   23217 愛媛県   
+#> 18 MB00…       2026                2025 384844                    9017 愛媛県   
+#> 19 MB00…       2026                2025 384887                   16607 愛媛県   
+#> 20 MB00…       2026                2025 385069                   22847 愛媛県   
 #> # ℹ 2 more variables: city_name <chr>, city_romaji <chr>
 ```
 
@@ -172,17 +172,17 @@ Ministry of Agriculture, Forestry and Fisheries.
 ``` r
 summarise_fude(map_data, name_style = "romaji")
 #> Fude Polygon (issue_year = 2026, rcom_reference_year = 2025)
-#> └─ Ehime [38] (1566 parcels, 281.1996 ha) / 1
-#>     └─ Matsuyama-shi [38201] (1566 parcels, 281.1996 ha) / 1
-#>         └─ 興居島村 [3820102] (1566 parcels, 281.1996 ha) / 8
-#>             ├─ Mitarai [3820102001] (80 parcels, 20.1307 ha)
-#>             ├─ Tomari [3820102002] (450 parcels, 84.0192 ha)
-#>             ├─ Funakoshi [3820102003] (58 parcels, 10.4557 ha)
-#>             ├─ Washigasu [3820102005] (142 parcels, 32.7174 ha)
-#>             ├─ Yura [3820102006] (232 parcels, 36.8993 ha)
-#>             ├─ Kitaura [3820102007] (95 parcels, 13.3615 ha)
-#>             ├─ Kadota [3820102008] (402 parcels, 68.5312 ha)
-#>             └─ Umaiso [3820102009] (107 parcels, 15.0845 ha)
+#> └─ Ehime [38] (1566 polygons, 281.1996 ha) / 1
+#>     └─ Matsuyama-shi [38201] (1566 polygons, 281.1996 ha) / 1
+#>         └─ 興居島村 [3820102] (1566 polygons, 281.1996 ha) / 8
+#>             ├─ Mitarai [3820102001] (80 polygons, 20.1307 ha)
+#>             ├─ Tomari [3820102002] (450 polygons, 84.0192 ha)
+#>             ├─ Funakoshi [3820102003] (58 polygons, 10.4557 ha)
+#>             ├─ Washigasu [3820102005] (142 polygons, 32.7174 ha)
+#>             ├─ Yura [3820102006] (232 polygons, 36.8993 ha)
+#>             ├─ Kitaura [3820102007] (95 polygons, 13.3615 ha)
+#>             ├─ Kadota [3820102008] (402 polygons, 68.5312 ha)
+#>             └─ Umaiso [3820102009] (107 polygons, 15.0845 ha)
 ```
 
 ### Explore the map interactively
@@ -197,8 +197,10 @@ shiny::shinyApp(ui = viewer$ui, server = viewer$server)
 
 ## Work with land improvement project polygons
 
-Use `read_fude()` to download [MAFF’s land improvement project
-polygons](https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mc/).
+Use `read_fude()` to download
+[土地改良事業（国営・都道府県営）\_ポリゴンデータ（MAFF’s land
+improvement project
+polygons）](https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mc/).
 Set `project_type` to `"national"` for nationally administered projects
 or `"prefectural"` for prefecturally administered projects. These files
 use 2024 source data and the 2025 agricultural community reference year.

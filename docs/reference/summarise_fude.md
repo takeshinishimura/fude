@@ -63,8 +63,8 @@ summarise_fude(
   In the tree, show the issue year (or `data_year` for land improvement
   projects) and the agricultural community reference year. For combined
   input, also show the boundary reference year. A shared reference year
-  appears once. Different reference years appear together with the
-  parcel year first and the boundary year second, each labelled. If
+  appears once. Different reference years appear together with the Fude
+  Polygon year first and the boundary year second, each labelled. If
   `FALSE`, retain only the years that vary across trees.
 
 - show_key:
@@ -99,19 +99,17 @@ region code, padded with zeros at coarser levels. `pref` gives the
 two-character prefecture code. The regional name columns extend through
 the selected level and have suffixes `_name` (kanji), `_kana`, and
 `_romaji`. `count` counts distinct regions at the next level represented
-by the input polygons in each group. `n_parcels` counts original
-parcels. `total_area_ha` reports the total polygon area in hectares.
-`median_parcel_area_a` uses the full areas of the original parcels
-counted in each group, in ares. Groups with no assigned parcels have an
-`NA` median. The land improvement project equivalents of `n_parcels` and
-`median_parcel_area_a` are `n_polygons` and `median_polygon_area_a`.
-With `format = "tree"`, invisibly returns a character vector containing
-one element per line of the full tree.
+by the input polygons in each group. `n_polygons` counts original
+polygons, and `total_area_ha` reports the total polygon area in
+hectares. `median_polygon_area_a` uses the full areas of the original
+polygons counted in each group, in ares. Groups with no assigned
+polygons have an `NA` median. With `format = "tree"`, invisibly returns
+a character vector containing one element per line of the full tree.
 
 ## Details
 
 The summary covers the supplied polygons. For a subset of communities,
-higher-level totals cover that subset. Each original parcel is
+higher-level totals cover that subset. Each original Fude polygon is
 identified by `polygon_uuid` within its issue and reference years.
 
 Land improvement project polygons are identified by `uuid` within each
@@ -127,23 +125,23 @@ municipality and community names are looked up by `key` and
 `level = "pref"` are looked up by prefecture code. An unavailable or
 ambiguous name is returned as `NA`. Use
 [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)
-first for parcels without keys.
+first for Fude polygons without keys.
 
 For a full
 [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)
-result, region names come from `data$rcom`. The parcel reference year is
-retained alongside the reference year of those boundaries. For an
-individual `sf` layer such as `data$fude`, names are looked up using the
-reference year in that layer, as for
+result, region names come from `data$rcom`. The Fude Polygon reference
+year is retained alongside the reference year of those boundaries. For
+an individual `sf` layer such as `data$fude`, names are looked up using
+the reference year in that layer, as for
 [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md)
 input.
 
-A legacy parcel crossing boundaries is counted once in the community to
-which
+A legacy Fude polygon crossing boundaries is counted once in the
+community to which
 [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)
 assigned it. Its area is apportioned using the intersection geometries
 in `fude_split`. A region may therefore have a positive total area and
-zero assigned parcels. Parcels matched by `key` contribute their full
+zero assigned polygons. Polygons matched by `key` contribute their full
 area to the matched region.
 
 With `format = "tree"`, each branch displays its polygon count and total

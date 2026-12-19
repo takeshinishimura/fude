@@ -25,11 +25,10 @@ ls_fude(data)
 
 A data frame with one row per combination of data name, issue or data
 year, agricultural community reference year, and local government code.
-Fude Polygon counts are given in `n_parcels` by `issue_year`. Land
-improvement project polygon counts are given in `n_polygons` by
-`data_year`. Both sets of columns are included for mixed input. Missing
-years and local government codes are reported as `NA` using the recorded
-columns only.
+`n_polygons` gives the number of records. Fude Polygon layers use
+`issue_year`, and land improvement project layers use `data_year`. Mixed
+input includes both year columns. Missing years and local government
+codes are reported as `NA` using the recorded columns only.
 
 ## See also
 

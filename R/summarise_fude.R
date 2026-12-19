@@ -20,7 +20,7 @@
 #'   land improvement projects) and the agricultural community reference year.
 #'   For combined input, also show the boundary reference year. A shared
 #'   reference year appears once. Different reference
-#'   years appear together with the parcel year first and the boundary year
+#'   years appear together with the Fude Polygon year first and the boundary year
 #'   second, each labelled. If `FALSE`, retain only the years that vary across trees.
 #' @param show_key In the tree, show region codes after names. A region without
 #'   a name uses its code as its label.
@@ -32,7 +32,7 @@
 #'
 #' @details
 #' The summary covers the supplied polygons. For a subset of communities,
-#' higher-level totals cover that subset. Each original parcel is identified by
+#' higher-level totals cover that subset. Each original Fude polygon is identified by
 #' `polygon_uuid` within its issue and reference years.
 #'
 #' Land improvement project polygons are identified by `uuid` within each
@@ -43,18 +43,18 @@
 #' For input from [read_fude()], municipality and community names are looked up
 #' by `key` and `rcom_reference_year` in the package's tables. Prefecture names at
 #' `level = "pref"` are looked up by prefecture code. An unavailable or
-#' ambiguous name is returned as `NA`. Use [combine_fude()] first for parcels
+#' ambiguous name is returned as `NA`. Use [combine_fude()] first for Fude polygons
 #' without keys.
 #'
 #' For a full [combine_fude()] result, region names come from `data$rcom`.
-#' The parcel reference year is retained alongside the reference year of those
+#' The Fude Polygon reference year is retained alongside the reference year of those
 #' boundaries. For an individual `sf` layer such as `data$fude`, names are
 #' looked up using the reference year in that layer, as for [read_fude()] input.
 #'
-#' A legacy parcel crossing boundaries is counted once in the community to
+#' A legacy Fude polygon crossing boundaries is counted once in the community to
 #' which [combine_fude()] assigned it. Its area is apportioned using the
 #' intersection geometries in `fude_split`. A region may therefore have a
-#' positive total area and zero assigned parcels. Parcels matched by `key`
+#' positive total area and zero assigned polygons. Polygons matched by `key`
 #' contribute their full area to the matched region.
 #'
 #' With `format = "tree"`, each branch displays its polygon count and total area
@@ -74,12 +74,10 @@
 #' The regional name columns extend through the selected level and have
 #' suffixes `_name` (kanji), `_kana`, and `_romaji`.
 #' `count` counts distinct regions at the next level represented by the input
-#' polygons in each group. `n_parcels` counts original parcels. `total_area_ha` reports the total
-#' polygon area in hectares. `median_parcel_area_a` uses the full areas of
-#' the original parcels counted in each group, in ares. Groups with no
-#' assigned parcels have an `NA` median.
-#' The land improvement project equivalents of `n_parcels` and
-#' `median_parcel_area_a` are `n_polygons` and `median_polygon_area_a`.
+#' polygons in each group. `n_polygons` counts original polygons, and
+#' `total_area_ha` reports the total polygon area in hectares.
+#' `median_polygon_area_a` uses the full areas of the original polygons counted
+#' in each group, in ares. Groups with no assigned polygons have an `NA` median.
 #' With `format = "tree"`, invisibly returns a character vector containing
 #' one element per line of the full tree.
 #'
@@ -141,9 +139,9 @@ summarise_fude <- function(
     dplyr::group_by(dplyr::across(dplyr::all_of(groups))) |>
     dplyr::summarise(
       count = dplyr::n_distinct(.data$child_key, na.rm = TRUE),
-      n_parcels = sum(!is.na(.data$feature_area_m2)),
+      n_polygons = sum(!is.na(.data$feature_area_m2)),
       total_area_ha = sum(.data$area_m2) / 10000,
-      median_parcel_area_a = stats::median(.data$feature_area_m2, na.rm = TRUE) / 100,
+      median_polygon_area_a = stats::median(.data$feature_area_m2, na.rm = TRUE) / 100,
       .groups = "drop"
     )
 
@@ -181,10 +179,6 @@ summarise_fude <- function(
       .after = "rcom_reference_year"
     )
   }
-  if (project) {
-    result <- dplyr::rename(result, n_polygons = "n_parcels", median_polygon_area_a = "median_parcel_area_a")
-  }
-
   if (format == "tree") {
     lines <- fude_summary_tree(
       result, levels[regions], name_columns, by_land_type, ascii,
@@ -202,8 +196,7 @@ fude_summary_tree <- function(
     return(character())
   }
 
-  project <- "n_polygons" %in% names(summary)
-  counts <- if (project) summary$n_polygons else summary$n_parcels
+  project <- "data_year" %in% names(summary)
   name_by_region <- split(name_columns, sub("_[^_]+$", "", name_columns))
   group_rows <- function(rows, level) {
     split(rows, substr(summary$key[rows], 1L, widths[[level]]))
@@ -214,12 +207,8 @@ fude_summary_tree <- function(
     labels <- unique(labels[!is.na(labels)])
     key_label <- if (show_key || !length(labels)) paste0("[", code, "]")
     label <- paste(c(labels, key_label), collapse = " ")
-    n <- sum(counts[rows])
-    count_label <- if (project) {
-      ngettext(n, "%d polygon", "%d polygons")
-    } else {
-      ngettext(n, "%d parcel", "%d parcels")
-    }
+    n <- sum(summary$n_polygons[rows])
+    count_label <- ngettext(n, "%d polygon", "%d polygons")
     area <- sum(summary$total_area_ha[rows])
     rounded_area <- round(area, 4L)
     area_label <- if (area > 0 && rounded_area == 0) {
@@ -301,7 +290,7 @@ fude_summary_combined <- function(data, by_land_type) {
 
   rows <- dplyr::bind_rows(parcels, pieces)
   if (any(!rows$key %in% boundary$key)) {
-    stop("Every parcel key must match a boundary key in `data$rcom`.", call. = FALSE)
+    stop("Every Fude Polygon key must match a boundary key in `data$rcom`.", call. = FALSE)
   }
   list(rows = rows, boundary = boundary, boundary_rcom_reference_year = reference_year[1L])
 }
@@ -330,7 +319,7 @@ fude_summary_read <- function(data, by_land_type) {
       if (project) {
         stop("Every land improvement project polygon needs a community `key`.", call. = FALSE)
       }
-      stop("Every parcel needs a community `key`. Use `combine_fude()` for parcels without keys.", call. = FALSE)
+      stop("Every polygon needs a community `key`. Use `combine_fude()` for Fude polygons without keys.", call. = FALSE)
     }
 
     if (project) {

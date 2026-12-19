@@ -12,10 +12,10 @@ or a data frame or list of data frames with a \code{polygon_uuid} or \code{uuid}
 }
 \value{
 A data frame with one row per combination of data name, issue or data year,
-agricultural community reference year, and local government code. Fude
-Polygon counts are given in \code{n_parcels} by \code{issue_year}. Land improvement
-project polygon counts are given in \code{n_polygons} by \code{data_year}. Both sets
-of columns are included for mixed input. Missing years and local
+agricultural community reference year, and local government code.
+\code{n_polygons} gives the number of records. Fude Polygon layers use
+\code{issue_year}, and land improvement project layers use \code{data_year}.
+Mixed input includes both year columns. Missing years and local
 government codes are reported as \code{NA} using the recorded columns only.
 }
 \description{

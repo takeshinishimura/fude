@@ -64,10 +64,10 @@ or a data frame or list of data frames with a <code>polygon_uuid</code> or <code
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with one row per combination of data name, issue or data year,
-agricultural community reference year, and local government code. Fude
-Polygon counts are given in <code>n_parcels</code> by <code>issue_year</code>. Land improvement
-project polygon counts are given in <code>n_polygons</code> by <code>data_year</code>. Both sets
-of columns are included for mixed input. Missing years and local
+agricultural community reference year, and local government code.
+<code>n_polygons</code> gives the number of records. Fude Polygon layers use
+<code>issue_year</code>, and land improvement project layers use <code>data_year</code>.
+Mixed input includes both year columns. Missing years and local
 government codes are reported as <code>NA</code> using the recorded columns only.</p>
     </div>
     <div class="section level2">

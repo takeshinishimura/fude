@@ -6,8 +6,8 @@
   now reads MAFF land improvement project polygon ZIP files.
 - Added
   [`summarise_fude()`](https://takeshinishimura.github.io/fude/reference/summarise_fude.md)
-  to report parcel counts and areas by region, release year, and
-  optionally land type, as a table or a text tree.
+  to report polygon counts and areas by region, year, and optionally
+  land type, as a table or a text tree.
 - Added
   [`summarise_boundary()`](https://takeshinishimura.github.io/fude/reference/summarise_boundary.md)
   to display the regional hierarchy as a table or a text tree, with

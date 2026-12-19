@@ -69,14 +69,16 @@ test_that("ls_fude() lists project polygons by recorded data year and municipali
   expect_identical(listed$rcom_reference_year, rep(2025L, 3L))
   expect_identical(listed$local_government_cd, c("382078", "382078", NA_character_))
   expect_identical(listed$n_polygons, rep(1L, 3L))
-  expect_false(any(c("issue_year", "n_parcels") %in% names(listed)))
+  expect_false("issue_year" %in% names(listed))
 
   layers$MB0001_2026_2025_38 <- data.frame(
-    polygon_uuid = "parcel", issue_year = 2026L, rcom_reference_year = 2025L, local_government_cd = "382078"
+    polygon_uuid = c("parcel-a", "parcel-b"), issue_year = 2026L,
+    rcom_reference_year = 2025L, local_government_cd = "382078"
   )
   mixed <- ls_fude(layers)
-  expect_identical(mixed$n_polygons, c(NA_integer_, 1L, 1L, 1L))
-  expect_identical(mixed$n_parcels, c(1L, NA_integer_, NA_integer_, NA_integer_))
+  expect_identical(mixed$n_polygons, c(2L, 1L, 1L, 1L))
+  expect_identical(mixed$issue_year, c(2026L, rep(NA_integer_, 3L)))
+  expect_identical(mixed$data_year, c(NA_integer_, 2023L, 2024L, NA_integer_))
 })
 
 test_that("extract_fude() filters project polygons by data year and community reference year", {
