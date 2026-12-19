@@ -25,7 +25,8 @@ boundary layers.}
 }
 \value{
 If \code{layer = FALSE}, an \code{\link[sf:sf]{sf::sf()}} object. If \code{layer = TRUE}, a named list of
-\code{\link[sf:sf]{sf::sf()}} objects.
+\code{\link[sf:sf]{sf::sf()}} objects. The \code{city} and \code{kcity} layers contain a \code{flag} factor
+with value \code{1} for selected regions and \code{0} for context regions.
 }
 \description{
 \code{extract_boundary()} extracts subsets of agricultural community boundary data

@@ -27,7 +27,7 @@ install.packages("fude")
 To try the development version, install it from GitHub.
 
 ``` r
-# install.packages("pak")
+# devtools::install_github("takeshinishimura/fude")
 pak::pak("takeshinishimura/fude")
 ```
 
@@ -132,13 +132,11 @@ The example below maps parcels in eight communities on Gogoshima,
 Matsuyama.
 
 ``` r
-library(ggplot2)
-
 map_data <- combine_fude(d, b, city = "松山市", rcom = "由良|北浦|鷲ケ巣|門田|馬磯|泊|御手洗|船越")
 #> 8 boundary features extracted.
 
 summarise_boundary(map_data$fude)
-#> Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)
+#> Agricultural community boundaries (boundary_year = 2025, rcom_reference_year = 2025)
 #> └─ 愛媛県 えひめけん Ehime [38] / 1
 #>     └─ 松山市 まつやまし Matsuyama-shi [38201] / 1
 #>         └─ 興居島村 [3820102] / 8
@@ -150,24 +148,11 @@ summarise_boundary(map_data$fude)
 #>             ├─ 北浦 きたうら Kitaura [3820102007]
 #>             ├─ 門田 かどた Kadota [3820102008]
 #>             └─ 馬磯 うまいそ Umaiso [3820102009]
-summarise_boundary(map_data$fude, name_style = "kana", format = "table")
-#> # A tibble: 11 × 7
-#>    key        level name     kana   rcom_reference_year boundary_year n_children
-#>    <chr>      <chr> <chr>    <chr>  <chr>               <chr>              <int>
-#>  1 38         pref  <NA>     えひめけん… 2025                2025                   1
-#>  2 38201      city  <NA>     まつやまし… 2025                2025                   1
-#>  3 3820102    kcity 興居島村 <NA>   2025                2025                   8
-#>  4 3820102001 rcom  <NA>     みたらい…… 2025                2025                   0
-#>  5 3820102002 rcom  <NA>     とまり 2025                2025                   0
-#>  6 3820102003 rcom  <NA>     ふなこし…… 2025                2025                   0
-#>  7 3820102005 rcom  <NA>     わしがす…… 2025                2025                   0
-#>  8 3820102006 rcom  <NA>     ゆら   2025                2025                   0
-#>  9 3820102007 rcom  <NA>     きたうら…… 2025                2025                   0
-#> 10 3820102008 rcom  <NA>     かどた 2025                2025                   0
-#> 11 3820102009 rcom  <NA>     うまいそ…… 2025                2025                   0
 ```
 
 ``` r
+library(ggplot2)
+
 ggplot(map_data$fude) +
   geom_sf(aes(fill = rcom_name), alpha = 0.8) +
   guides(fill = guide_legend(reverse = TRUE, title = "興居島の集落別耕地")) +
@@ -186,10 +171,10 @@ Ministry of Agriculture, Forestry and Fisheries.
 
 ``` r
 summarise_fude(map_data, name_style = "romaji")
-#> Fude Polygon summary (issue_year = 2026, rcom_reference_year = 2025)
-#> └─ Ehime [38] (1566 parcels, 281.1996 ha)
-#>     └─ Matsuyama-shi [38201] (1566 parcels, 281.1996 ha)
-#>         └─ 興居島村 [3820102] (1566 parcels, 281.1996 ha)
+#> Fude Polygon (issue_year = 2026, rcom_reference_year = 2025)
+#> └─ Ehime [38] (1566 parcels, 281.1996 ha) / 1
+#>     └─ Matsuyama-shi [38201] (1566 parcels, 281.1996 ha) / 1
+#>         └─ 興居島村 [3820102] (1566 parcels, 281.1996 ha) / 8
 #>             ├─ Mitarai [3820102001] (80 parcels, 20.1307 ha)
 #>             ├─ Tomari [3820102002] (450 parcels, 84.0192 ha)
 #>             ├─ Funakoshi [3820102003] (58 parcels, 10.4557 ha)
@@ -198,20 +183,6 @@ summarise_fude(map_data, name_style = "romaji")
 #>             ├─ Kitaura [3820102007] (95 parcels, 13.3615 ha)
 #>             ├─ Kadota [3820102008] (402 parcels, 68.5312 ha)
 #>             └─ Umaiso [3820102009] (107 parcels, 15.0845 ha)
-summarise_fude(map_data, name_style = "kanji", format = "table")
-#> # A tibble: 8 × 11
-#>   key        pref  pref_name city_name kcity_name rcom_name issue_year
-#>   <chr>      <chr> <chr>     <chr>     <chr>      <chr>          <int>
-#> 1 3820102001 38    愛媛県    松山市    興居島村   御手洗          2026
-#> 2 3820102002 38    愛媛県    松山市    興居島村   泊              2026
-#> 3 3820102003 38    愛媛県    松山市    興居島村   船越            2026
-#> 4 3820102005 38    愛媛県    松山市    興居島村   鷲ケ巣          2026
-#> 5 3820102006 38    愛媛県    松山市    興居島村   由良            2026
-#> 6 3820102007 38    愛媛県    松山市    興居島村   北浦            2026
-#> 7 3820102008 38    愛媛県    松山市    興居島村   門田            2026
-#> 8 3820102009 38    愛媛県    松山市    興居島村   馬磯            2026
-#> # ℹ 4 more variables: rcom_reference_year <dbl>, n_parcels <int>,
-#> #   total_area_ha <dbl>, median_parcel_area_a <dbl>
 ```
 
 ### Explore the map interactively

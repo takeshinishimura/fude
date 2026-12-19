@@ -128,6 +128,12 @@ test_that("extract_boundary() carries unambiguous years into aggregated layers",
   expect_identical(selected$pref$boundary_year, NA_integer_)
   expect_identical(selected$city$boundary_year, c(2025L, 2026L))
   expect_identical(selected$kcity$boundary_year, c(2025L, 2026L))
+
+  one_city <- suppressMessages(extract_boundary(list(matsuyama, ozu), city = "382078", layer = TRUE))
+  expect_identical(as.character(one_city$city$flag), c("0", "1"))
+  expect_identical(as.character(one_city$kcity$flag), c("0", "1"))
+  expect_false("fill" %in% names(one_city$city))
+  expect_identical(as.character(bind_fude(one_city, one_city)$city$flag), "1")
 })
 
 test_that("combine_fude() warns and keeps matching keys across reference years", {
@@ -148,6 +154,12 @@ test_that("combine_fude() warns and keeps matching keys across reference years",
   expect_identical(result$fude$rcom_name, b$rcom_name)
   expect_identical(result$fude$rcom_reference_year, 2020L)
   expect_identical(result$rcom$rcom_reference_year, 2025L)
+  expect_identical(summarise_boundary(result$fude, level = "rcom", format = "table")$rcom_reference_year, "2020")
+
+  d$rcom_reference_year <- NULL
+  unknown <- suppressMessages(combine_fude(d, list(b), "382078"))
+  expect_identical(unknown$fude$rcom_reference_year, NA_integer_)
+  expect_identical(summarise_fude(unknown, format = "table")$boundary_rcom_reference_year, 2025L)
 
   expect_error(
     suppressMessages(combine_fude(d[2L, ], list(b), "382078")),

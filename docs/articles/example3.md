@@ -71,9 +71,9 @@ library(ggrepel)
 library(cowplot)
 
 minimap <- ggplot() +
-  geom_sf(data = db$city, aes(fill = fill), color = NA) +
+  geom_sf(data = db$city, aes(fill = flag), color = NA) +
   geom_sf_text(data = db$city, aes(label = city_name), family = "Hiragino Sans") +
-  gghighlight(fill == 1) +
+  gghighlight(flag == 1) +
   geom_sf(data = db$rcom_union, fill = "black", linewidth = 0) +
   theme_void() +
   theme(panel.background = element_rect(fill = "aliceblue")) +
@@ -96,7 +96,7 @@ mainmap <- ggplot() +
   theme_void() +
   theme(legend.position = "none")
 
-bbox <- sf::st_bbox(db$city[db$city$fill == 1, ])
+bbox <- sf::st_bbox(db$city[db$city$flag == 1, ])
 bbox_rcom <- sf::st_bbox(db$rcom)
 
 ggdraw(mainmap) +

@@ -12,6 +12,8 @@
   and
   [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)
   to `issue_year`.
+- Renamed `fill` to `flag` in the municipality and former municipality
+  boundary layers.
 - Added
   [`summarise_boundary()`](https://takeshinishimura.github.io/fude/reference/summarise_boundary.md)
   to display the regional hierarchy as a table or a text tree, with

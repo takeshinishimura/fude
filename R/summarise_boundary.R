@@ -11,18 +11,24 @@
 #'   and the corresponding region name columns.
 #' @param file For tree output, a file path for UTF-8 text. If `NULL`, print
 #'   to the console. An existing file at the specified path is overwritten.
+#' @param level Choose `"rcom"` for agricultural communities, `"kcity"` for
+#'   former municipalities, `"city"` for municipalities, or `"pref"` for
+#'   prefectures. The table returns rows at the selected level. The tree shows
+#'   the hierarchy through that level. If `NULL` (the default), include all
+#'   available levels in both formats.
 #' @param name_style Name styles to display. Use `"all"` (the default), or one
 #'   or more of `"kanji"`, `"kana"`, and `"romaji"`. Former municipality names
-#'   use `kcity_name` for every style.
+#'   use `kcity_name` for every style. The table always includes kanji names
+#'   when available.
 #' @param format Choose `"tree"` (the default) or `"table"`.
 #' @param show_year In the tree, show the agricultural community reference
 #'   year (`rcom_reference_year`) and boundary dataset year (`boundary_year`) in
 #'   the heading. List all known dataset years when more than one is present. Use
 #'   `unknown` when a year is unavailable.
 #' @param show_key In the tree, show available region codes after names.
-#' @param show_count In the tree, append `/ ...` to region labels with
-#'   child nodes. The count includes the distinct nodes displayed immediately
-#'   below that label.
+#' @param show_count In the tree, append `/ ...` to region labels to show the
+#'   number of distinct regions at the next available level. Zero counts are
+#'   omitted. Counts include regions immediately below the displayed hierarchy.
 #' @param ascii Logical. If `TRUE`, use ASCII branch markers.
 #' @param max_lines A non-negative integer or `Inf` (the default). Limits the
 #'   number of tree lines displayed in the console, including headings. When
@@ -44,11 +50,11 @@
 #' @returns
 #' With `format = "table"`, a tibble with one row per region, agricultural
 #' community reference year (`rcom_reference_year`), and boundary dataset year
-#' (`boundary_year`). The first two columns are `key`, the regional code, and
-#' `level`, the regional level (`pref`, `city`, `kcity`, or `rcom`). The
-#' `name`, `kana`, and `romaji` columns give the selected names, with former
-#' municipality names in `name`. `n_children` counts distinct regions at the
-#' next displayed level. Missing names, codes, and years are reported as `NA`.
+#' (`boundary_year`). The first two columns are `level`, the regional level,
+#' and `key`, the regional code. `name` contains the kanji name. The `kana` and
+#' `romaji` columns contain the requested additional names. `count` counts
+#' distinct regions at the next available level in the input. Missing names,
+#' codes, and years are reported as `NA`.
 #' Both year columns are character vectors.
 #'
 #' With `format = "tree"`, invisibly returns a character vector containing one
@@ -66,6 +72,7 @@
 #'   boundary_year = 2025L
 #' )
 #' summarise_boundary(b, format = "table")
+#' summarise_boundary(b, format = "table", level = "city")
 #' summarise_boundary(b, format = "tree", name_style = "kanji", max_lines = 4)
 #' summarise_boundary(b["pref_name"], format = "tree", show_year = FALSE)
 #' summarise_boundary(b, format = "tree", file = tempfile(fileext = ".txt"))
@@ -75,6 +82,7 @@
 summarise_boundary <- function(
   boundary,
   file = NULL,
+  level = NULL,
   name_style = "all",
   format = c("tree", "table"),
   show_year = TRUE,
@@ -89,8 +97,13 @@ summarise_boundary <- function(
   }
 
   regions <- c("pref", "city", "kcity", "rcom")
+  level_index <- if (!is.null(level)) match(match.arg(level, rev(regions)), regions)
   name_columns <- region_name_columns(regions, name_style)
   all_name_columns <- region_name_columns(regions, "all")
+  if (format == "table") {
+    kanji_columns <- region_name_columns(regions, "kanji")
+    name_columns <- Map(\(kanji, selected) unique(c(kanji, selected)), kanji_columns, name_columns)
+  }
 
   layers <- if (is.data.frame(boundary)) list(boundary) else boundary
   if (!is.list(layers) || !all(vapply(layers, is.data.frame, logical(1)))) {
@@ -162,20 +175,31 @@ summarise_boundary <- function(
   if (format == "table") {
     return(boundary_summary_table(
       x[rows_with_labels, year_cols], rows_with_labels, regions, available_levels,
-      name_columns, group_rows, first_label
+      name_columns, group_rows, first_label, level_index
     ))
   }
-  if (!length(rows_with_labels)) {
+  next_level <- NA_integer_
+  if (!is.null(level_index)) {
+    next_level <- available_levels[available_levels > level_index][1L]
+    available_levels <- available_levels[available_levels <= level_index]
+  }
+  if (!length(rows_with_labels) || !length(available_levels)) {
     return(write_region_tree(character(), file, max_lines))
   }
 
-  label_region <- function(group, level, code, n_children) {
+  last_level <- utils::tail(available_levels, 1L)
+  label_region <- function(group, level, code, child_count) {
     labels <- vapply(name_columns[[level]], first_label, character(1), rows = group)
     labels <- unique(labels[!is.na(labels)])
     key_label <- if (!startsWith(code, "name:") && (show_key || !length(labels))) paste0("[", code, "]")
     label <- paste(c(labels, key_label), collapse = " ")
-    if (show_count && n_children > 0L) {
-      label <- paste0(label, " / ", n_children)
+    if (show_count) {
+      if (level == last_level && !is.na(next_level)) {
+        child_count <- length(group_rows(group, next_level))
+      }
+      if (child_count > 0L) {
+        label <- paste0(label, " / ", child_count)
+      }
     }
     label
   }
@@ -191,7 +215,7 @@ summarise_boundary <- function(
       data_years <- x[["boundary_year"]][rows]
       data_years <- sort(unique(data_years[!is.na(data_years) & nzchar(data_years)]))
       data_year_label <- if (length(data_years)) paste(data_years, collapse = ", ") else "unknown"
-      title <- paste0(title, " (rcom_reference_year = ", year, ", boundary_year = ", data_year_label, ")")
+      title <- paste0(title, " (boundary_year = ", data_year_label, ", rcom_reference_year = ", year, ")")
     } else if (length(year_groups) > 1L) {
       title <- paste0(title, " (rcom_reference_year = ", year, ")")
     }
@@ -201,13 +225,20 @@ summarise_boundary <- function(
 }
 
 boundary_summary_table <- function(
-  years, rows, regions, levels, name_columns, group_rows, first_label
+  years, rows, regions, levels, name_columns, group_rows, first_label, level_index
 ) {
   fields <- intersect(c("name", "kana", "romaji"), sub("^[^_]+_", "", unlist(name_columns)))
-  empty <- dplyr::tibble(key = character(), level = character())
+  empty <- dplyr::tibble(level = character(), key = character())
   empty[fields] <- lapply(fields, \(field) character())
   empty[names(years)] <- years[FALSE, , drop = FALSE]
-  empty$n_children <- integer()
+  empty$count <- integer()
+
+  if (!is.null(level_index)) {
+    if (!level_index %in% levels) {
+      return(empty)
+    }
+    levels <- levels[levels >= level_index]
+  }
 
   collect_levels <- function(groups, levels, year) {
     if (!length(groups)) {
@@ -217,7 +248,7 @@ boundary_summary_table <- function(
     region <- regions[[level]]
     keys <- names(groups)
     keys[startsWith(keys, "name:")] <- NA_character_
-    result <- dplyr::tibble(key = keys, level = region)
+    result <- dplyr::tibble(level = region, key = keys)
     columns <- paste0(region, "_", fields)
     result[fields] <- lapply(columns, function(column) {
       if (column %in% name_columns[[level]]) {
@@ -226,11 +257,11 @@ boundary_summary_table <- function(
       rep(NA_character_, length(groups))
     })
     result[names(year)] <- year[rep(1L, length(groups)), , drop = FALSE]
-    result$n_children <- integer(length(groups))
+    result$count <- integer(length(groups))
     if (length(levels) > 1L) {
       children <- lapply(groups, group_rows, levels[[2L]])
-      result$n_children <- lengths(children, use.names = FALSE)
-      if (any(result$n_children > 0L)) {
+      result$count <- lengths(children, use.names = FALSE)
+      if (is.null(level_index) && any(result$count > 0L)) {
         return(dplyr::bind_rows(result, collect_levels(do.call(c, unname(children)), levels[-1L], year)))
       }
     }

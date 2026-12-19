@@ -19,18 +19,34 @@ test_that("summarise_boundary() counts distinct child regions within each pair o
 
   result <- summarise_boundary(list(prior, boundary, updated), format = "table")
   expect_s3_class(result, "tbl_df")
-  expect_identical(names(result)[1:2], c("key", "level"))
+  expect_identical(names(result)[1:2], c("level", "key"))
   table_2025 <- result[result$rcom_reference_year == "2025" & result$boundary_year == "2025", ]
   expect_identical(table_2025$level, c("pref", "city", "city", "kcity", "rcom", "rcom"))
   expect_identical(table_2025$key, c("38", "38201", "38202", "3820102", "3820102001", "3820102002"))
-  expect_identical(table_2025$n_children, c(2L, 1L, 0L, 2L, 0L, 0L))
+  expect_identical(table_2025$count, c(2L, 1L, 0L, 2L, 0L, 0L))
   expect_identical(result$boundary_year[result$key == "3820102001"], c("2020", "2025", "2026"))
   expect_identical(result$name[result$key == "3820102001"], c("Previous name", "Tomari", "Tomari"))
 
   romaji <- summarise_boundary(boundary, format = "table", name_style = "romaji")
   expect_false("kana" %in% names(romaji))
-  expect_identical(romaji$name[romaji$level == "kcity"], "Gogoshima")
+  expect_identical(romaji$name, table_2025$name)
   expect_identical(romaji$romaji[romaji$level == "rcom"], c("Tomari", "Tomari"))
+
+  kana <- summarise_boundary(boundary, format = "table", name_style = "kana")
+  expect_identical(kana$name, table_2025$name)
+  expect_false("romaji" %in% names(kana))
+
+  for (level in unique(table_2025$level)) {
+    expect_identical(
+      summarise_boundary(boundary, format = "table", level = level),
+      table_2025[table_2025$level == level, ]
+    )
+  }
+  expect_identical(
+    capture_boundary_summary(boundary, level = "city", ascii = TRUE, show_year = FALSE),
+    c("Agricultural community boundaries", "`- Ehime [38] / 2", "    |- Matsuyama [38201] / 1",
+      "    `- Imabari [38202]")
+  )
 })
 
 test_that("summarise_boundary() returns typed tables for keyless and empty inputs", {
@@ -38,7 +54,7 @@ test_that("summarise_boundary() returns typed tables for keyless and empty input
   result <- summarise_boundary(prefectures, format = "table")
   expect_identical(result$name, c("Ehime", "Kochi"))
   expect_identical(result$key, rep(NA_character_, 2L))
-  expect_identical(result$n_children, c(0L, 0L))
+  expect_identical(result$count, c(0L, 0L))
   expect_identical(result$boundary_year, rep(NA_character_, 2L))
   expect_identical(summarise_boundary(list(), format = "table"), result[FALSE, , drop = FALSE])
 })
@@ -59,7 +75,7 @@ test_that("summarise_boundary() defaults to a tree with counts and distinct regi
   expect_identical(
     utils::capture.output(summarise_boundary(boundary)),
     c(
-      "Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2026)",
+      "Agricultural community boundaries (boundary_year = 2026, rcom_reference_year = 2025)",
       "\u2514\u2500 \u611b\u5a9b\u770c [38] / 1",
       "    \u2514\u2500 \u677e\u5c71\u5e02 [38201] / 1",
       "        \u2514\u2500 \u8208\u5c45\u5cf6\u6751 [3820102] / 2",
@@ -100,8 +116,8 @@ test_that("summarise_boundary(format = \"tree\") handles lists with different re
   expect_identical(
     capture_boundary_summary(list(old, recent), show_year = TRUE, show_count = FALSE)[c(1L, 6L)],
     c(
-      "Agricultural community boundaries (rcom_reference_year = 2020, boundary_year = 2020)",
-      "Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)"
+      "Agricultural community boundaries (boundary_year = 2020, rcom_reference_year = 2020)",
+      "Agricultural community boundaries (boundary_year = 2025, rcom_reference_year = 2025)"
     )
   )
 
@@ -109,7 +125,7 @@ test_that("summarise_boundary(format = \"tree\") handles lists with different re
   updated$boundary_year <- 2026L
   expect_identical(
     capture_boundary_summary(list(recent, updated), show_year = TRUE, show_count = FALSE)[1L],
-    "Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025, 2026)"
+    "Agricultural community boundaries (boundary_year = 2025, 2026, rcom_reference_year = 2025)"
   )
 })
 
@@ -140,7 +156,7 @@ test_that("summarise_boundary(format = \"tree\") stops at the boundary level and
   expect_identical(capture_boundary_summary(boundary[FALSE, ]), character())
   expect_identical(
     capture_boundary_summary(boundary, show_year = TRUE, show_count = FALSE)[1L],
-    "Agricultural community boundaries (rcom_reference_year = unknown, boundary_year = unknown)"
+    "Agricultural community boundaries (boundary_year = unknown, rcom_reference_year = unknown)"
   )
   expect_error(summarise_boundary(format = "tree", boundary["key"]), "Missing boundary columns")
 })

@@ -26,7 +26,8 @@ community names in Japanese.}
 without community keys match the target municipality in multiple release years.}
 }
 \value{
-A named list of \code{\link[sf:sf]{sf::sf()}} objects.
+A named list of \code{\link[sf:sf]{sf::sf()}} objects. The \code{city} and \code{kcity} layers contain
+a \code{flag} factor with value \code{1} for selected regions and \code{0} for context regions.
 }
 \description{
 \code{combine_fude()} combines Fude Polygon data with agricultural community
@@ -38,6 +39,8 @@ Polygons with agricultural community keys are matched to the selected
 boundaries by \code{key}. If the matched polygons and boundaries have different
 known reference years, the function warns and returns the matches. The same
 key can refer to different communities across reference years.
+For key matches, \code{fude$rcom_reference_year} records the parcel key's reference
+year. Joined region names and \code{rcom$rcom_reference_year} come from the boundaries.
 An error is raised if the input has keyed polygons, but none of the polygons
 match the selected boundaries.
 Selected boundary parts with the same \code{key} are dissolved before matching.

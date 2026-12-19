@@ -59,9 +59,9 @@ bind_fude <- function(...) {
       tmp <- tmp[order(tmp[[order_column]], decreasing = TRUE), ]
     }
 
-    if ("fill" %in% names(tmp)) {
+    if (nm %in% c("city", "kcity") && "flag" %in% names(tmp)) {
       tmp <- tmp |>
-        dplyr::slice_max(order_by = .data$fill, n = 1, with_ties = TRUE)
+        dplyr::slice_max(order_by = .data$flag, n = 1, with_ties = TRUE)
     }
 
     if (!inherits(tmp, "sf")) {

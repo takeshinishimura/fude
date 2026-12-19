@@ -47,6 +47,9 @@
 <span>  name_style <span class="op">=</span> <span class="st">"all"</span>,</span>
 <span>  format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tree"</span>, <span class="st">"table"</span><span class="op">)</span>,</span>
 <span>  by_land_type <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  show_year <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  show_key <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  show_count <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  ascii <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  max_lines <span class="op">=</span> <span class="cn">Inf</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -89,6 +92,24 @@ includes them.</p></dd>
 form a separate group. A <code>land_type</code> column is required in this case.</p></dd>
 
 
+<dt id="arg-show-year">show_year<a class="anchor" aria-label="anchor" href="#arg-show-year"></a></dt>
+<dd><p>In the tree, show the issue year and the agricultural
+community reference years for the parcels and, for combined input, the
+boundaries. A shared reference year appears once. Different reference
+years appear together with the parcel year first and the boundary year
+second, each labelled. If <code>FALSE</code>, retain only the years that vary across trees.</p></dd>
+
+
+<dt id="arg-show-key">show_key<a class="anchor" aria-label="anchor" href="#arg-show-key"></a></dt>
+<dd><p>In the tree, show region codes after names. A region without
+a name uses its code as its label.</p></dd>
+
+
+<dt id="arg-show-count">show_count<a class="anchor" aria-label="anchor" href="#arg-show-count"></a></dt>
+<dd><p>In the tree, append <code>/ ...</code> to region labels to show the
+number of distinct regions at the next level. Zero counts are omitted.</p></dd>
+
+
 <dt id="arg-ascii">ascii<a class="anchor" aria-label="anchor" href="#arg-ascii"></a></dt>
 <dd><p>If <code>TRUE</code>, use ASCII branch markers in the tree.</p></dd>
 
@@ -102,13 +123,15 @@ File output and the returned character vector contain the full tree.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with one row per region, <code>issue_year</code>, and <code>rcom_reference_year</code>,
 and per <code>land_type</code> when requested. <code>rcom_reference_year</code> is the reference year
-of the boundaries for <code><a href="combine_fude.html">combine_fude()</a></code> input or the parcels for <code><a href="read_fude.html">read_fude()</a></code>
-input. It is <code>NA</code> if unavailable. <code>key</code> gives the ten-character region code,
+recorded for the parcel key. For a full <code><a href="combine_fude.html">combine_fude()</a></code> result,
+<code>boundary_rcom_reference_year</code> gives the reference year of <code>data$rcom</code>. An
+unavailable year is <code>NA</code>. <code>key</code> gives the ten-character region code,
 padded with zeros at coarser levels. <code>pref</code> gives the two-character prefecture
 code.
 The regional name columns extend through the selected level and have
 suffixes <code>_name</code> (kanji), <code>_kana</code>, and <code>_romaji</code>.
-<code>n_parcels</code> counts original parcels. <code>total_area_ha</code> reports the total
+<code>count</code> counts distinct regions at the next level represented by the input
+parcels in each group. <code>n_parcels</code> counts original parcels. <code>total_area_ha</code> reports the total
 polygon area in hectares. <code>median_parcel_area_a</code> uses the full areas of
 the original parcels counted in each group, in ares. Groups with no
 assigned parcels have an <code>NA</code> median.
@@ -125,15 +148,19 @@ by <code>key</code> and <code>rcom_reference_year</code> in the package's tables
 <code>level = "pref"</code> are looked up by prefecture code. An unavailable or
 ambiguous name is returned as <code>NA</code>. Use <code><a href="combine_fude.html">combine_fude()</a></code> first for parcels
 without keys.</p>
+<p>For a full <code><a href="combine_fude.html">combine_fude()</a></code> result, region names come from <code>data$rcom</code>.
+The parcel reference year is retained alongside the reference year of those
+boundaries. For an individual <code>sf</code> layer such as <code>data$fude</code>, names are
+looked up using the reference year in that layer, as for <code><a href="read_fude.html">read_fude()</a></code> input.</p>
 <p>A legacy parcel crossing boundaries is counted once in the community to
 which <code><a href="combine_fude.html">combine_fude()</a></code> assigned it. Its area is apportioned using the
 intersection geometries in <code>fude_split</code>. A region may therefore have a
 positive total area and zero assigned parcels. Parcels matched by <code>key</code>
 contribute their full area to the matched region.</p>
-<p>With <code>format = "tree"</code>, each branch displays its parcel count and total
-area in hectares. <code>level</code> sets the deepest visible regional level. Separate
-trees are shown for each combination of issue year, reference year, and
-land type when requested.</p>
+<p>With <code>format = "tree"</code>, each branch displays its parcel count and total area
+in hectares. <code>level</code> sets the deepest visible regional level. Child counts
+include regions immediately below that level. Separate trees are shown for
+each combination of issue year, reference year, and land type when requested.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

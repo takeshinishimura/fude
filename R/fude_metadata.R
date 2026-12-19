@@ -1,3 +1,8 @@
+.onLoad <- function(libname, pkgname) {
+  utils::globalVariables(c(".data"))
+  NULL
+}
+
 validate_fude <- function(
   data
 ) {

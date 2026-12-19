@@ -7,6 +7,7 @@
 summarise_boundary(
   boundary,
   file = NULL,
+  level = NULL,
   name_style = "all",
   format = c("tree", "table"),
   show_year = TRUE,
@@ -26,9 +27,16 @@ and the corresponding region name columns.}
 \item{file}{For tree output, a file path for UTF-8 text. If \code{NULL}, print
 to the console. An existing file at the specified path is overwritten.}
 
+\item{level}{Choose \code{"rcom"} for agricultural communities, \code{"kcity"} for
+former municipalities, \code{"city"} for municipalities, or \code{"pref"} for
+prefectures. The table returns rows at the selected level. The tree shows
+the hierarchy through that level. If \code{NULL} (the default), include all
+available levels in both formats.}
+
 \item{name_style}{Name styles to display. Use \code{"all"} (the default), or one
 or more of \code{"kanji"}, \code{"kana"}, and \code{"romaji"}. Former municipality names
-use \code{kcity_name} for every style.}
+use \code{kcity_name} for every style. The table always includes kanji names
+when available.}
 
 \item{format}{Choose \code{"tree"} (the default) or \code{"table"}.}
 
@@ -39,9 +47,9 @@ the heading. List all known dataset years when more than one is present. Use
 
 \item{show_key}{In the tree, show available region codes after names.}
 
-\item{show_count}{In the tree, append \verb{/ ...} to region labels with
-child nodes. The count includes the distinct nodes displayed immediately
-below that label.}
+\item{show_count}{In the tree, append \verb{/ ...} to region labels to show the
+number of distinct regions at the next available level. Zero counts are
+omitted. Counts include regions immediately below the displayed hierarchy.}
 
 \item{ascii}{Logical. If \code{TRUE}, use ASCII branch markers.}
 
@@ -53,11 +61,11 @@ the returned character vector contain the full tree.}
 \value{
 With \code{format = "table"}, a tibble with one row per region, agricultural
 community reference year (\code{rcom_reference_year}), and boundary dataset year
-(\code{boundary_year}). The first two columns are \code{key}, the regional code, and
-\code{level}, the regional level (\code{pref}, \code{city}, \code{kcity}, or \code{rcom}). The
-\code{name}, \code{kana}, and \code{romaji} columns give the selected names, with former
-municipality names in \code{name}. \code{n_children} counts distinct regions at the
-next displayed level. Missing names, codes, and years are reported as \code{NA}.
+(\code{boundary_year}). The first two columns are \code{level}, the regional level,
+and \code{key}, the regional code. \code{name} contains the kanji name. The \code{kana} and
+\code{romaji} columns contain the requested additional names. \code{count} counts
+distinct regions at the next available level in the input. Missing names,
+codes, and years are reported as \code{NA}.
 Both year columns are character vectors.
 
 With \code{format = "tree"}, invisibly returns a character vector containing one
@@ -91,6 +99,7 @@ b <- data.frame(
   boundary_year = 2025L
 )
 summarise_boundary(b, format = "table")
+summarise_boundary(b, format = "table", level = "city")
 summarise_boundary(b, format = "tree", name_style = "kanji", max_lines = 4)
 summarise_boundary(b["pref_name"], format = "tree", show_year = FALSE)
 summarise_boundary(b, format = "tree", file = tempfile(fileext = ".txt"))

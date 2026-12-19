@@ -21,17 +21,21 @@ test_that("summarise_fude() allocates split areas and counts original parcels on
   expect_identical(result$key, boundary$key[1:2])
   expect_identical(result$rcom_name, c("West", "East"))
   expect_identical(result$rcom_reference_year, c(2020L, 2020L))
+  expect_identical(result$boundary_rcom_reference_year, c(2020L, 2020L))
   expect_identical(result$land_type, c(100L, 100L))
+  expect_identical(result$count, c(0L, 0L))
   expect_identical(result$n_parcels, c(1L, 0L))
   expect_equal(result$total_area_ha, c(0.06, 0.04))
   expect_equal(result$median_parcel_area_a, c(10, NA_real_))
 
   former <- summarise_fude(combined, format = "table", level = "kcity")
   expect_identical(former$key, c("3820701000", "3820702000"))
+  expect_identical(former$count, c(1L, 1L))
   expect_equal(former$total_area_ha, c(0.06, 0.04))
 
   city <- summarise_fude(combined, format = "table", level = "city")
   expect_identical(city$key, "3820700000")
+  expect_identical(city$count, 2L)
   expect_identical(city$n_parcels, 1L)
   expect_equal(city$total_area_ha, 0.10)
   expect_equal(city$median_parcel_area_a, 10)
@@ -43,11 +47,25 @@ test_that("summarise_fude() allocates split areas and counts original parcels on
 
   expect_output(
     tree <- summarise_fude(combined, ascii = TRUE),
-    "Fude Polygon summary", fixed = TRUE
+    "Fude Polygon", fixed = TRUE
   )
-  expect_true("`- Ehime [38] (1 parcel, 0.1 ha)" %in% tree)
+  expect_identical(tree[1L], "Fude Polygon (issue_year = 2022, rcom_reference_year = 2020)")
+  expect_true("`- Ehime [38] (1 parcel, 0.1 ha) / 1" %in% tree)
+  expect_true("    `- Ozu [38207] (1 parcel, 0.1 ha) / 2" %in% tree)
   expect_true("        |   `- West [3820701001] (1 parcel, 0.06 ha)" %in% tree)
   expect_true("            `- East [3820702002] (0 parcels, 0.04 ha)" %in% tree)
+
+  preview <- capture.output(summarise_fude(
+    combined, ascii = TRUE, show_year = FALSE, show_key = FALSE, show_count = FALSE
+  ))
+  expect_identical(preview[1:2], c("Fude Polygon", "`- Ehime (1 parcel, 0.1 ha)"))
+  city_preview <- capture.output(summarise_fude(
+    combined, level = "city", ascii = TRUE, show_year = FALSE
+  ))
+  expect_identical(city_preview, c(
+    "Fude Polygon", "`- Ehime [38] (1 parcel, 0.1 ha) / 1",
+    paste0("    `- Ozu [38207] (1 parcel, 0.1 ha) / ", city$count)
+  ))
 })
 
 test_that("summarise_fude() groups keyed parcels by issue year and optional land type", {
@@ -69,15 +87,32 @@ test_that("summarise_fude() groups keyed parcels by issue year and optional land
 
   result <- summarise_fude(combined, format = "table")
   expect_identical(result$issue_year, c(2025L, 2026L))
-  expect_identical(result$rcom_reference_year, c(2025L, 2025L))
+  expect_identical(result$rcom_reference_year, c(2020L, 2025L))
+  expect_identical(result$boundary_rcom_reference_year, c(2025L, 2025L))
+  expect_identical(result$rcom_name, rep("Yunoki", 2L))
   expect_identical(result$n_parcels, c(1L, 3L))
   expect_equal(result$total_area_ha, c(0.01, 0.09))
   expect_equal(result$median_parcel_area_a, c(1, 3))
+
+  standalone <- summarise_fude(combined$fude, format = "table")
+  expect_identical(standalone$rcom_reference_year, c(2020L, 2025L))
+  expect_identical(standalone$rcom_name, c("\u67DA\u6728\u753A", "\u67DA\u6728"))
+  expect_false("boundary_rcom_reference_year" %in% names(standalone))
+  heading <- capture.output(summarise_fude(combined, level = "pref", max_lines = 1L))[1L]
+  expect_identical(heading, "Fude Polygon (issue_year = 2025, rcom_reference_year = 2020 [fude], 2025 [boundary])")
 
   by_type <- summarise_fude(combined, format = "table", by_land_type = TRUE)
   expect_identical(by_type$land_type, c(100L, 200L, NA_integer_))
   expect_equal(by_type$total_area_ha, c(0.01, 0.04, 0.05))
   expect_equal(by_type$median_parcel_area_a, c(1, 2, 5))
+
+  by_type_city <- summarise_fude(combined, format = "table", level = "city", by_land_type = TRUE)
+  expect_identical(by_type_city$count, c(1L, 1L, 1L))
+
+  combined$fude <- combined$fude[combined$fude$issue_year == 2026L, ]
+  combined$rcom$rcom_reference_year <- 2020L
+  heading <- capture.output(summarise_fude(combined, level = "pref", max_lines = 1L))[1L]
+  expect_identical(heading, "Fude Polygon (issue_year = 2026, rcom_reference_year = 2025 [fude], 2020 [boundary])")
 })
 
 test_that("summarise_fude() avoids double-counting when keyed and split parcels are mixed", {
@@ -209,9 +244,9 @@ test_that("summarise_fude() separates trees by year and land type and can write 
   expect_identical(readLines(file, encoding = "UTF-8"), lines)
   expect_length(lines, 9L)
   expect_identical(lines[c(1L, 4L, 7L)], c(
-    "Fude Polygon summary (issue_year = 2025, rcom_reference_year = 2020, land_type = 100)",
-    "Fude Polygon summary (issue_year = 2026, rcom_reference_year = 2025, land_type = 200)",
-    "Fude Polygon summary (issue_year = 2026, rcom_reference_year = 2025, land_type = unknown)"
+    "Fude Polygon (issue_year = 2025, rcom_reference_year = 2020, land_type = 100)",
+    "Fude Polygon (issue_year = 2026, rcom_reference_year = 2025, land_type = 200)",
+    "Fude Polygon (issue_year = 2026, rcom_reference_year = 2025, land_type = unknown)"
   ))
   expect_true(all(grepl("\u5927\u6D32\u5E02", lines[c(3L, 6L, 9L)], fixed = TRUE)))
 
@@ -220,4 +255,15 @@ test_that("summarise_fude() separates trees by year and land type and can write 
   ))
   expect_identical(displayed, c(lines[1L], "... (8 lines omitted)"))
   expect_identical(result, lines)
+
+  hidden_years <- capture.output(summarise_fude(
+    data[2:3, ], level = "pref", by_land_type = TRUE, show_year = FALSE
+  ))
+  expect_identical(hidden_years[c(1L, 3L)], c(
+    "Fude Polygon (land_type = 200)", "Fude Polygon (land_type = unknown)"
+  ))
+  varying_years <- capture.output(summarise_fude(
+    data, level = "pref", show_year = FALSE, show_key = FALSE, show_count = FALSE
+  ))
+  expect_identical(varying_years[1L], "Fude Polygon (issue_year = 2025, rcom_reference_year = 2020)")
 })

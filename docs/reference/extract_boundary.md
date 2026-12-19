@@ -48,6 +48,8 @@ If `layer = FALSE`, an
 [`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html) object.
 If `layer = TRUE`, a named list of
 [`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html) objects.
+The `city` and `kcity` layers contain a `flag` factor with value `1` for
+selected regions and `0` for context regions.
 
 ## Details
 

@@ -3,6 +3,7 @@
 * Renamed the agricultural community reference year argument and output column to `rcom_reference_year`.
 * Renamed the boundary source data year argument and output column to `boundary_year`.
 * Renamed the `year` argument of `read_fude()`, `extract_fude()`, and `combine_fude()` to `issue_year`.
+* Renamed `fill` to `flag` in the municipality and former municipality boundary layers.
 * Added `summarise_boundary()` to display the regional hierarchy as a table or a text tree, with selectable kanji, kana, and romaji labels.
 * Added `summarise_fude()` to report parcel counts and areas by region, release year, and optionally land type, as a table or a text tree.
 

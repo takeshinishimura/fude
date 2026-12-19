@@ -337,7 +337,7 @@ db
     ## 10 3820110000                2025          2025 愛媛県    松山市    石井村    
     ## # ℹ 256 more rows
     ## # ℹ 8 more variables: pref_kana <fct>, city_kana <fct>, pref_romaji <fct>,
-    ## #   city_romaji <fct>, geometry <GEOMETRY [°]>, fill <fct>, x <dbl>, y <dbl>
+    ## #   city_romaji <fct>, geometry <GEOMETRY [°]>, flag <fct>, x <dbl>, y <dbl>
     ## 
     ## $city
     ## Simple feature collection with 20 features and 12 fields
@@ -369,7 +369,7 @@ db
     ## 19 3848800000                2025          2025 愛媛県    鬼北町     えひめけん
     ## 20 3850600000                2025          2025 愛媛県    愛南町     えひめけん
     ## # ℹ 7 more variables: city_kana <fct>, pref_romaji <fct>, city_romaji <fct>,
-    ## #   geometry <GEOMETRY [°]>, fill <fct>, x <dbl>, y <dbl>
+    ## #   geometry <GEOMETRY [°]>, flag <fct>, x <dbl>, y <dbl>
     ## 
     ## $pref
     ## Simple feature collection with 1 feature and 8 fields
@@ -471,7 +471,7 @@ dbn
     ## 10 3820110000                2025          2025 愛媛県    松山市    石井村    
     ## # ℹ 256 more rows
     ## # ℹ 8 more variables: pref_kana <fct>, city_kana <fct>, pref_romaji <fct>,
-    ## #   city_romaji <fct>, geometry <GEOMETRY [°]>, fill <fct>, x <dbl>, y <dbl>
+    ## #   city_romaji <fct>, geometry <GEOMETRY [°]>, flag <fct>, x <dbl>, y <dbl>
     ## 
     ## $city
     ## Simple feature collection with 20 features and 12 fields
@@ -503,7 +503,7 @@ dbn
     ## 19 3848800000                2025          2025 愛媛県    鬼北町     えひめけん
     ## 20 3850600000                2025          2025 愛媛県    愛南町     えひめけん
     ## # ℹ 7 more variables: city_kana <fct>, pref_romaji <fct>, city_romaji <fct>,
-    ## #   geometry <GEOMETRY [°]>, fill <fct>, x <dbl>, y <dbl>
+    ## #   geometry <GEOMETRY [°]>, flag <fct>, x <dbl>, y <dbl>
     ## 
     ## $pref
     ## Simple feature collection with 1 feature and 8 fields

@@ -11,6 +11,9 @@ summarise_fude(
   name_style = "all",
   format = c("tree", "table"),
   by_land_type = FALSE,
+  show_year = TRUE,
+  show_key = TRUE,
+  show_count = TRUE,
   ascii = FALSE,
   max_lines = Inf
 )
@@ -37,6 +40,18 @@ includes them.}
 \item{by_land_type}{If \code{TRUE}, also group by \code{land_type}. Missing values
 form a separate group. A \code{land_type} column is required in this case.}
 
+\item{show_year}{In the tree, show the issue year and the agricultural
+community reference years for the parcels and, for combined input, the
+boundaries. A shared reference year appears once. Different reference
+years appear together with the parcel year first and the boundary year
+second, each labelled. If \code{FALSE}, retain only the years that vary across trees.}
+
+\item{show_key}{In the tree, show region codes after names. A region without
+a name uses its code as its label.}
+
+\item{show_count}{In the tree, append \verb{/ ...} to region labels to show the
+number of distinct regions at the next level. Zero counts are omitted.}
+
 \item{ascii}{If \code{TRUE}, use ASCII branch markers in the tree.}
 
 \item{max_lines}{The maximum number of tree lines displayed in the console.
@@ -45,13 +60,15 @@ File output and the returned character vector contain the full tree.}
 \value{
 A data frame with one row per region, \code{issue_year}, and \code{rcom_reference_year},
 and per \code{land_type} when requested. \code{rcom_reference_year} is the reference year
-of the boundaries for \code{\link[=combine_fude]{combine_fude()}} input or the parcels for \code{\link[=read_fude]{read_fude()}}
-input. It is \code{NA} if unavailable. \code{key} gives the ten-character region code,
+recorded for the parcel key. For a full \code{\link[=combine_fude]{combine_fude()}} result,
+\code{boundary_rcom_reference_year} gives the reference year of \code{data$rcom}. An
+unavailable year is \code{NA}. \code{key} gives the ten-character region code,
 padded with zeros at coarser levels. \code{pref} gives the two-character prefecture
 code.
 The regional name columns extend through the selected level and have
 suffixes \verb{_name} (kanji), \verb{_kana}, and \verb{_romaji}.
-\code{n_parcels} counts original parcels. \code{total_area_ha} reports the total
+\code{count} counts distinct regions at the next level represented by the input
+parcels in each group. \code{n_parcels} counts original parcels. \code{total_area_ha} reports the total
 polygon area in hectares. \code{median_parcel_area_a} uses the full areas of
 the original parcels counted in each group, in ares. Groups with no
 assigned parcels have an \code{NA} median.
@@ -72,16 +89,21 @@ by \code{key} and \code{rcom_reference_year} in the package's tables. Prefecture
 ambiguous name is returned as \code{NA}. Use \code{\link[=combine_fude]{combine_fude()}} first for parcels
 without keys.
 
+For a full \code{\link[=combine_fude]{combine_fude()}} result, region names come from \code{data$rcom}.
+The parcel reference year is retained alongside the reference year of those
+boundaries. For an individual \code{sf} layer such as \code{data$fude}, names are
+looked up using the reference year in that layer, as for \code{\link[=read_fude]{read_fude()}} input.
+
 A legacy parcel crossing boundaries is counted once in the community to
 which \code{\link[=combine_fude]{combine_fude()}} assigned it. Its area is apportioned using the
 intersection geometries in \code{fude_split}. A region may therefore have a
 positive total area and zero assigned parcels. Parcels matched by \code{key}
 contribute their full area to the matched region.
 
-With \code{format = "tree"}, each branch displays its parcel count and total
-area in hectares. \code{level} sets the deepest visible regional level. Separate
-trees are shown for each combination of issue year, reference year, and
-land type when requested.
+With \code{format = "tree"}, each branch displays its parcel count and total area
+in hectares. \code{level} sets the deepest visible regional level. Child counts
+include regions immediately below that level. Separate trees are shown for
+each combination of issue year, reference year, and land type when requested.
 }
 \seealso{
 \code{\link[=combine_fude]{combine_fude()}}, \code{\link[=read_fude]{read_fude()}}, \code{\link[=ls_fude]{ls_fude()}}, \code{\link[=summarise_boundary]{summarise_boundary()}}

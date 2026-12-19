@@ -33,7 +33,8 @@
 #'
 #' @returns
 #'   If `layer = FALSE`, an [sf::sf()] object. If `layer = TRUE`, a named list of
-#'   [sf::sf()] objects.
+#'   [sf::sf()] objects. The `city` and `kcity` layers contain a `flag` factor
+#'   with value `1` for selected regions and `0` for context regions.
 #'
 #' @seealso [get_boundary()]
 #'
@@ -176,7 +177,7 @@ aggregate_boundary_layer <- function(
       ),
       .groups = "drop"
     ) |>
-    dplyr::mutate(fill = factor(as.integer(.data$key %in% selected))) |>
+    dplyr::mutate(flag = factor(as.integer(.data$key %in% selected), levels = 0:1)) |>
     add_xy()
 }
 

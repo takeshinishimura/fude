@@ -46,6 +46,7 @@ municipalities, and agricultural communities in a table or text tree.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">summarise_boundary</span><span class="op">(</span></span>
 <span>  <span class="va">boundary</span>,</span>
 <span>  file <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  level <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  name_style <span class="op">=</span> <span class="st">"all"</span>,</span>
 <span>  format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tree"</span>, <span class="st">"table"</span><span class="op">)</span>,</span>
 <span>  show_year <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -73,10 +74,19 @@ and the corresponding region name columns.</p></dd>
 to the console. An existing file at the specified path is overwritten.</p></dd>
 
 
+<dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
+<dd><p>Choose <code>"rcom"</code> for agricultural communities, <code>"kcity"</code> for
+former municipalities, <code>"city"</code> for municipalities, or <code>"pref"</code> for
+prefectures. The table returns rows at the selected level. The tree shows
+the hierarchy through that level. If <code>NULL</code> (the default), include all
+available levels in both formats.</p></dd>
+
+
 <dt id="arg-name-style">name_style<a class="anchor" aria-label="anchor" href="#arg-name-style"></a></dt>
 <dd><p>Name styles to display. Use <code>"all"</code> (the default), or one
 or more of <code>"kanji"</code>, <code>"kana"</code>, and <code>"romaji"</code>. Former municipality names
-use <code>kcity_name</code> for every style.</p></dd>
+use <code>kcity_name</code> for every style. The table always includes kanji names
+when available.</p></dd>
 
 
 <dt id="arg-format">format<a class="anchor" aria-label="anchor" href="#arg-format"></a></dt>
@@ -95,9 +105,9 @@ the heading. List all known dataset years when more than one is present. Use
 
 
 <dt id="arg-show-count">show_count<a class="anchor" aria-label="anchor" href="#arg-show-count"></a></dt>
-<dd><p>In the tree, append <code>/ ...</code> to region labels with
-child nodes. The count includes the distinct nodes displayed immediately
-below that label.</p></dd>
+<dd><p>In the tree, append <code>/ ...</code> to region labels to show the
+number of distinct regions at the next available level. Zero counts are
+omitted. Counts include regions immediately below the displayed hierarchy.</p></dd>
 
 
 <dt id="arg-ascii">ascii<a class="anchor" aria-label="anchor" href="#arg-ascii"></a></dt>
@@ -115,11 +125,11 @@ the returned character vector contain the full tree.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>With <code>format = "table"</code>, a tibble with one row per region, agricultural
 community reference year (<code>rcom_reference_year</code>), and boundary dataset year
-(<code>boundary_year</code>). The first two columns are <code>key</code>, the regional code, and
-<code>level</code>, the regional level (<code>pref</code>, <code>city</code>, <code>kcity</code>, or <code>rcom</code>). The
-<code>name</code>, <code>kana</code>, and <code>romaji</code> columns give the selected names, with former
-municipality names in <code>name</code>. <code>n_children</code> counts distinct regions at the
-next displayed level. Missing names, codes, and years are reported as <code>NA</code>.
+(<code>boundary_year</code>). The first two columns are <code>level</code>, the regional level,
+and <code>key</code>, the regional code. <code>name</code> contains the kanji name. The <code>kana</code> and
+<code>romaji</code> columns contain the requested additional names. <code>count</code> counts
+distinct regions at the next available level in the input. Missing names,
+codes, and years are reported as <code>NA</code>.
 Both year columns are character vectors.</p>
 <p>With <code>format = "tree"</code>, invisibly returns a character vector containing one
 element per line of the full tree.</p>
@@ -156,15 +166,20 @@ in each heading.</p>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">summarise_boundary</span><span class="op">(</span><span class="va">b</span>, format <span class="op">=</span> <span class="st">"table"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5 × 8</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   key      level name  kana  romaji rcom_reference_year boundary_year n_children</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 38       pref  愛媛県…… <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>     2025                2025                   1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> 38201    city  松山市…… <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>     2025                2025                   1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> 3820102  kcity 興居島村… <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>     2025                2025                   2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> 3820102… rcom  御手洗…… <span style="color: #BB0000;">NA</span>    Mitar… 2025                2025                   0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> 3820102… rcom  泊    <span style="color: #BB0000;">NA</span>    Tomari 2025                2025                   0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   level key        name     kana  romaji rcom_reference_year boundary_year count</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> pref  38         愛媛県   <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>     2025                2025              1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> city  38201      松山市   <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>     2025                2025              1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> kcity 3820102    興居島村 <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>     2025                2025              2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> rcom  3820102001 御手洗   <span style="color: #BB0000;">NA</span>    Mitar… 2025                2025              0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> rcom  3820102002 泊       <span style="color: #BB0000;">NA</span>    Tomari 2025                2025              0</span>
+<span class="r-in"><span><span class="fu">summarise_boundary</span><span class="op">(</span><span class="va">b</span>, format <span class="op">=</span> <span class="st">"table"</span>, level <span class="op">=</span> <span class="st">"city"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 8</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   level key   name   kana  romaji rcom_reference_year boundary_year count</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> city  38201 松山市 <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>     2025                2025              1</span>
 <span class="r-in"><span><span class="fu">summarise_boundary</span><span class="op">(</span><span class="va">b</span>, format <span class="op">=</span> <span class="st">"tree"</span>, name_style <span class="op">=</span> <span class="st">"kanji"</span>, max_lines <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Agricultural community boundaries (boundary_year = 2025, rcom_reference_year = 2025)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> └─ 愛媛県 [38] / 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     └─ 松山市 [38201] / 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         └─ 興居島村 [3820102] / 2</span>

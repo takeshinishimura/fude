@@ -35,7 +35,7 @@ ggplot(data = eb, aes(fill = kcity_name)) +
 eb <- extract_boundary(b, city = "", rcom = "大浦", layer = TRUE)
 
 ggplot(data = eb$city) +
-  geom_sf(aes(fill = fill)) +
+  geom_sf(aes(fill = flag)) +
   theme_void()
 ```
 
@@ -46,7 +46,7 @@ ggplot(data = eb$city) +
 ``` r
 
 ggplot(data = eb$kcity) +
-  geom_sf(aes(fill = fill)) +
+  geom_sf(aes(fill = flag)) +
   theme_void()
 ```
 
@@ -87,17 +87,17 @@ ggplot() +
     fill = "gray"
   ) +
   gghighlight(
-    fill == 1,
+    flag == 1,
     unhighlighted_params = list(
       alpha = .05
     )
   ) +
   geom_sf(
-    data = eb$kcity |> filter(fill == 1),
+    data = eb$kcity |> filter(flag == 1),
     fill = "black"
   ) +
   geom_sf_text(
-    data = eb$city |> filter(fill == 1),
+    data = eb$city |> filter(flag == 1),
     aes(label = city_name),
     size = 3,
     nudge_x = -.025, nudge_y = -.025,
@@ -128,7 +128,7 @@ ggplot() +
 
 eb <- extract_boundary(b, city = "八幡浜市", kcity = "真穴", layer = TRUE)
 
-ggplot(data = eb$city |> filter(fill == 1)) +
+ggplot(data = eb$city |> filter(flag == 1)) +
   geom_sf(fill = "gray") +
   geom_sf_text(
     aes(label = city_name),

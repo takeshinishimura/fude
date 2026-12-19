@@ -9,6 +9,7 @@ municipalities, and agricultural communities in a table or text tree.
 summarise_boundary(
   boundary,
   file = NULL,
+  level = NULL,
   name_style = "all",
   format = c("tree", "table"),
   show_year = TRUE,
@@ -37,11 +38,20 @@ summarise_boundary(
   For tree output, a file path for UTF-8 text. If `NULL`, print to the
   console. An existing file at the specified path is overwritten.
 
+- level:
+
+  Choose `"rcom"` for agricultural communities, `"kcity"` for former
+  municipalities, `"city"` for municipalities, or `"pref"` for
+  prefectures. The table returns rows at the selected level. The tree
+  shows the hierarchy through that level. If `NULL` (the default),
+  include all available levels in both formats.
+
 - name_style:
 
   Name styles to display. Use `"all"` (the default), or one or more of
   `"kanji"`, `"kana"`, and `"romaji"`. Former municipality names use
-  `kcity_name` for every style.
+  `kcity_name` for every style. The table always includes kanji names
+  when available.
 
 - format:
 
@@ -60,9 +70,9 @@ summarise_boundary(
 
 - show_count:
 
-  In the tree, append `/ ...` to region labels with child nodes. The
-  count includes the distinct nodes displayed immediately below that
-  label.
+  In the tree, append `/ ...` to region labels to show the number of
+  distinct regions at the next available level. Zero counts are omitted.
+  Counts include regions immediately below the displayed hierarchy.
 
 - ascii:
 
@@ -79,12 +89,12 @@ summarise_boundary(
 
 With `format = "table"`, a tibble with one row per region, agricultural
 community reference year (`rcom_reference_year`), and boundary dataset
-year (`boundary_year`). The first two columns are `key`, the regional
-code, and `level`, the regional level (`pref`, `city`, `kcity`, or
-`rcom`). The `name`, `kana`, and `romaji` columns give the selected
-names, with former municipality names in `name`. `n_children` counts
-distinct regions at the next displayed level. Missing names, codes, and
-years are reported as `NA`. Both year columns are character vectors.
+year (`boundary_year`). The first two columns are `level`, the regional
+level, and `key`, the regional code. `name` contains the kanji name. The
+`kana` and `romaji` columns contain the requested additional names.
+`count` counts distinct regions at the next available level in the
+input. Missing names, codes, and years are reported as `NA`. Both year
+columns are character vectors.
 
 With `format = "tree"`, invisibly returns a character vector containing
 one element per line of the full tree.
@@ -123,15 +133,20 @@ b <- data.frame(
 )
 summarise_boundary(b, format = "table")
 #> # A tibble: 5 × 8
-#>   key      level name  kana  romaji rcom_reference_year boundary_year n_children
-#>   <chr>    <chr> <chr> <chr> <chr>  <chr>               <chr>              <int>
-#> 1 38       pref  愛媛県…… NA    NA     2025                2025                   1
-#> 2 38201    city  松山市…… NA    NA     2025                2025                   1
-#> 3 3820102  kcity 興居島村… NA    NA     2025                2025                   2
-#> 4 3820102… rcom  御手洗…… NA    Mitar… 2025                2025                   0
-#> 5 3820102… rcom  泊    NA    Tomari 2025                2025                   0
+#>   level key        name     kana  romaji rcom_reference_year boundary_year count
+#>   <chr> <chr>      <chr>    <chr> <chr>  <chr>               <chr>         <int>
+#> 1 pref  38         愛媛県   NA    NA     2025                2025              1
+#> 2 city  38201      松山市   NA    NA     2025                2025              1
+#> 3 kcity 3820102    興居島村 NA    NA     2025                2025              2
+#> 4 rcom  3820102001 御手洗   NA    Mitar… 2025                2025              0
+#> 5 rcom  3820102002 泊       NA    Tomari 2025                2025              0
+summarise_boundary(b, format = "table", level = "city")
+#> # A tibble: 1 × 8
+#>   level key   name   kana  romaji rcom_reference_year boundary_year count
+#>   <chr> <chr> <chr>  <chr> <chr>  <chr>               <chr>         <int>
+#> 1 city  38201 松山市 NA    NA     2025                2025              1
 summarise_boundary(b, format = "tree", name_style = "kanji", max_lines = 4)
-#> Agricultural community boundaries (rcom_reference_year = 2025, boundary_year = 2025)
+#> Agricultural community boundaries (boundary_year = 2025, rcom_reference_year = 2025)
 #> └─ 愛媛県 [38] / 1
 #>     └─ 松山市 [38201] / 1
 #>         └─ 興居島村 [3820102] / 2

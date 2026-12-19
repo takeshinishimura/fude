@@ -29,6 +29,8 @@
 #' boundaries by `key`. If the matched polygons and boundaries have different
 #' known reference years, the function warns and returns the matches. The same
 #' key can refer to different communities across reference years.
+#' For key matches, `fude$rcom_reference_year` records the parcel key's reference
+#' year. Joined region names and `rcom$rcom_reference_year` come from the boundaries.
 #' An error is raised if the input has keyed polygons, but none of the polygons
 #' match the selected boundaries.
 #' Selected boundary parts with the same `key` are dissolved before matching.
@@ -45,7 +47,8 @@
 #' `point_lat` are also returned in degrees.
 #'
 #' @returns
-#'   A named list of [sf::sf()] objects.
+#'   A named list of [sf::sf()] objects. The `city` and `kcity` layers contain
+#'   a `flag` factor with value `1` for selected regions and `0` for context regions.
 #'
 #' @seealso [read_fude()], [get_boundary()]
 #'
@@ -114,23 +117,23 @@ combine_fude <- function(
   result <- list()
   if (any(has_key)) {
     keyed <- x[has_key & x$key %in% target_key, , drop = FALSE]
-    if ("rcom_reference_year" %in% intersect(names(keyed), names(boundary_attributes))) {
-      polygon_years <- unique(stats::na.omit(keyed$rcom_reference_year))
-      boundary_years <- unique(stats::na.omit(boundary_attributes$rcom_reference_year))
-      if (length(boundary_years) == 1L && any(!polygon_years %in% boundary_years)) {
-        warning(
-          "Agricultural community reference years differ. Fude Polygon data: ",
-          paste(sort(polygon_years), collapse = ", "), ". Boundaries: ", boundary_years,
-          ". Joining by `key`. Matching keys may refer to different communities.",
-          call. = FALSE
-        )
-      }
-
-      boundary_attributes <- dplyr::select(boundary_attributes, -dplyr::all_of("rcom_reference_year"))
+    keyed$rcom_reference_year <- fill_missing_fude_year(keyed[["rcom_reference_year"]], NA_integer_, nrow(keyed))
+    polygon_years <- unique(stats::na.omit(keyed$rcom_reference_year))
+    boundary_years <- unique(stats::na.omit(boundary_attributes[["rcom_reference_year"]]))
+    if (length(boundary_years) == 1L && any(!polygon_years %in% boundary_years)) {
+      warning(
+        "Agricultural community reference years differ. Fude Polygon data: ",
+        paste(sort(polygon_years), collapse = ", "), ". Boundaries: ", boundary_years,
+        ". Joining by `key`. Matching keys may refer to different communities.",
+        call. = FALSE
+      )
     }
 
     result$fude <- keyed |>
-      dplyr::left_join(boundary_attributes, by = "key") |>
+      dplyr::left_join(
+        dplyr::select(boundary_attributes, -dplyr::any_of("rcom_reference_year")),
+        by = "key"
+      ) |>
       add_fude_centroid()
   }
 

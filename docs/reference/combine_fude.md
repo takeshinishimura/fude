@@ -50,6 +50,8 @@ combine_fude(data, boundary, city, kcity = "", rcom = "", issue_year = NULL)
 
 A named list of
 [`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html) objects.
+The `city` and `kcity` layers contain a `flag` factor with value `1` for
+selected regions and `0` for context regions.
 
 ## Details
 
@@ -57,10 +59,13 @@ Polygons with agricultural community keys are matched to the selected
 boundaries by `key`. If the matched polygons and boundaries have
 different known reference years, the function warns and returns the
 matches. The same key can refer to different communities across
-reference years. An error is raised if the input has keyed polygons, but
-none of the polygons match the selected boundaries. Selected boundary
-parts with the same `key` are dissolved before matching. Conflicting
-non-missing attributes for the same key cause an error.
+reference years. For key matches, `fude$rcom_reference_year` records the
+parcel key's reference year. Joined region names and
+`rcom$rcom_reference_year` come from the boundaries. An error is raised
+if the input has keyed polygons, but none of the polygons match the
+selected boundaries. Selected boundary parts with the same `key` are
+dissolved before matching. Conflicting non-missing attributes for the
+same key cause an error.
 
 For polygons without community keys, `fude_split` contains the
 intersections with positive area. The `area` and `a` columns, when
