@@ -1,14 +1,15 @@
-# Get agricultural community boundary data
+# Read agricultural community boundary data
 
-`get_boundary()` downloads and reads one or more MAFF agricultural
-community boundary datasets and returns them as a named list of
+`read_boundary()` reads one or more MAFF agricultural community boundary
+datasets and returns them as a named list of
 [`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html) objects.
-The target prefectures are determined from `data`.
+ZIP files are downloaded when needed if `path` is `NULL`. The target
+prefectures are determined from `data`.
 
 ## Usage
 
 ``` r
-get_boundary(
+read_boundary(
   data,
   boundary_year = NULL,
   rcom_reference_year = 2025L,
@@ -84,7 +85,11 @@ columns.
 In `MA0001_2025_2025_38.zip`, the first `2025` is the source data year
 (`boundary_year`), and the second `2025` is the agricultural community
 reference year (`rcom_reference_year`). MAFF records the publication
-date separately.
+date separately. This function was previously named `get_boundary()`.
+
+## See also
+
+[`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md)
 
 ## Examples
 
@@ -92,6 +97,6 @@ date separately.
 if (FALSE) { # interactive()
 path <- system.file("extdata", "castle.zip", package = "fude")
 d <- read_fude(path)
-b <- get_boundary(d)
+b <- read_boundary(d)
 }
 ```

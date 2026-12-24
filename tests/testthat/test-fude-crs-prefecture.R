@@ -11,10 +11,10 @@ test_that("prefecture inputs are normalized before boundary files are located", 
 
   no_files <- tempfile()
   expect_error(
-    get_boundary("\u9e7f\u5150\u5cf6\u770c", path = no_files, quiet = TRUE),
+    read_boundary("\u9e7f\u5150\u5cf6\u770c", path = no_files, quiet = TRUE),
     "MA0001_2025_2025_46\\.zip"
   )
-  expect_error(get_boundary(1L, path = no_files, quiet = TRUE), "MA0001_2025_2025_01\\.zip")
+  expect_error(read_boundary(1L, path = no_files, quiet = TRUE), "MA0001_2025_2025_01\\.zip")
 })
 
 test_that("CRS transformations compare definitions and check missing CRS", {

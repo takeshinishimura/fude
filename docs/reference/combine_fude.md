@@ -20,7 +20,7 @@ combine_fude(data, boundary, city, kcity = "", rcom = "", issue_year = NULL)
 - boundary:
 
   Agricultural community boundary data returned by
-  [`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md).
+  [`read_boundary()`](https://takeshinishimura.github.io/fude/reference/read_boundary.md).
   Both datasets must use the same defined coordinate reference system.
 
 - city:
@@ -81,7 +81,7 @@ longitude and latitude in degrees. For split parcels, the recalculated
 ## See also
 
 [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md),
-[`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md)
+[`read_boundary()`](https://takeshinishimura.github.io/fude/reference/read_boundary.md)
 
 ## Examples
 
@@ -89,7 +89,7 @@ longitude and latitude in degrees. For split parcels, the recalculated
 if (FALSE) { # interactive()
 path <- system.file("extdata", "castle.zip", package = "fude")
 d <- read_fude(path)
-b <- get_boundary(d)
+b <- read_boundary(d)
 db <- combine_fude(d, b, "\u677e\u5c71\u5e02", "\u57ce\u6771", issue_year = 2022)
 }
 ```

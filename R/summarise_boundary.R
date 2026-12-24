@@ -5,7 +5,7 @@
 #' municipalities, and agricultural communities in a table or text tree.
 #'
 #' @param boundary A data frame or a list of data frames with boundary attributes,
-#'   such as the result of [get_boundary()] or a data frame from
+#'   such as the result of [read_boundary()] or a data frame from
 #'   [extract_boundary()]. For prefecture-only data, a `pref_name`, `pref_kana`,
 #'   or `pref_romaji` column is sufficient. For lower levels, include `key`
 #'   and the corresponding region name columns.
@@ -77,7 +77,7 @@
 #' summarise_boundary(b["pref_name"], format = "tree", show_year = FALSE)
 #' summarise_boundary(b, format = "tree", file = tempfile(fileext = ".txt"))
 #'
-#' @seealso [get_boundary()], [extract_boundary()], [summarise_fude()]
+#' @seealso [read_boundary()], [extract_boundary()], [summarise_fude()]
 #' @export
 summarise_boundary <- function(
   boundary,
@@ -277,7 +277,10 @@ boundary_summary_table <- function(
   dplyr::bind_rows(empty, summaries)
 }
 
-region_name_columns <- function(regions, name_style) {
+region_name_columns <- function(
+  regions,
+  name_style
+) {
   name_style <- match.arg(name_style, c("all", "kanji", "kana", "romaji"), several.ok = TRUE)
   suffixes <- c(kanji = "name", kana = "kana", romaji = "romaji")
   if (!"all" %in% name_style) {
@@ -288,7 +291,13 @@ region_name_columns <- function(regions, name_style) {
   columns
 }
 
-draw_region_tree <- function(rows, levels, group_rows, label_region, ascii) {
+draw_region_tree <- function(
+  rows,
+  levels,
+  group_rows,
+  label_region,
+  ascii
+) {
   branches <- if (ascii) {
     c(branch = "|- ", last = "`- ", continuation = "|   ")
   } else {
@@ -316,7 +325,10 @@ draw_region_tree <- function(rows, levels, group_rows, label_region, ascii) {
   draw(group_rows(rows, levels[[1L]]), levels)
 }
 
-validate_region_tree_output <- function(file, max_lines) {
+validate_region_tree_output <- function(
+  file,
+  max_lines
+) {
   if (!is.null(file) &&
       (!is.character(file) || length(file) != 1L || is.na(file) || !nzchar(file))) {
     stop("`file` must be a single non-empty file path or NULL.", call. = FALSE)
@@ -327,7 +339,11 @@ validate_region_tree_output <- function(file, max_lines) {
   }
 }
 
-write_region_tree <- function(lines, file, max_lines) {
+write_region_tree <- function(
+  lines,
+  file,
+  max_lines
+) {
   if (is.null(file)) {
     preview <- lines
     omitted <- length(lines) - max_lines

@@ -26,7 +26,7 @@ summarise_boundary(
 
   A data frame or a list of data frames with boundary attributes, such
   as the result of
-  [`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md)
+  [`read_boundary()`](https://takeshinishimura.github.io/fude/reference/read_boundary.md)
   or a data frame from
   [`extract_boundary()`](https://takeshinishimura.github.io/fude/reference/extract_boundary.md).
   For prefecture-only data, a `pref_name`, `pref_kana`, or `pref_romaji`
@@ -114,7 +114,7 @@ with the reference year in each heading.
 
 ## See also
 
-[`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md),
+[`read_boundary()`](https://takeshinishimura.github.io/fude/reference/read_boundary.md),
 [`extract_boundary()`](https://takeshinishimura.github.io/fude/reference/extract_boundary.md),
 [`summarise_fude()`](https://takeshinishimura.github.io/fude/reference/summarise_fude.md)
 

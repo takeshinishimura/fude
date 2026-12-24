@@ -1,8 +1,9 @@
 # fude (development version)
 
 * `read_fude()` now reads MAFF land improvement project polygon ZIP files.
+* Renamed `get_boundary()` to `read_boundary()`.
 * Added `summarise_fude()` to report polygon counts and areas by region, year, and optionally land type, as a table or a text tree.
-* Added `summarise_boundary()` to display the regional hierarchy as a table or a text tree, with selectable kanji, kana, and romaji labels.
+* Added `summarise_boundary()` to display the regional hierarchy as a table or a text tree.
 * Renamed the agricultural community reference year argument and output column to `rcom_reference_year`.
 * Renamed the boundary source data year argument and output column to `boundary_year`.
 * Renamed the `year` argument of `read_fude()`, `extract_fude()`, and `combine_fude()` to `issue_year`.

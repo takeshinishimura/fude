@@ -23,7 +23,7 @@ read_ikasudb(
 - boundary:
 
   Agricultural community boundary data, typically returned by
-  [`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md).
+  [`read_boundary()`](https://takeshinishimura.github.io/fude/reference/read_boundary.md).
   This can be a single boundary object or a list of boundary objects.
 
 - path:
@@ -68,5 +68,5 @@ uses `key` without a year check.
 
 ## See also
 
-[`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md),
+[`read_boundary()`](https://takeshinishimura.github.io/fude/reference/read_boundary.md),
 [`cite_fude()`](https://takeshinishimura.github.io/fude/reference/cite_fude.md)

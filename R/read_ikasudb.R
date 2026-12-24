@@ -7,7 +7,7 @@
 #' are padded to restore the leading zero where applicable.
 #'
 #' @param boundary
-#'   Agricultural community boundary data, typically returned by [get_boundary()].
+#'   Agricultural community boundary data, typically returned by [read_boundary()].
 #'   This can be a single boundary object or a list of boundary objects.
 #' @param path
 #'   Path to an `.xlsx` file provided by MAFF or a `.csv` file.
@@ -36,7 +36,7 @@
 #'   directory), source data year, and community reference year for use by
 #'   [cite_fude()]. Unknown years are recorded as `NA`.
 #'
-#' @seealso [get_boundary()], [cite_fude()]
+#' @seealso [read_boundary()], [cite_fude()]
 #'
 #' @export
 read_ikasudb <- function(

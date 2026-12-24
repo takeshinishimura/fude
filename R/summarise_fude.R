@@ -190,7 +190,14 @@ summarise_fude <- function(
 }
 
 fude_summary_tree <- function(
-  summary, widths, name_columns, by_land_type, ascii, show_year, show_key, show_count
+  summary,
+  widths,
+  name_columns,
+  by_land_type,
+  ascii,
+  show_year,
+  show_key,
+  show_count
 ) {
   if (!nrow(summary)) {
     return(character())
@@ -239,7 +246,7 @@ fude_summary_tree <- function(
   heading_columns <- c(heading_years, if (by_land_type) "land_type")
   groups <- dplyr::group_by(summary, dplyr::across(dplyr::all_of(group_columns)))
   unlist(lapply(dplyr::group_rows(groups), function(rows) {
-    title <- if (project) "Land improvement project polygons" else "Fude Polygon"
+    title <- if (project) "Land improvement project polygons" else "Fude Polygons"
     if (length(heading_columns)) {
       values <- vapply(summary[heading_columns], \(column) as.character(column[rows[1L]]), character(1))
       values[is.na(values) | !nzchar(values)] <- "unknown"
@@ -258,7 +265,10 @@ fude_summary_tree <- function(
   }), use.names = FALSE)
 }
 
-fude_summary_combined <- function(data, by_land_type) {
+fude_summary_combined <- function(
+  data,
+  by_land_type
+) {
   boundary <- normalize_fude_keys(sf::st_drop_geometry(data[["rcom"]]), "`data$rcom`")
   reference_year <- unique(stats::na.omit(as.integer(as.character(boundary[["rcom_reference_year"]]))))
   if (length(reference_year) > 1L) {
@@ -295,7 +305,10 @@ fude_summary_combined <- function(data, by_land_type) {
   list(rows = rows, boundary = boundary, boundary_rcom_reference_year = reference_year[1L])
 }
 
-fude_summary_read <- function(data, by_land_type) {
+fude_summary_read <- function(
+  data,
+  by_land_type
+) {
   layers <- if (inherits(data, "sf")) list(data) else data
   if (!is.list(layers) || !length(layers) || !all(vapply(layers, inherits, logical(1), "sf"))) {
     stop("`data` must contain polygon data from `read_fude()` or `combine_fude()`.", call. = FALSE)
@@ -339,7 +352,10 @@ fude_summary_read <- function(data, by_land_type) {
   list(rows = rows, project = project)
 }
 
-fude_summary_lookup_names <- function(summary, level, name_columns) {
+fude_summary_lookup_names <- function(
+  summary,
+  level, name_columns
+) {
   regions <- dplyr::distinct(summary, .data$key, .data$rcom_reference_year)
   if (level == "pref") {
     prefectures <- fude::pref_code_table |>
@@ -362,7 +378,9 @@ fude_summary_lookup_names <- function(summary, level, name_columns) {
     dplyr::semi_join(regions, by = c("key", "rcom_reference_year"), na_matches = "never")
 }
 
-unique_fude_summary_name <- function(names) {
+unique_fude_summary_name <- function(
+  names
+) {
   known <- unique(names[!is.na(names) & nzchar(names)])
   if (length(known) == 1L) known else NA_character_
 }

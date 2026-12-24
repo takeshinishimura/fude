@@ -7,7 +7,7 @@
 extract_boundary(boundary, city = "", kcity = "", rcom = "", layer = FALSE)
 }
 \arguments{
-\item{boundary}{Boundary data returned by \code{\link[=get_boundary]{get_boundary()}}, or an \code{\link[sf:sf]{sf::sf()}} object or
+\item{boundary}{Boundary data returned by \code{\link[=read_boundary]{read_boundary()}}, or an \code{\link[sf:sf]{sf::sf()}} object or
 list of such objects with ten-character region keys.}
 
 \item{city}{A character vector of municipality names or local government codes used to
@@ -30,7 +30,7 @@ with value \code{1} for selected regions and \code{0} for context regions.
 }
 \description{
 \code{extract_boundary()} extracts subsets of agricultural community boundary data
-returned by \code{\link[=get_boundary]{get_boundary()}} by municipality, former municipality, and/or
+returned by \code{\link[=read_boundary]{read_boundary()}} by municipality, former municipality, and/or
 agricultural community.
 }
 \details{
@@ -43,5 +43,5 @@ in the input. Aggregated layers retain a recorded year when the contributing
 features agree on it.
 }
 \seealso{
-\code{\link[=get_boundary]{get_boundary()}}
+\code{\link[=read_boundary]{read_boundary()}}
 }

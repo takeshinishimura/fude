@@ -2,11 +2,11 @@
 #'
 #' @description
 #' `extract_boundary()` extracts subsets of agricultural community boundary data
-#' returned by [get_boundary()] by municipality, former municipality, and/or
+#' returned by [read_boundary()] by municipality, former municipality, and/or
 #' agricultural community.
 #'
 #' @param boundary
-#'   Boundary data returned by [get_boundary()], or an [sf::sf()] object or
+#'   Boundary data returned by [read_boundary()], or an [sf::sf()] object or
 #'   list of such objects with ten-character region keys.
 #' @param city
 #'   A character vector of municipality names or local government codes used to
@@ -36,7 +36,7 @@
 #'   [sf::sf()] objects. The `city` and `kcity` layers contain a `flag` factor
 #'   with value `1` for selected regions and `0` for context regions.
 #'
-#' @seealso [get_boundary()]
+#' @seealso [read_boundary()]
 #'
 #' @export
 extract_boundary <- function(

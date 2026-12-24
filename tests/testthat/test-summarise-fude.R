@@ -78,9 +78,9 @@ test_that("summarise_fude() allocates split areas and counts original polygons o
 
   expect_output(
     tree <- summarise_fude(combined, ascii = TRUE),
-    "Fude Polygon", fixed = TRUE
+    "Fude Polygons", fixed = TRUE
   )
-  expect_identical(tree[1L], "Fude Polygon (issue_year = 2022, rcom_reference_year = 2020)")
+  expect_identical(tree[1L], "Fude Polygons (issue_year = 2022, rcom_reference_year = 2020)")
   expect_true("`- Ehime [38] (1 polygon, 0.1 ha) / 1" %in% tree)
   expect_true("    `- Ozu [38207] (1 polygon, 0.1 ha) / 2" %in% tree)
   expect_true("        |   `- West [3820701001] (1 polygon, 0.06 ha)" %in% tree)
@@ -89,12 +89,12 @@ test_that("summarise_fude() allocates split areas and counts original polygons o
   preview <- capture.output(summarise_fude(
     combined, ascii = TRUE, show_year = FALSE, show_key = FALSE, show_count = FALSE
   ))
-  expect_identical(preview[1:2], c("Fude Polygon", "`- Ehime (1 polygon, 0.1 ha)"))
+  expect_identical(preview[1:2], c("Fude Polygons", "`- Ehime (1 polygon, 0.1 ha)"))
   city_preview <- capture.output(summarise_fude(
     combined, level = "city", ascii = TRUE, show_year = FALSE
   ))
   expect_identical(city_preview, c(
-    "Fude Polygon", "`- Ehime [38] (1 polygon, 0.1 ha) / 1",
+    "Fude Polygons", "`- Ehime [38] (1 polygon, 0.1 ha) / 1",
     paste0("    `- Ozu [38207] (1 polygon, 0.1 ha) / ", city$count)
   ))
 })
@@ -130,7 +130,7 @@ test_that("summarise_fude() groups keyed polygons by issue year and optional lan
   expect_identical(standalone$rcom_name, c("\u67DA\u6728\u753A", "\u67DA\u6728"))
   expect_false("boundary_rcom_reference_year" %in% names(standalone))
   heading <- capture.output(summarise_fude(combined, level = "pref", max_lines = 1L))[1L]
-  expect_identical(heading, "Fude Polygon (issue_year = 2025, rcom_reference_year = 2020 [fude], 2025 [boundary])")
+  expect_identical(heading, "Fude Polygons (issue_year = 2025, rcom_reference_year = 2020 [fude], 2025 [boundary])")
 
   by_type <- summarise_fude(combined, format = "table", by_land_type = TRUE)
   expect_identical(by_type$land_type, c(100L, 200L, NA_integer_))
@@ -143,7 +143,7 @@ test_that("summarise_fude() groups keyed polygons by issue year and optional lan
   combined$fude <- combined$fude[combined$fude$issue_year == 2026L, ]
   combined$rcom$rcom_reference_year <- 2020L
   heading <- capture.output(summarise_fude(combined, level = "pref", max_lines = 1L))[1L]
-  expect_identical(heading, "Fude Polygon (issue_year = 2026, rcom_reference_year = 2025 [fude], 2020 [boundary])")
+  expect_identical(heading, "Fude Polygons (issue_year = 2026, rcom_reference_year = 2025 [fude], 2020 [boundary])")
 })
 
 test_that("summarise_fude() avoids double-counting when keyed and split polygons are mixed", {
@@ -275,9 +275,9 @@ test_that("summarise_fude() separates trees by year and land type and can write 
   expect_identical(readLines(file, encoding = "UTF-8"), lines)
   expect_length(lines, 9L)
   expect_identical(lines[c(1L, 4L, 7L)], c(
-    "Fude Polygon (issue_year = 2025, rcom_reference_year = 2020, land_type = 100)",
-    "Fude Polygon (issue_year = 2026, rcom_reference_year = 2025, land_type = 200)",
-    "Fude Polygon (issue_year = 2026, rcom_reference_year = 2025, land_type = unknown)"
+    "Fude Polygons (issue_year = 2025, rcom_reference_year = 2020, land_type = 100)",
+    "Fude Polygons (issue_year = 2026, rcom_reference_year = 2025, land_type = 200)",
+    "Fude Polygons (issue_year = 2026, rcom_reference_year = 2025, land_type = unknown)"
   ))
   expect_true(all(grepl("\u5927\u6D32\u5E02", lines[c(3L, 6L, 9L)], fixed = TRUE)))
 
@@ -291,10 +291,10 @@ test_that("summarise_fude() separates trees by year and land type and can write 
     data[2:3, ], level = "pref", by_land_type = TRUE, show_year = FALSE
   ))
   expect_identical(hidden_years[c(1L, 3L)], c(
-    "Fude Polygon (land_type = 200)", "Fude Polygon (land_type = unknown)"
+    "Fude Polygons (land_type = 200)", "Fude Polygons (land_type = unknown)"
   ))
   varying_years <- capture.output(summarise_fude(
     data, level = "pref", show_year = FALSE, show_key = FALSE, show_count = FALSE
   ))
-  expect_identical(varying_years[1L], "Fude Polygon (issue_year = 2025, rcom_reference_year = 2020)")
+  expect_identical(varying_years[1L], "Fude Polygons (issue_year = 2025, rcom_reference_year = 2020)")
 })

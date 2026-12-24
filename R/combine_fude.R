@@ -8,7 +8,7 @@
 #' @param data
 #'   A Fude Polygon data object returned by [read_fude()].
 #' @param boundary
-#'   Agricultural community boundary data returned by [get_boundary()].
+#'   Agricultural community boundary data returned by [read_boundary()].
 #'   Both datasets must use the same defined coordinate reference system.
 #' @param city
 #'   A character vector of municipality names or local government codes used to
@@ -50,12 +50,12 @@
 #'   A named list of [sf::sf()] objects. The `city` and `kcity` layers contain
 #'   a `flag` factor with value `1` for selected regions and `0` for context regions.
 #'
-#' @seealso [read_fude()], [get_boundary()]
+#' @seealso [read_fude()], [read_boundary()]
 #'
 #' @examplesIf interactive()
 #' path <- system.file("extdata", "castle.zip", package = "fude")
 #' d <- read_fude(path)
-#' b <- get_boundary(d)
+#' b <- read_boundary(d)
 #' db <- combine_fude(d, b, "\u677e\u5c71\u5e02", "\u57ce\u6771", issue_year = 2022)
 #'
 #' @export

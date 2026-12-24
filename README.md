@@ -112,14 +112,14 @@ or agricultural community (`rcom`).
 gogoshima <- extract_fude(d, city = "松山市", kcity = "興居島")
 ```
 
-Use `get_boundary()` to download community boundaries for the
+Use `read_boundary()` to download community boundaries for the
 prefectures represented in `d`. Set `rcom_reference_year` to match the
 reference year of the parcel data. If you have already downloaded the
 boundary ZIP files, pass their directory as `path`.
 
 ``` r
-b <- get_boundary(d, rcom_reference_year = 2025)
-# b <- get_boundary(d, path = "~")
+b <- read_boundary(d, rcom_reference_year = 2025)
+# b <- read_boundary(d, path = "~")
 ```
 
 - [農業集落境界データ（2025年農業集落基準）](https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/ma/)
@@ -132,10 +132,10 @@ The example below maps parcels in eight communities on Gogoshima,
 Matsuyama.
 
 ``` r
-map_data <- combine_fude(d, b, city = "松山市", rcom = "由良|北浦|鷲ケ巣|門田|馬磯|泊|御手洗|船越")
+gogoshima <- combine_fude(d, b, city = "松山市", rcom = "由良|北浦|鷲ケ巣|門田|馬磯|泊|御手洗|船越")
 #> 8 boundary features extracted.
 
-summarise_boundary(map_data$fude)
+summarise_boundary(gogoshima$fude)
 #> Agricultural community boundaries (boundary_year = 2025, rcom_reference_year = 2025)
 #> └─ 愛媛県 えひめけん Ehime [38] / 1
 #>     └─ 松山市 まつやまし Matsuyama-shi [38201] / 1
@@ -153,7 +153,7 @@ summarise_boundary(map_data$fude)
 ``` r
 library(ggplot2)
 
-ggplot(map_data$fude) +
+ggplot(gogoshima$fude) +
   geom_sf(aes(fill = rcom_name), alpha = 0.8) +
   guides(fill = guide_legend(reverse = TRUE, title = "興居島の集落別耕地")) +
   theme_void() +
@@ -170,8 +170,8 @@ ggplot(map_data$fude) +
 Ministry of Agriculture, Forestry and Fisheries.
 
 ``` r
-summarise_fude(map_data, name_style = "romaji")
-#> Fude Polygon (issue_year = 2026, rcom_reference_year = 2025)
+summarise_fude(gogoshima, name_style = "romaji")
+#> Fude Polygons (issue_year = 2026, rcom_reference_year = 2025)
 #> └─ Ehime [38] (1566 polygons, 281.1996 ha) / 1
 #>     └─ Matsuyama-shi [38201] (1566 polygons, 281.1996 ha) / 1
 #>         └─ 興居島村 [3820102] (1566 polygons, 281.1996 ha) / 8
@@ -191,7 +191,7 @@ summarise_fude(map_data, name_style = "romaji")
 Run the following code in an interactive R session to launch the viewer.
 
 ``` r
-viewer <- shiny_fude(map_data, rcom = TRUE)
+viewer <- shiny_fude(gogoshima, rcom = TRUE)
 shiny::shinyApp(ui = viewer$ui, server = viewer$server)
 ```
 
@@ -214,25 +214,21 @@ Use `extract_fude()` to filter by region and source data year, then use
 `summarise_fude()` to report polygon counts and areas by region.
 
 ``` r
-matsuyama_projects <- extract_fude(national, city = "松山市", data_year = 2024)
-summarise_fude(matsuyama_projects, format = "table")
-#> # A tibble: 163 × 18
-#>    key     pref  pref_name pref_kana pref_romaji city_name city_kana city_romaji
-#>    <chr>   <chr> <chr>     <chr>     <chr>       <chr>     <chr>     <chr>      
-#>  1 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
-#>  2 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
-#>  3 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
-#>  4 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
-#>  5 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
-#>  6 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
-#>  7 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
-#>  8 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
-#>  9 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
-#> 10 382010… 38    愛媛県    えひめけん…… Ehime       松山市    まつやまし…… Matsuyama-…
-#> # ℹ 153 more rows
-#> # ℹ 10 more variables: kcity_name <chr>, rcom_name <chr>, rcom_kana <chr>,
-#> #   rcom_romaji <chr>, data_year <int>, rcom_reference_year <int>, count <int>,
-#> #   n_polygons <int>, total_area_ha <dbl>, median_polygon_area_a <dbl>
+kumakogen <- extract_fude(national, city = "久万高原", data_year = 2024)
+summarise_fude(kumakogen)
+#> Land improvement project polygons (data_year = 2024, rcom_reference_year = 2025)
+#> └─ 愛媛県 えひめけん Ehime [38] (8 polygons, 357.4364 ha) / 1
+#>     └─ 久万高原町 くまこうげんちょう Kumakogen-cho [38386] (8 polygons, 357.4364 ha) / 2
+#>         ├─ 弘形村 [3838606] (3 polygons, 96.2602 ha) / 3
+#>         │   ├─ 大谷 おおたに Ootani [3838606012] (1 polygon, 80.7374 ha)
+#>         │   ├─ 藤社 ふじこそ Fujikoso [3838606017] (1 polygon, 3.3346 ha)
+#>         │   └─ 上 かみ Kami [3838606021] (1 polygon, 12.1883 ha)
+#>         └─ 柳谷村 [3838609] (5 polygons, 261.1761 ha) / 5
+#>             ├─ 名荷上 みょうがかみ Myougakami [3838609015] (1 polygon, 95.1691 ha)
+#>             ├─ 中久保 なかくぼ Nakakubo [3838609019] (1 polygon, 71.7342 ha)
+#>             ├─ 横野 よこの Yokono [3838609020] (1 polygon, 26.2158 ha)
+#>             ├─ 高野 たかの Takano [3838609021] (1 polygon, 41.1787 ha)
+#>             └─ 猪伏 いぶし Ibushi [3838609022] (1 polygon, 26.8785 ha)
 ```
 
 ## Join MAFF statistics to community boundaries
@@ -245,9 +241,9 @@ Excel file from
 and adjust the local file path.
 
 ``` r
-b1 <- get_boundary("愛媛県", rcom_reference_year = 2020)
-# b2 <- get_boundary(d, rcom_reference_year = 2020, boundary_type = 2)
-# b3 <- get_boundary(d, rcom_reference_year = 2020, boundary_type = 3)
+b1 <- read_boundary("愛媛県", rcom_reference_year = 2020)
+# b2 <- read_boundary(d, rcom_reference_year = 2020, boundary_type = 2)
+# b3 <- read_boundary(d, rcom_reference_year = 2020, boundary_type = 3)
 ```
 
 ``` r

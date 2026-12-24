@@ -191,7 +191,7 @@ work with.
 
 ``` r
 
-b <- get_boundary(d0, path = "~/ma", quiet = TRUE)
+b <- read_boundary(d0, path = "~/ma", quiet = TRUE)
 b
 ```
 

@@ -16,8 +16,6 @@
   : Extract specified agricultural community boundary data
 - [`extract_fude()`](https://takeshinishimura.github.io/fude/reference/extract_fude.md)
   : Extract a subset of Fude or land improvement project polygon data
-- [`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md)
-  : Get agricultural community boundary data
 - [`kcity_id_table`](https://takeshinishimura.github.io/fude/reference/kcity_id_table.md)
   : Kcity ID/name correspondence table
 - [`kcity_year_id`](https://takeshinishimura.github.io/fude/reference/kcity_year_id.md)
@@ -34,6 +32,8 @@
   : Community ID/name correspondence table
 - [`rcom_year_id`](https://takeshinishimura.github.io/fude/reference/rcom_year_id.md)
   : Community year/ID correspondence table
+- [`read_boundary()`](https://takeshinishimura.github.io/fude/reference/read_boundary.md)
+  : Read agricultural community boundary data
 - [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md)
   : Read Fude Polygon or land improvement project data from a ZIP file
 - [`read_ikasudb()`](https://takeshinishimura.github.io/fude/reference/read_ikasudb.md)

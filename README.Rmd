@@ -110,11 +110,11 @@ Use `extract_fude()` to filter parcels by municipality. With community keys in t
 gogoshima <- extract_fude(d, city = "松山市", kcity = "興居島")
 ```
 
-Use `get_boundary()` to download community boundaries for the prefectures represented in `d`. Set `rcom_reference_year` to match the reference year of the parcel data. If you have already downloaded the boundary ZIP files, pass their directory as `path`.
+Use `read_boundary()` to download community boundaries for the prefectures represented in `d`. Set `rcom_reference_year` to match the reference year of the parcel data. If you have already downloaded the boundary ZIP files, pass their directory as `path`.
 
 ```r
-b <- get_boundary(d, rcom_reference_year = 2025)
-# b <- get_boundary(d, path = "~")
+b <- read_boundary(d, rcom_reference_year = 2025)
+# b <- read_boundary(d, path = "~")
 ```
 
 - [農業集落境界データ（2025年農業集落基準）](https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/ma/)
@@ -123,21 +123,21 @@ b <- get_boundary(d, rcom_reference_year = 2025)
 - [農業集落境界データ（2010年農業集落基準）](https://www.maff.go.jp/j/tokei/census/shuraku_data/2010/ma/)
 
 ```{r read-local-boundaries-2025, include = FALSE, eval = has_fude_and_boundaries}
-b <- get_boundary(d, rcom_reference_year = 2025, path = dirname(boundary_2025_path), quiet = TRUE)
+b <- read_boundary(d, rcom_reference_year = 2025, path = dirname(boundary_2025_path), quiet = TRUE)
 ```
 
 `combine_fude()` links parcels to the selected agricultural communities. The example below maps parcels in eight communities on Gogoshima, Matsuyama.
 
 ```{r combine-parcels, eval = has_fude_and_boundaries}
-map_data <- combine_fude(d, b, city = "松山市", rcom = "由良|北浦|鷲ケ巣|門田|馬磯|泊|御手洗|船越")
+gogoshima <- combine_fude(d, b, city = "松山市", rcom = "由良|北浦|鷲ケ巣|門田|馬磯|泊|御手洗|船越")
 
-summarise_boundary(map_data$fude)
+summarise_boundary(gogoshima$fude)
 ```
 
 ```{r gogoshima, eval = build_parcel_map, message = FALSE, dpi = 150}
 library(ggplot2)
 
-ggplot(map_data$fude) +
+ggplot(gogoshima$fude) +
   geom_sf(aes(fill = rcom_name), alpha = 0.8) +
   guides(fill = guide_legend(reverse = TRUE, title = "興居島の集落別耕地")) +
   theme_void() +
@@ -147,10 +147,10 @@ ggplot(map_data$fude) +
   )
 ```
 
-`r if (build_parcel_map) paste("*Source*:", cite_fude(map_data)$en) else ""`
+`r if (build_parcel_map) paste("*Source*:", cite_fude(gogoshima)$en) else ""`
 
 ```{r summarise-parcels, eval = has_fude_and_boundaries}
-summarise_fude(map_data, name_style = "romaji")
+summarise_fude(gogoshima, name_style = "romaji")
 ```
 
 ### Explore the map interactively
@@ -158,7 +158,7 @@ summarise_fude(map_data, name_style = "romaji")
 `shiny_fude()` uses the optional packages `shiny`, `leaflet`, and `DT`. Run the following code in an interactive R session to launch the viewer.
 
 ```r
-viewer <- shiny_fude(map_data, rcom = TRUE)
+viewer <- shiny_fude(gogoshima, rcom = TRUE)
 shiny::shinyApp(ui = viewer$ui, server = viewer$server)
 ```
 
@@ -180,8 +180,8 @@ prefectural <- read_fude(prefectural_project_path, quiet = TRUE)
 Use `extract_fude()` to filter by region and source data year, then use `summarise_fude()` to report polygon counts and areas by region.
 
 ```{r land-improvement-summary, eval = has_national_projects}
-matsuyama_projects <- extract_fude(national, city = "松山市", data_year = 2024)
-summarise_fude(matsuyama_projects, format = "table")
+kumakogen <- extract_fude(national, city = "久万高原", data_year = 2024)
+summarise_fude(kumakogen)
 ```
 
 ## Join MAFF statistics to community boundaries
@@ -189,13 +189,13 @@ summarise_fude(matsuyama_projects, format = "table")
 `read_ikasudb()` joins an Excel or CSV table to agricultural community boundaries by community key. The example uses an Ehime table with a 2020 community reference year, so it requests 2020 boundaries. Download the Excel file from [地域の農業を見て・知って・活かすDB](https://www.maff.go.jp/j/tokei/census/shuraku_data/) and adjust the local file path.
 
 ```r
-b1 <- get_boundary("愛媛県", rcom_reference_year = 2020)
-# b2 <- get_boundary(d, rcom_reference_year = 2020, boundary_type = 2)
-# b3 <- get_boundary(d, rcom_reference_year = 2020, boundary_type = 3)
+b1 <- read_boundary("愛媛県", rcom_reference_year = 2020)
+# b2 <- read_boundary(d, rcom_reference_year = 2020, boundary_type = 2)
+# b3 <- read_boundary(d, rcom_reference_year = 2020, boundary_type = 3)
 ```
 
 ```{r read-local-boundaries-2020, include = FALSE, eval = build_statistics_map}
-b1 <- get_boundary("愛媛県", rcom_reference_year = 2020, path = dirname(boundary_2020_path), quiet = TRUE)
+b1 <- read_boundary("愛媛県", rcom_reference_year = 2020, path = dirname(boundary_2020_path), quiet = TRUE)
 ```
 
 ```{r ikasu, eval = build_statistics_map, message = FALSE, dpi = 150}

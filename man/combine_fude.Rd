@@ -9,7 +9,7 @@ combine_fude(data, boundary, city, kcity = "", rcom = "", issue_year = NULL)
 \arguments{
 \item{data}{A Fude Polygon data object returned by \code{\link[=read_fude]{read_fude()}}.}
 
-\item{boundary}{Agricultural community boundary data returned by \code{\link[=get_boundary]{get_boundary()}}.
+\item{boundary}{Agricultural community boundary data returned by \code{\link[=read_boundary]{read_boundary()}}.
 Both datasets must use the same defined coordinate reference system.}
 
 \item{city}{A character vector of municipality names or local government codes used to
@@ -60,10 +60,10 @@ latitude in degrees. For split parcels, the recalculated \code{point_lng} and
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 path <- system.file("extdata", "castle.zip", package = "fude")
 d <- read_fude(path)
-b <- get_boundary(d)
+b <- read_boundary(d)
 db <- combine_fude(d, b, "\u677e\u5c71\u5e02", "\u57ce\u6771", issue_year = 2022)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=read_fude]{read_fude()}}, \code{\link[=get_boundary]{get_boundary()}}
+\code{\link[=read_fude]{read_fude()}}, \code{\link[=read_boundary]{read_boundary()}}
 }

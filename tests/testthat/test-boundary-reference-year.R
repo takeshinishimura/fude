@@ -24,7 +24,7 @@ test_that("community romaji normalizes fullwidth characters and preserves accent
   expect_true("L\u00e8 \u3005 G\u01d4" %in% communities$rcom_romaji[communities$key == "3521505011"])
 })
 
-test_that("get_boundary() checks the reference year before looking for a ZIP", {
+test_that("read_boundary() checks the reference year before looking for a ZIP", {
   supported_years <- sort(unique(fude::rcom_year_id$rcom_reference_year))
   missing_directory <- tempfile()
   invalid_years <- list(
@@ -34,20 +34,47 @@ test_that("get_boundary() checks the reference year before looking for a ZIP", {
   year_error <- paste0("must be one of: ", paste(supported_years, collapse = ", "))
 
   for (year in invalid_years) {
-    expect_error(get_boundary("38", rcom_reference_year = year, path = missing_directory), year_error)
+    expect_error(read_boundary("38", rcom_reference_year = year, path = missing_directory), year_error)
   }
 
   for (year in supported_years) {
     expect_error(
-      get_boundary("38", rcom_reference_year = year, path = missing_directory),
+      read_boundary("38", rcom_reference_year = year, path = missing_directory),
       sprintf("MA0001_%s_%s_38\\.zip", year, year)
     )
   }
 
   expect_error(
-    get_boundary("38", boundary_year = 2023L, rcom_reference_year = "2020", path = missing_directory),
+    read_boundary("38", boundary_year = 2023L, rcom_reference_year = "2020", path = missing_directory),
     "MA0001_2023_2020_38\\.zip"
   )
+})
+
+test_that("read_boundary() reads the same archive from a directory or the download cache", {
+  skip_if(Sys.which("zip") == "", "zip command is required to create the archive fixture")
+
+  cache <- tempfile("boundary-cache-")
+  dir.create(cache)
+  old_wd <- setwd(cache)
+  on.exit({
+    setwd(old_wd)
+    unlink(cache, recursive = TRUE)
+  }, add = TRUE)
+
+  ring <- rbind(c(132, 33), c(133, 33), c(133, 34), c(132, 34), c(132, 33))
+  boundary <- sf::st_sf(
+    key = "3820701019", pref = "38", city = "207", kcity = "01", rcom = "019",
+    pref_name = "Ehime", city_name = "Ozu", kcity_name = "Ozu", rcom_name = "Yunoki",
+    geometry = sf::st_sfc(sf::st_polygon(list(ring)), crs = 4326)
+  )
+  sf::st_write(boundary, "boundary.shp", quiet = TRUE)
+  utils::zip("MA0001_2025_2025_38.zip", list.files(pattern = "^boundary[.]"), flags = "-q")
+
+  local <- fude::read_boundary("38", path = cache, quiet = TRUE)
+  expect_named(local, "MA0001_2025_2025_38")
+  expect_identical(local[[1L]]$key, "3820701019")
+  expect_identical(local[[1L]]$rcom_reference_year, 2025L)
+  expect_identical(fude::read_boundary("38", quiet = TRUE), local)
 })
 
 test_that("extract_boundary() matches reused keys within the reference year", {

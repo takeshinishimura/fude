@@ -1,8 +1,9 @@
-#' Get agricultural community boundary data
+#' Read agricultural community boundary data
 #'
 #' @description
-#' `get_boundary()` downloads and reads one or more MAFF agricultural community
-#' boundary datasets and returns them as a named list of [sf::sf()] objects.
+#' `read_boundary()` reads one or more MAFF agricultural community boundary
+#' datasets and returns them as a named list of [sf::sf()] objects. ZIP files
+#' are downloaded when needed if `path` is `NULL`.
 #' The target prefectures are determined from `data`.
 #'
 #' @param data
@@ -37,6 +38,7 @@
 #' In `MA0001_2025_2025_38.zip`, the first `2025` is the source data year
 #' (`boundary_year`), and the second `2025` is the agricultural community
 #' reference year (`rcom_reference_year`). MAFF records the publication date separately.
+#' This function was previously named `get_boundary()`.
 #'
 #' @returns
 #'   A named list of [sf::sf()] objects. Each object includes the
@@ -45,10 +47,12 @@
 #' @examplesIf interactive()
 #' path <- system.file("extdata", "castle.zip", package = "fude")
 #' d <- read_fude(path)
-#' b <- get_boundary(d)
+#' b <- read_boundary(d)
 #'
+#' @seealso [read_fude()]
+#' @aliases get_boundary
 #' @export
-get_boundary <- function(
+read_boundary <- function(
   data,
   boundary_year = NULL,
   rcom_reference_year = 2025L,
@@ -81,91 +85,70 @@ get_boundary <- function(
     boundary_year <- rcom_reference_year
   }
 
-  x <- lapply(
-    pref_codes,
-    \(d) {
-      read_boundary(
-        d,
+  layer_names <- sprintf("MA000%s_%s_%s_%s", boundary_type, boundary_year, rcom_reference_year, pref_codes)
+  layers <- lapply(
+    layer_names,
+    \(name) {
+      archive_name <- paste0(name, ".zip")
+      archive <- if (is.null(path)) {
+        get_boundary(archive_name, rcom_reference_year, quiet)
+      } else {
+        file.path(path, archive_name)
+      }
+      read_boundary_archive(
+        archive,
         boundary_year,
         rcom_reference_year,
         boundary_type,
-        path,
         suffix,
         crs,
         encoding,
         quiet
       )
     }
-  ) |>
-    stats::setNames(
-      sprintf(
-        "MA000%s_%s_%s_%s",
-        boundary_type,
-        boundary_year,
-        rcom_reference_year,
-        pref_codes
-      )
-    )
+  )
 
-  return(x)
+  stats::setNames(layers, layer_names)
 }
 
-read_boundary <- function(
-  pref_code,
+get_boundary <- function(
+  archive_name,
+  rcom_reference_year,
+  quiet
+) {
+  archive <- file.path(getwd(), archive_name)
+  if (!file.exists(archive)) {
+    base_url <- if (rcom_reference_year %in% c(2020, 2015, 2010)) {
+#     "https://www.machimura.maff.go.jp/shurakudata/"
+      "https://www.maff.go.jp/j/tokei/census/shuraku_data"
+    } else {
+      "https://www.maff.go.jp/j/tokei/census/shuraku_data"
+    }
+    url <- paste(base_url, rcom_reference_year, "ma", archive_name, sep = "/")
+
+    utils::download.file(url, archive, mode = "wb", quiet = quiet)
+  }
+  return(archive)
+}
+
+read_boundary_archive <- function(
+  archive,
   boundary_year,
   rcom_reference_year,
   boundary_type,
-  path,
   suffix,
   crs,
   encoding,
   quiet
 ) {
-  url <- sprintf(
-    ifelse(
-      rcom_reference_year %in% c(2020, 2015, 2010),
-#     "https://www.machimura.maff.go.jp/shurakudata/%s/ma/MA000%s_%s_%s_%s.zip",
-      "https://www.maff.go.jp/j/tokei/census/shuraku_data/%s/ma/MA000%s_%s_%s_%s.zip",
-      "https://www.maff.go.jp/j/tokei/census/shuraku_data/%s/ma/MA000%s_%s_%s_%s.zip"
-    ),
-    rcom_reference_year,
-    boundary_type,
-    boundary_year,
-    rcom_reference_year,
-    pref_code
-  )
-
-  zipfile <- tempfile(fileext = ".zip")
+  if (!file.exists(archive)) {
+    stop("ZIP file not found: ", archive)
+  }
   exdir <- tempfile()
   dir.create(exdir)
+  on.exit(unlink(exdir, recursive = TRUE, force = TRUE), add = TRUE)
 
-  on.exit(unlink(c(zipfile, exdir), recursive = TRUE, force = TRUE), add = TRUE)
-
-  homepath <- file.path(getwd(), basename(url))
-
-  if (is.null(path)) {
-    if (!file.exists(homepath)) {
-      utils::download.file(url, homepath, mode = "wb", quiet = quiet)
-    }
-
-    ok <- file.copy(homepath, zipfile, overwrite = TRUE)
-    if (!ok) {
-      stop("Failed to copy downloaded ZIP file: ", homepath)
-    }
-  } else {
-    source_zip <- file.path(path, basename(url))
-
-    if (!file.exists(source_zip)) {
-      stop("ZIP file not found: ", source_zip)
-    }
-
-    ok <- file.copy(source_zip, zipfile, overwrite = TRUE)
-    if (!ok) {
-      stop("Failed to copy ZIP file: ", source_zip)
-    }
-  }
-
-  utils::unzip(zipfile, exdir = exdir)
+  utils::unzip(archive, exdir = exdir)
 
   shp_files <- list.files(
     exdir,
@@ -227,12 +210,12 @@ read_boundary <- function(
       ),
     ) |>
     dplyr::select(
-      .data$key, .data$pref, .data$city, .data$kcity, .data$rcom,
-      .data$pref_name, .data$city_name, .data$kcity_name, .data$rcom_name,
-      .data$pref_kana, .data$city_kana, .data$rcom_kana,
-      .data$pref_romaji, .data$city_romaji, .data$rcom_romaji,
+      "key", "pref", "city", "kcity", "rcom",
+      "pref_name", "city_name", "kcity_name", "rcom_name",
+      "pref_kana", "city_kana", "rcom_kana",
+      "pref_romaji", "city_romaji", "rcom_romaji",
       dplyr::any_of("hinintei"),
-      .data$geometry
+      "geometry"
     ) |>
     dplyr::mutate(
       boundary_year = boundary_year,

@@ -10,7 +10,7 @@ library(ggplot2)
 library(gghighlight)
 
 d <- read_fude("~/MB0001_2026_2025_38.zip.001", quiet = TRUE, supplementary = TRUE)
-b <- get_boundary(d, path = "~/ma", quiet = TRUE)
+b <- read_boundary(d, path = "~/ma", quiet = TRUE)
 db <- combine_fude(d, b, city = "西条", kcity = "丹原|田野")
 
 ggplot() +

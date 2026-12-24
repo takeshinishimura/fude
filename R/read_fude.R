@@ -212,7 +212,11 @@ read_fude <- function(
 }
 
 normalize_land_improvement_layer <- function(
-  layer, name, member_years, archive_years, reference_year
+  layer,
+  name,
+  member_years,
+  archive_years,
+  reference_year
 ) {
   columns <- tolower(names(layer))
   if (anyDuplicated(columns)) {

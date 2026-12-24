@@ -13,7 +13,7 @@ read_ikasudb(
 )
 }
 \arguments{
-\item{boundary}{Agricultural community boundary data, typically returned by \code{\link[=get_boundary]{get_boundary()}}.
+\item{boundary}{Agricultural community boundary data, typically returned by \code{\link[=read_boundary]{read_boundary()}}.
 This can be a single boundary object or a list of boundary objects.}
 
 \item{path}{Path to an \code{.xlsx} file provided by MAFF or a \code{.csv} file.}
@@ -49,5 +49,5 @@ by \code{key}. Matching keys may refer to different communities across reference
 years. If either year is unknown, the join uses \code{key} without a year check.
 }
 \seealso{
-\code{\link[=get_boundary]{get_boundary()}}, \code{\link[=cite_fude]{cite_fude()}}
+\code{\link[=read_boundary]{read_boundary()}}, \code{\link[=cite_fude]{cite_fude()}}
 }

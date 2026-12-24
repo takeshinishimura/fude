@@ -2,7 +2,7 @@
 
 `extract_boundary()` extracts subsets of agricultural community boundary
 data returned by
-[`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md)
+[`read_boundary()`](https://takeshinishimura.github.io/fude/reference/read_boundary.md)
 by municipality, former municipality, and/or agricultural community.
 
 ## Usage
@@ -16,7 +16,7 @@ extract_boundary(boundary, city = "", kcity = "", rcom = "", layer = FALSE)
 - boundary:
 
   Boundary data returned by
-  [`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md),
+  [`read_boundary()`](https://takeshinishimura.github.io/fude/reference/read_boundary.md),
   or an [`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html)
   object or list of such objects with ten-character region keys.
 
@@ -64,4 +64,4 @@ it.
 
 ## See also
 
-[`get_boundary()`](https://takeshinishimura.github.io/fude/reference/get_boundary.md)
+[`read_boundary()`](https://takeshinishimura.github.io/fude/reference/read_boundary.md)

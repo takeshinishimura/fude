@@ -19,7 +19,7 @@ summarise_boundary(
 }
 \arguments{
 \item{boundary}{A data frame or a list of data frames with boundary attributes,
-such as the result of \code{\link[=get_boundary]{get_boundary()}} or a data frame from
+such as the result of \code{\link[=read_boundary]{read_boundary()}} or a data frame from
 \code{\link[=extract_boundary]{extract_boundary()}}. For prefecture-only data, a \code{pref_name}, \code{pref_kana},
 or \code{pref_romaji} column is sufficient. For lower levels, include \code{key}
 and the corresponding region name columns.}
@@ -106,5 +106,5 @@ summarise_boundary(b, format = "tree", file = tempfile(fileext = ".txt"))
 
 }
 \seealso{
-\code{\link[=get_boundary]{get_boundary()}}, \code{\link[=extract_boundary]{extract_boundary()}}, \code{\link[=summarise_fude]{summarise_fude()}}
+\code{\link[=read_boundary]{read_boundary()}}, \code{\link[=extract_boundary]{extract_boundary()}}, \code{\link[=summarise_fude]{summarise_fude()}}
 }

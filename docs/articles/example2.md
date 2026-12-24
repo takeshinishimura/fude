@@ -13,7 +13,7 @@ library(ggplot2)
 library(gghighlight)
 library(ggrepel)
 
-b <- get_boundary("38", path = "~/ma", quiet = TRUE)
+b <- read_boundary("38", path = "~/ma", quiet = TRUE)
 eb <- extract_boundary(b, city = "松山市", kcity = "浅海|立岩|難波|正岡|北条|河野|粟井")
 
 ggplot(data = eb, aes(fill = kcity_name)) +

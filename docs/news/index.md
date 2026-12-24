@@ -4,14 +4,17 @@
 
 - [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md)
   now reads MAFF land improvement project polygon ZIP files.
+- Renamed
+  [`get_boundary()`](https://takeshinishimura.github.io/fude/reference/read_boundary.md)
+  to
+  [`read_boundary()`](https://takeshinishimura.github.io/fude/reference/read_boundary.md).
 - Added
   [`summarise_fude()`](https://takeshinishimura.github.io/fude/reference/summarise_fude.md)
   to report polygon counts and areas by region, year, and optionally
   land type, as a table or a text tree.
 - Added
   [`summarise_boundary()`](https://takeshinishimura.github.io/fude/reference/summarise_boundary.md)
-  to display the regional hierarchy as a table or a text tree, with
-  selectable kanji, kana, and romaji labels.
+  to display the regional hierarchy as a table or a text tree.
 - Renamed the agricultural community reference year argument and output
   column to `rcom_reference_year`.
 - Renamed the boundary source data year argument and output column to
