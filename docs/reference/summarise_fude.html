@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fude</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,8 @@
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
 <dd><p>The list returned by <code><a href="combine_fude.html">combine_fude()</a></code> or <code><a href="read_fude.html">read_fude()</a></code>, or a
-single <code>sf</code> layer of Fude or land improvement project polygons. Supply
+single <code>sf</code> layer (for example, from <code><a href="https://r-spatial.github.io/sf/reference/st_read.html" class="external-link">sf::read_sf()</a></code>) of Fude or land
+improvement project polygons. Supply
 one type of polygon per call. Input without a boundary join must contain
 a valid agricultural community <code>key</code> for every polygon.</p></dd>
 
@@ -124,10 +125,10 @@ File output and the returned character vector contain the full tree.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with one row per region, <code>issue_year</code> (or <code>data_year</code> for land
-improvement projects), and <code>rcom_reference_year</code>, and per <code>land_type</code> when
-requested. <code>rcom_reference_year</code> is the reference year recorded for the region
+improvement projects), and <code>rcom_year</code>, and per <code>land_type</code> when
+requested. <code>rcom_year</code> is the reference year recorded for the region
 key. For a full <code><a href="combine_fude.html">combine_fude()</a></code> result,
-<code>boundary_rcom_reference_year</code> gives the reference year of <code>data$rcom</code>. An
+<code>boundary_rcom_year</code> gives the reference year of <code>data$rcom</code>. An
 unavailable year is <code>NA</code>. <code>key</code> gives the ten-character region code,
 padded with zeros at coarser levels. <code>pref</code> gives the two-character prefecture
 code.
@@ -147,14 +148,17 @@ one element per line of the full tree.</p>
 higher-level totals cover that subset. Each original Fude polygon is identified by
 <code>polygon_uuid</code> within its issue and reference years.</p>
 <p>Land improvement project polygons are identified by <code>uuid</code> within each
-<code>data_year</code> and <code>rcom_reference_year</code>. They are counted as polygons. A project
+<code>data_year</code> and <code>rcom_year</code>. They are counted as polygons. A project
 district can comprise several polygons. Area statistics are calculated from
 the geometries. Overlapping polygons each contribute their full area.</p>
 <p>For input from <code><a href="read_fude.html">read_fude()</a></code>, municipality and community names are looked up
-by <code>key</code> and <code>rcom_reference_year</code> in the package's tables. Prefecture names at
+by <code>key</code> and <code>rcom_year</code> in the package's tables. Prefecture names at
 <code>level = "pref"</code> are looked up by prefecture code. An unavailable or
 ambiguous name is returned as <code>NA</code>. Use <code><a href="combine_fude.html">combine_fude()</a></code> first for Fude polygons
-without keys.</p>
+without keys.
+For land improvement project polygons with an unknown reference year,
+the summary uses the regional names present in the data. Naming a list
+element with its original MAFF filename supplies the years for lookup.</p>
 <p>For a full <code><a href="combine_fude.html">combine_fude()</a></code> result, region names come from <code>data$rcom</code>.
 The Fude Polygon reference year is retained alongside the reference year of those
 boundaries. For an individual <code>sf</code> layer such as <code>data$fude</code>, names are

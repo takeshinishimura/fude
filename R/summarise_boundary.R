@@ -22,9 +22,9 @@
 #'   when available.
 #' @param format Choose `"tree"` (the default) or `"table"`.
 #' @param show_year In the tree, show the agricultural community reference
-#'   year (`rcom_reference_year`) and boundary dataset year (`boundary_year`) in
-#'   the heading. List all known dataset years when more than one is present. Use
-#'   `unknown` when a year is unavailable.
+#'   year (`rcom_year`) and boundary dataset year (`boundary_year`) in
+#'   the heading. List all known dataset years when more than one is present.
+#'   Use `unknown` when a year is unavailable.
 #' @param show_key In the tree, show available region codes after names.
 #' @param show_count In the tree, append `/ ...` to region labels to show the
 #'   number of distinct regions at the next available level. Zero counts are
@@ -49,7 +49,7 @@
 #'
 #' @returns
 #' With `format = "table"`, a tibble with one row per region, agricultural
-#' community reference year (`rcom_reference_year`), and boundary dataset year
+#' community reference year (`rcom_year`), and boundary dataset year
 #' (`boundary_year`). The first two columns are `level`, the regional level,
 #' and `key`, the regional code. `name` contains the kanji name. The `kana` and
 #' `romaji` columns contain the requested additional names. `count` counts
@@ -68,7 +68,7 @@
 #'   kcity_name = "\u8208\u5c45\u5cf6\u6751",
 #'   rcom_name = c("\u5fa1\u624b\u6d17", "\u6cca"),
 #'   rcom_romaji = c("Mitarai", "Tomari"),
-#'   rcom_reference_year = 2025L,
+#'   rcom_year = 2025L,
 #'   boundary_year = 2025L
 #' )
 #' summarise_boundary(b, format = "table")
@@ -111,7 +111,7 @@ summarise_boundary <- function(
   }
 
   layers <- Filter(\(layer) nrow(layer) > 0L, layers)
-  year_cols <- c("rcom_reference_year", "boundary_year")
+  year_cols <- c("rcom_year", "boundary_year")
   label_cols <- unlist(all_name_columns, use.names = FALSE)
   tree_cols <- c("key", label_cols, year_cols)
   lower_label_cols <- setdiff(label_cols, all_name_columns$pref)
@@ -204,7 +204,7 @@ summarise_boundary <- function(
     label
   }
 
-  years <- x[["rcom_reference_year"]]
+  years <- x[["rcom_year"]]
   years[is.na(years)] <- "unknown"
   year_groups <- split(rows_with_labels, years[rows_with_labels])
 
@@ -215,9 +215,9 @@ summarise_boundary <- function(
       data_years <- x[["boundary_year"]][rows]
       data_years <- sort(unique(data_years[!is.na(data_years) & nzchar(data_years)]))
       data_year_label <- if (length(data_years)) paste(data_years, collapse = ", ") else "unknown"
-      title <- paste0(title, " (boundary_year = ", data_year_label, ", rcom_reference_year = ", year, ")")
+      title <- paste0(title, " (boundary_year = ", data_year_label, ", rcom_year = ", year, ")")
     } else if (length(year_groups) > 1L) {
-      title <- paste0(title, " (rcom_reference_year = ", year, ")")
+      title <- paste0(title, " (rcom_year = ", year, ")")
     }
     c(title, draw_region_tree(rows, available_levels, group_rows, label_region, ascii))
   }), use.names = FALSE)
@@ -269,7 +269,7 @@ boundary_summary_table <- function(
   }
 
   year_groups <- years |>
-    dplyr::group_by(.data$rcom_reference_year, .data$boundary_year) |>
+    dplyr::group_by(.data$rcom_year, .data$boundary_year) |>
     dplyr::group_rows()
   summaries <- lapply(year_groups, function(group) {
     collect_levels(group_rows(rows[group], levels[[1L]]), levels, years[group[1L], , drop = FALSE])

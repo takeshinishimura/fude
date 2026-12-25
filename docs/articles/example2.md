@@ -36,6 +36,7 @@ eb <- extract_boundary(b, city = "", rcom = "大浦", layer = TRUE)
 
 ggplot(data = eb$city) +
   geom_sf(aes(fill = flag)) +
+  scale_fill_brewer(palette = "Set2") +
   theme_void()
 ```
 
@@ -47,6 +48,7 @@ ggplot(data = eb$city) +
 
 ggplot(data = eb$kcity) +
   geom_sf(aes(fill = flag)) +
+  scale_fill_brewer(palette = "Set2") +
   theme_void()
 ```
 
@@ -128,7 +130,9 @@ ggplot() +
 
 eb <- extract_boundary(b, city = "八幡浜市", kcity = "真穴", layer = TRUE)
 
-ggplot(data = eb$city |> filter(flag == 1)) +
+ggplot(
+  data = eb$city |> filter(flag == 1)
+) +
   geom_sf(fill = "gray") +
   geom_sf_text(
     aes(label = city_name),

@@ -72,7 +72,7 @@ library(fude)
 The example below downloads the 2026 Fude Polygon release for Ehime Prefecture using the 2025 agricultural community reference year. These are also the default years for automatic downloads.
 
 ```{r, echo = TRUE, eval = FALSE}
-d <- read_fude(pref = "愛媛県", issue_year = 2026, rcom_reference_year = 2025)
+d <- read_fude(pref = "愛媛県", issue_year = 2026, rcom_year = 2025)
 ```
 
 ```{r read-local-parcels, include = FALSE, eval = has_fude}
@@ -110,10 +110,10 @@ Use `extract_fude()` to filter parcels by municipality. With community keys in t
 gogoshima <- extract_fude(d, city = "松山市", kcity = "興居島")
 ```
 
-Use `read_boundary()` to download community boundaries for the prefectures represented in `d`. Set `rcom_reference_year` to match the reference year of the parcel data. If you have already downloaded the boundary ZIP files, pass their directory as `path`.
+Use `read_boundary()` to download community boundaries for the prefectures represented in `d`. Set `rcom_year` to match the reference year of the parcel data. If you have already downloaded the boundary ZIP files, pass their directory as `path`.
 
 ```r
-b <- read_boundary(d, rcom_reference_year = 2025)
+b <- read_boundary(d, rcom_year = 2025)
 # b <- read_boundary(d, path = "~")
 ```
 
@@ -123,7 +123,7 @@ b <- read_boundary(d, rcom_reference_year = 2025)
 - [農業集落境界データ（2010年農業集落基準）](https://www.maff.go.jp/j/tokei/census/shuraku_data/2010/ma/)
 
 ```{r read-local-boundaries-2025, include = FALSE, eval = has_fude_and_boundaries}
-b <- read_boundary(d, rcom_reference_year = 2025, path = dirname(boundary_2025_path), quiet = TRUE)
+b <- read_boundary(d, rcom_year = 2025, path = dirname(boundary_2025_path), quiet = TRUE)
 ```
 
 `combine_fude()` links parcels to the selected agricultural communities. The example below maps parcels in eight communities on Gogoshima, Matsuyama.
@@ -147,7 +147,7 @@ ggplot(gogoshima$fude) +
   )
 ```
 
-`r if (build_parcel_map) paste("*Source*:", cite_fude(gogoshima)$en) else ""`
+`r if (build_parcel_map) paste("*Source*:", paste(cite_fude(gogoshima)$en, collapse = " and ")) else ""`
 
 ```{r summarise-parcels, eval = has_fude_and_boundaries}
 summarise_fude(gogoshima, name_style = "romaji")
@@ -180,8 +180,9 @@ prefectural <- read_fude(prefectural_project_path, quiet = TRUE)
 Use `extract_fude()` to filter by region and source data year, then use `summarise_fude()` to report polygon counts and areas by region.
 
 ```{r land-improvement-summary, eval = has_national_projects}
-kumakogen <- extract_fude(national, city = "久万高原", data_year = 2024)
-summarise_fude(kumakogen)
+kumakougen <- extract_fude(national, city = "久万高原", data_year = 2024)
+
+summarise_fude(kumakougen, name_style = "kanji")
 ```
 
 ## Join MAFF statistics to community boundaries
@@ -189,20 +190,20 @@ summarise_fude(kumakogen)
 `read_ikasudb()` joins an Excel or CSV table to agricultural community boundaries by community key. The example uses an Ehime table with a 2020 community reference year, so it requests 2020 boundaries. Download the Excel file from [地域の農業を見て・知って・活かすDB](https://www.maff.go.jp/j/tokei/census/shuraku_data/) and adjust the local file path.
 
 ```r
-b1 <- read_boundary("愛媛県", rcom_reference_year = 2020)
-# b2 <- read_boundary(d, rcom_reference_year = 2020, boundary_type = 2)
-# b3 <- read_boundary(d, rcom_reference_year = 2020, boundary_type = 3)
+b1 <- read_boundary("愛媛県", rcom_year = 2020)
+# b2 <- read_boundary(d, rcom_year = 2020, boundary_type = 2)
+# b3 <- read_boundary(d, rcom_year = 2020, boundary_type = 3)
 ```
 
 ```{r read-local-boundaries-2020, include = FALSE, eval = build_statistics_map}
-b1 <- read_boundary("愛媛県", rcom_reference_year = 2020, path = dirname(boundary_2020_path), quiet = TRUE)
+b1 <- read_boundary("愛媛県", rcom_year = 2020, path = dirname(boundary_2020_path), quiet = TRUE)
 ```
 
 ```{r ikasu, eval = build_statistics_map, message = FALSE, dpi = 150}
 library(dplyr)
 library(ggplot2)
 
-statistics_map <- b1 |>
+ikasu_map <- b1 |>
   read_ikasudb("~/IA0001_2023_2020_38.xlsx") |>
   mutate(
     地域類型1次分類 = factor(
@@ -212,11 +213,11 @@ statistics_map <- b1 |>
     )
   )
 
-ggplot(statistics_map) +
+ggplot(ikasu_map) +
   geom_sf(aes(fill = 地域類型1次分類)) +
-  scale_fill_brewer(palette = "BuGn", na.translate = FALSE) +
+  scale_fill_brewer(palette = "RdYlBu", na.translate = FALSE) +
   theme_void() +
   theme(text = element_text(family = "Hiragino Sans"))
 ```
 
-`r if (build_statistics_map) paste("*Source*:", cite_fude(statistics_map)$en) else ""`
+`r if (build_statistics_map) paste("*Source*:", paste(cite_fude(ikasu_map)$en, collapse = " and ")) else ""`

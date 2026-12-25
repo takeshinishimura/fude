@@ -8,27 +8,45 @@ cite_fude(data)
 }
 \arguments{
 \item{data}{A data frame or a list, possibly nested, of data frames containing
-a known \code{issue_year} or \code{boundary_year}, or the statistics source
-metadata recorded by \code{\link[=read_ikasudb]{read_ikasudb()}}. Use a list to cite multiple objects
-together. Missing and blank years are ignored.}
+a known \code{issue_year} or \code{boundary_year}, land improvement project metadata,
+or statistics source metadata recorded by \code{\link[=read_ikasudb]{read_ikasudb()}}. Use a list to
+cite multiple objects together. Missing and blank years are ignored.}
 }
 \value{
-A list with two elements: \code{ja} for Japanese citation text and \code{en} for
-English citation text.
+A list of two character vectors, \code{ja} for Japanese citations and \code{en} for
+English citations. Each string gives one source and its publisher. The
+sources appear in the same order in both vectors.
 }
 \description{
 \code{cite_fude()} generates citation text in Japanese and English from Fude
-Polygon data, agricultural community boundary data, and statistics joined by
-\code{\link[=read_ikasudb]{read_ikasudb()}}.
+Polygon data, agricultural community boundary data, land improvement project
+polygon data, and statistics joined by \code{\link[=read_ikasudb]{read_ikasudb()}}.
 }
 \details{
 Statistics from \href{https://www.maff.go.jp/j/tokei/census/shuraku_data/}{MAFF's local agriculture database}
 are identified by their file name. The citation also includes the source
 data year and agricultural community reference year when available.
+Land improvement project polygons are identified by a \code{uuid} column in the
+absence of \code{polygon_uuid}. A citation is included for each distinct
+combination of project type, \code{data_year}, and \code{rcom_year} with at
+least one known year or project type. For polygons read with \code{\link[sf:read_sf]{sf::read_sf()}},
+supply the original MAFF filename as the name of a list element to recover
+years from the filename. The district code column identifies the project
+type (\code{N_TIKU_CODE} for national projects or \code{P_TIKU_CODE} for prefectural
+projects, regardless of case). If both columns are present, the code values
+identify the project type for each polygon. The filename can also supply
+the project type when it cannot be determined from the district codes.
 }
 \examples{
 polygons <- data.frame(issue_year = 2026L)
 boundaries <- data.frame(boundary_year = 2025L)
-cite_fude(list(polygons, boundaries))$en
+citations <- cite_fude(list(polygons, boundaries))
+citations$ja
+citations$en
+
+projects <- data.frame(
+  uuid = "a", n_tiku_code = "07380003", data_year = 2024L, rcom_year = 2025L
+)
+cite_fude(projects)$en
 
 }

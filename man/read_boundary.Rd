@@ -8,7 +8,7 @@
 read_boundary(
   data,
   boundary_year = NULL,
-  rcom_reference_year = 2025L,
+  rcom_year = 2025L,
   boundary_type = 1,
   path = NULL,
   suffix = TRUE,
@@ -23,9 +23,9 @@ prefecture codes, or a character vector of prefecture codes, Japanese
 prefecture names, municipality codes, or ten-character boundary keys.}
 
 \item{boundary_year}{The source data year of the boundary dataset, as encoded in the MAFF
-file name. If \code{NULL}, the value of \code{rcom_reference_year} is used.}
+file name. If \code{NULL}, the value of \code{rcom_year} is used.}
 
-\item{rcom_reference_year}{The reference year that defines the agricultural communities in the
+\item{rcom_year}{The reference year that defines the agricultural communities in the
 dataset, as encoded in the MAFF file name.
 Supply a single numeric or character year listed in \link{rcom_year_id}.}
 
@@ -47,7 +47,7 @@ source CRS is kept.}
 }
 \value{
 A named list of \code{\link[sf:sf]{sf::sf()}} objects. Each object includes the
-\code{boundary_year} and \code{rcom_reference_year} columns.
+\code{boundary_year} and \code{rcom_year} columns.
 }
 \description{
 \code{read_boundary()} reads one or more MAFF agricultural community boundary
@@ -58,7 +58,7 @@ The target prefectures are determined from \code{data}.
 \details{
 In \code{MA0001_2025_2025_38.zip}, the first \code{2025} is the source data year
 (\code{boundary_year}), and the second \code{2025} is the agricultural community
-reference year (\code{rcom_reference_year}). MAFF records the publication date separately.
+reference year (\code{rcom_year}). MAFF records the publication date separately.
 This function was previously named \code{get_boundary()}.
 }
 \examples{

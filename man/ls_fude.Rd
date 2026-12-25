@@ -7,22 +7,25 @@
 ls_fude(data)
 }
 \arguments{
-\item{data}{Fude or land improvement project polygon data returned by \code{\link[=read_fude]{read_fude()}},
-or a data frame or list of data frames with a \code{polygon_uuid} or \code{uuid} column.}
+\item{data}{Fude or land improvement project polygon data returned by \code{\link[=read_fude]{read_fude()}}
+or read with \code{\link[sf:read_sf]{sf::read_sf()}}. Accepts a data frame or list of data frames
+with a \code{polygon_uuid} or \code{uuid} column.}
 }
 \value{
 A data frame with one row per combination of data name, issue or data year,
 agricultural community reference year, and local government code.
 \code{n_polygons} gives the number of records. Fude Polygon layers use
 \code{issue_year}, and land improvement project layers use \code{data_year}.
-Mixed input includes both year columns. Missing years and local
-government codes are reported as \code{NA} using the recorded columns only.
+Mixed input includes both year columns. The output places \code{pref_romaji}
+after \code{pref_name} and the year columns at the end. Missing years are
+reported as \code{NA}. Missing local government codes are derived from valid
+community keys when available.
 }
 \description{
 \code{ls_fude()} summarizes the contents of a polygon data object returned by
-\code{\link[=read_fude]{read_fude()}}. It reports the data name, issue or data year, agricultural community
-reference year (\code{rcom_reference_year}), local government code, prefecture and
-municipality names, and number of records.
+\code{\link[=read_fude]{read_fude()}}. It reports the data name, issue or data year, agricultural
+community reference year (\code{rcom_year}), local government code, prefecture
+and municipality names in Japanese and romaji, and number of records.
 }
 \seealso{
 \code{\link[=read_fude]{read_fude()}}

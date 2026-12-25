@@ -8,7 +8,7 @@ read_fude(
   path = NULL,
   pref = NULL,
   issue_year = NULL,
-  rcom_reference_year = NULL,
+  rcom_year = NULL,
   crs = NULL,
   supplementary = FALSE,
   quiet = FALSE,
@@ -26,7 +26,7 @@ working directory.}
 \item{issue_year}{The Fude Polygon release year used in the download file name. Defaults to
 2026 when downloading Fude polygons. Ignored if \code{path} is supplied.}
 
-\item{rcom_reference_year}{The agricultural community reference year used in the download file name
+\item{rcom_year}{The agricultural community reference year used in the download file name
 and to fill missing reference years in local files. Defaults to 2025 for
 the default download. Supply this argument when downloading another Fude
 Polygon release. Land improvement project downloads use the 2025 reference year.}
@@ -45,7 +45,7 @@ projects. Both use the 2024 source data. The default, \code{NULL}, downloads Fud
 polygons. Ignored if \code{path} is supplied.}
 }
 \value{
-A named list of \code{\link[sf:sf]{sf::sf()}} objects with \code{rcom_reference_year} and
+A named list of \code{\link[sf:sf]{sf::sf()}} objects with \code{rcom_year} and
 \code{local_government_cd} columns. Fude Polygon layers include \code{issue_year}.
 Land improvement project layers include \code{data_year}.
 }
@@ -63,7 +63,7 @@ are preserved.
 \details{
 Recorded years are retained. Missing issue years are taken first from the
 member name and then from the ZIP name. Missing reference years are taken
-from \code{rcom_reference_year}, the member name, or the ZIP name, in that order. For example,
+from \code{rcom_year}, the member name, or the ZIP name, in that order. For example,
 \code{MB0001_2026_2025_38.fgb} supplies an issue year of 2026 and a reference year
 of 2025 even when the enclosing ZIP has a custom name. When an \code{MB0001}
 member has conflicting year information, the function warns and applies
@@ -74,7 +74,10 @@ are identified by an \code{MC} file name, such as \code{MC0001_2024_2025_38.fgb}
 Their column names are standardized to lowercase. The official \code{uuid}
 identifies a project polygon. The \code{key} column identifies the agricultural
 community and preserves leading zeros. In the example name, 2024 is the
-source \code{data_year} and 2025 is the \code{rcom_reference_year}. The source \code{area}
+source \code{data_year} and 2025 is the \code{rcom_year}. The original
+district code column is retained as \code{n_tiku_code} for national projects or
+\code{p_tiku_code} for prefectural projects. \code{\link[=cite_fude]{cite_fude()}} uses these columns to
+determine the project type. The source \code{area}
 is preserved. With \code{supplementary = TRUE}, the areas calculated from
 geometries are given in square metres in \code{geometry_area} and in ares in \code{a}.
 }

@@ -41,9 +41,9 @@ when available.}
 \item{format}{Choose \code{"tree"} (the default) or \code{"table"}.}
 
 \item{show_year}{In the tree, show the agricultural community reference
-year (\code{rcom_reference_year}) and boundary dataset year (\code{boundary_year}) in
-the heading. List all known dataset years when more than one is present. Use
-\code{unknown} when a year is unavailable.}
+year (\code{rcom_year}) and boundary dataset year (\code{boundary_year}) in
+the heading. List all known dataset years when more than one is present.
+Use \code{unknown} when a year is unavailable.}
 
 \item{show_key}{In the tree, show available region codes after names.}
 
@@ -60,7 +60,7 @@ the returned character vector contain the full tree.}
 }
 \value{
 With \code{format = "table"}, a tibble with one row per region, agricultural
-community reference year (\code{rcom_reference_year}), and boundary dataset year
+community reference year (\code{rcom_year}), and boundary dataset year
 (\code{boundary_year}). The first two columns are \code{level}, the regional level,
 and \code{key}, the regional code. \code{name} contains the kanji name. The \code{kana} and
 \code{romaji} columns contain the requested additional names. \code{count} counts
@@ -95,7 +95,7 @@ b <- data.frame(
   kcity_name = "\u8208\u5c45\u5cf6\u6751",
   rcom_name = c("\u5fa1\u624b\u6d17", "\u6cca"),
   rcom_romaji = c("Mitarai", "Tomari"),
-  rcom_reference_year = 2025L,
+  rcom_year = 2025L,
   boundary_year = 2025L
 )
 summarise_boundary(b, format = "table")

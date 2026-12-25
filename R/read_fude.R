@@ -21,7 +21,7 @@
 #' @param issue_year
 #'   The Fude Polygon release year used in the download file name. Defaults to
 #'   2026 when downloading Fude polygons. Ignored if `path` is supplied.
-#' @param rcom_reference_year
+#' @param rcom_year
 #'   The agricultural community reference year used in the download file name
 #'   and to fill missing reference years in local files. Defaults to 2025 for
 #'   the default download. Supply this argument when downloading another Fude
@@ -43,7 +43,7 @@
 #' @details
 #' Recorded years are retained. Missing issue years are taken first from the
 #' member name and then from the ZIP name. Missing reference years are taken
-#' from `rcom_reference_year`, the member name, or the ZIP name, in that order. For example,
+#' from `rcom_year`, the member name, or the ZIP name, in that order. For example,
 #' `MB0001_2026_2025_38.fgb` supplies an issue year of 2026 and a reference year
 #' of 2025 even when the enclosing ZIP has a custom name. When an `MB0001`
 #' member has conflicting year information, the function warns and applies
@@ -54,12 +54,15 @@
 #' Their column names are standardized to lowercase. The official `uuid`
 #' identifies a project polygon. The `key` column identifies the agricultural
 #' community and preserves leading zeros. In the example name, 2024 is the
-#' source `data_year` and 2025 is the `rcom_reference_year`. The source `area`
+#' source `data_year` and 2025 is the `rcom_year`. The original
+#' district code column is retained as `n_tiku_code` for national projects or
+#' `p_tiku_code` for prefectural projects. [cite_fude()] uses these columns to
+#' determine the project type. The source `area`
 #' is preserved. With `supplementary = TRUE`, the areas calculated from
 #' geometries are given in square metres in `geometry_area` and in ares in `a`.
 #'
 #' @returns
-#'   A named list of [sf::sf()] objects with `rcom_reference_year` and
+#'   A named list of [sf::sf()] objects with `rcom_year` and
 #'   `local_government_cd` columns. Fude Polygon layers include `issue_year`.
 #'   Land improvement project layers include `data_year`.
 #'
@@ -77,20 +80,20 @@ read_fude <- function(
   path = NULL,
   pref = NULL,
   issue_year = NULL,
-  rcom_reference_year = NULL,
+  rcom_year = NULL,
   crs = NULL,
   supplementary = FALSE,
   quiet = FALSE,
   project_type = NULL
 ) {
-  if (!is.null(rcom_reference_year)) {
+  if (!is.null(rcom_year)) {
     if (
-      length(rcom_reference_year) != 1L || is.na(rcom_reference_year) ||
-        !grepl("^[0-9]{4}$", rcom_reference_year)
+      length(rcom_year) != 1L || is.na(rcom_year) ||
+        !grepl("^[0-9]{4}$", rcom_year)
     ) {
-      stop("`rcom_reference_year` must be a single four-digit year.", call. = FALSE)
+      stop("`rcom_year` must be a single four-digit year.", call. = FALSE)
     }
-    rcom_reference_year <- as.integer(rcom_reference_year)
+    rcom_year <- as.integer(rcom_year)
   }
 
   if (is.null(path)) {
@@ -105,17 +108,17 @@ read_fude <- function(
     }
 
     if (is.null(project_type)) {
-      release <- resolve_fude_release(issue_year, rcom_reference_year)
-      path <- get_fude(pref_code, release$issue_year, release$rcom_reference_year, quiet)
+      release <- resolve_fude_release(issue_year, rcom_year)
+      path <- get_fude(pref_code, release$issue_year, release$rcom_year, quiet)
     } else {
       if (!is.character(project_type) || length(project_type) != 1L ||
-          !project_type %in% c("national", "prefectural")) {
+          !project_type %in% names(land_improvement_project_codes)) {
         stop("`project_type` must be either \"national\" or \"prefectural\".", call. = FALSE)
       }
       if (!is.null(issue_year)) {
         stop("Use `issue_year` only for Fude Polygon downloads.", call. = FALSE)
       }
-      path <- get_land_improvement(pref_code, project_type, rcom_reference_year, quiet)
+      path <- get_land_improvement(pref_code, project_type, rcom_year, quiet)
     }
   }
 
@@ -177,12 +180,12 @@ read_fude <- function(
   if (any(!is_project)) {
     validate_fude(x[!is_project])
     x[!is_project] <- normalize_fude_layers(
-      x[!is_project], archive_name = archive_name, rcom_reference_year = rcom_reference_year
+      x[!is_project], archive_name = archive_name, rcom_year = rcom_year
     )
   }
   for (i in which(is_project)) {
     x[[i]] <- normalize_land_improvement_layer(
-      x[[i]], names(x)[i], project_members[[i]], project_archive, rcom_reference_year
+      x[[i]], names(x)[i], project_members[[i]], project_archive, rcom_year
     )
   }
 
@@ -230,12 +233,12 @@ normalize_land_improvement_layer <- function(
 
   year_candidates <- c(member_years[["year"]], archive_years[["year"]])
   reference_candidates <- c(
-    reference_year, member_years[["rcom_reference_year"]], archive_years[["rcom_reference_year"]]
+    reference_year, member_years[["rcom_year"]], archive_years[["rcom_year"]]
   )
   warn_fude_year_conflict("data_year", c(layer[["data_year"]], year_candidates), name)
-  warn_fude_year_conflict("rcom_reference_year", c(layer[["rcom_reference_year"]], reference_candidates), name)
+  warn_fude_year_conflict("rcom_year", c(layer[["rcom_year"]], reference_candidates), name)
   layer$data_year <- fill_missing_fude_year(layer[["data_year"]], year_candidates, nrow(layer))
-  layer$rcom_reference_year <- fill_missing_fude_year(layer[["rcom_reference_year"]], reference_candidates, nrow(layer))
+  layer$rcom_year <- fill_missing_fude_year(layer[["rcom_year"]], reference_candidates, nrow(layer))
   layer$local_government_cd <- fude_layer_lg_codes(layer)
   layer
 }

@@ -31,25 +31,27 @@ ggplot(data = eb, aes(fill = kcity_name)) +
   theme_void()
 ```
 
-**出典**：`r cite_fude(eb)$ja`
+**出典**：`r paste0(paste(cite_fude(eb)$ja, collapse = "および"), "を加工して作成。")`
 
 ```{r ooura1, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150}
 eb <- extract_boundary(b, city = "", rcom = "大浦", layer = TRUE)
 
 ggplot(data = eb$city) +
   geom_sf(aes(fill = flag)) +
+  scale_fill_brewer(palette = "Set2") +
   theme_void()
 ```
 
-**出典**：`r cite_fude(eb)$ja`
+**出典**：`r paste0(paste(cite_fude(eb)$ja, collapse = "および"), "を加工して作成。")`
 
 ```{r ooura2, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150}
 ggplot(data = eb$kcity) +
   geom_sf(aes(fill = flag)) +
+  scale_fill_brewer(palette = "Set2") +
   theme_void()
 ```
 
-**出典**：`r cite_fude(eb)$ja`
+**出典**：`r paste0(paste(cite_fude(eb)$ja, collapse = "および"), "を加工して作成。")`
 
 ```{r ooura3, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150}
 ggplot() +
@@ -65,7 +67,7 @@ ggplot() +
   theme_void()
 ```
 
-**出典**：`r cite_fude(eb)$ja`
+**出典**：`r paste0(paste(cite_fude(eb)$ja, collapse = "および"), "を加工して作成。")`
 
 ```{r yusukawa, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150}
 eb <- extract_boundary(b, city = "西予市", kcity = "遊子川", layer = TRUE)
@@ -113,12 +115,14 @@ ggplot() +
   theme_void()
 ```
 
-**出典**：`r cite_fude(eb)$ja`
+**出典**：`r paste0(paste(cite_fude(eb)$ja, collapse = "および"), "を加工して作成。")`
 
 ```{r maana, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150}
 eb <- extract_boundary(b, city = "八幡浜市", kcity = "真穴", layer = TRUE)
 
-ggplot(data = eb$city |> filter(flag == 1)) +
+ggplot(
+  data = eb$city |> filter(flag == 1)
+) +
   geom_sf(fill = "gray") +
   geom_sf_text(
     aes(label = city_name),
@@ -142,4 +146,4 @@ ggplot(data = eb$city |> filter(flag == 1)) +
   theme(legend.position = "none")
 ```
 
-**出典**：`r cite_fude(eb)$ja`
+**出典**：`r paste0(paste(cite_fude(eb)$ja, collapse = "および"), "を加工して作成。")`

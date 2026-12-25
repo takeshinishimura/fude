@@ -20,7 +20,8 @@ summarise_fude(
 }
 \arguments{
 \item{data}{The list returned by \code{\link[=combine_fude]{combine_fude()}} or \code{\link[=read_fude]{read_fude()}}, or a
-single \code{sf} layer of Fude or land improvement project polygons. Supply
+single \code{sf} layer (for example, from \code{\link[sf:read_sf]{sf::read_sf()}}) of Fude or land
+improvement project polygons. Supply
 one type of polygon per call. Input without a boundary join must contain
 a valid agricultural community \code{key} for every polygon.}
 
@@ -61,10 +62,10 @@ File output and the returned character vector contain the full tree.}
 }
 \value{
 A data frame with one row per region, \code{issue_year} (or \code{data_year} for land
-improvement projects), and \code{rcom_reference_year}, and per \code{land_type} when
-requested. \code{rcom_reference_year} is the reference year recorded for the region
+improvement projects), and \code{rcom_year}, and per \code{land_type} when
+requested. \code{rcom_year} is the reference year recorded for the region
 key. For a full \code{\link[=combine_fude]{combine_fude()}} result,
-\code{boundary_rcom_reference_year} gives the reference year of \code{data$rcom}. An
+\code{boundary_rcom_year} gives the reference year of \code{data$rcom}. An
 unavailable year is \code{NA}. \code{key} gives the ten-character region code,
 padded with zeros at coarser levels. \code{pref} gives the two-character prefecture
 code.
@@ -87,15 +88,18 @@ higher-level totals cover that subset. Each original Fude polygon is identified 
 \code{polygon_uuid} within its issue and reference years.
 
 Land improvement project polygons are identified by \code{uuid} within each
-\code{data_year} and \code{rcom_reference_year}. They are counted as polygons. A project
+\code{data_year} and \code{rcom_year}. They are counted as polygons. A project
 district can comprise several polygons. Area statistics are calculated from
 the geometries. Overlapping polygons each contribute their full area.
 
 For input from \code{\link[=read_fude]{read_fude()}}, municipality and community names are looked up
-by \code{key} and \code{rcom_reference_year} in the package's tables. Prefecture names at
+by \code{key} and \code{rcom_year} in the package's tables. Prefecture names at
 \code{level = "pref"} are looked up by prefecture code. An unavailable or
 ambiguous name is returned as \code{NA}. Use \code{\link[=combine_fude]{combine_fude()}} first for Fude polygons
 without keys.
+For land improvement project polygons with an unknown reference year,
+the summary uses the regional names present in the data. Naming a list
+element with its original MAFF filename supplies the years for lookup.
 
 For a full \code{\link[=combine_fude]{combine_fude()}} result, region names come from \code{data$rcom}.
 The Fude Polygon reference year is retained alongside the reference year of those

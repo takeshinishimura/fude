@@ -60,9 +60,9 @@ summarise_boundary(
 - show_year:
 
   In the tree, show the agricultural community reference year
-  (`rcom_reference_year`) and boundary dataset year (`boundary_year`) in
-  the heading. List all known dataset years when more than one is
-  present. Use `unknown` when a year is unavailable.
+  (`rcom_year`) and boundary dataset year (`boundary_year`) in the
+  heading. List all known dataset years when more than one is present.
+  Use `unknown` when a year is unavailable.
 
 - show_key:
 
@@ -88,8 +88,8 @@ summarise_boundary(
 ## Value
 
 With `format = "table"`, a tibble with one row per region, agricultural
-community reference year (`rcom_reference_year`), and boundary dataset
-year (`boundary_year`). The first two columns are `level`, the regional
+community reference year (`rcom_year`), and boundary dataset year
+(`boundary_year`). The first two columns are `level`, the regional
 level, and `key`, the regional code. `name` contains the kanji name. The
 `kana` and `romaji` columns contain the requested additional names.
 `count` counts distinct regions at the next available level in the
@@ -128,25 +128,25 @@ b <- data.frame(
   kcity_name = "\u8208\u5c45\u5cf6\u6751",
   rcom_name = c("\u5fa1\u624b\u6d17", "\u6cca"),
   rcom_romaji = c("Mitarai", "Tomari"),
-  rcom_reference_year = 2025L,
+  rcom_year = 2025L,
   boundary_year = 2025L
 )
 summarise_boundary(b, format = "table")
 #> # A tibble: 5 × 8
-#>   level key        name     kana  romaji rcom_reference_year boundary_year count
-#>   <chr> <chr>      <chr>    <chr> <chr>  <chr>               <chr>         <int>
-#> 1 pref  38         愛媛県   NA    NA     2025                2025              1
-#> 2 city  38201      松山市   NA    NA     2025                2025              1
-#> 3 kcity 3820102    興居島村 NA    NA     2025                2025              2
-#> 4 rcom  3820102001 御手洗   NA    Mitar… 2025                2025              0
-#> 5 rcom  3820102002 泊       NA    Tomari 2025                2025              0
+#>   level key        name     kana  romaji  rcom_year boundary_year count
+#>   <chr> <chr>      <chr>    <chr> <chr>   <chr>     <chr>         <int>
+#> 1 pref  38         愛媛県   NA    NA      2025      2025              1
+#> 2 city  38201      松山市   NA    NA      2025      2025              1
+#> 3 kcity 3820102    興居島村 NA    NA      2025      2025              2
+#> 4 rcom  3820102001 御手洗   NA    Mitarai 2025      2025              0
+#> 5 rcom  3820102002 泊       NA    Tomari  2025      2025              0
 summarise_boundary(b, format = "table", level = "city")
 #> # A tibble: 1 × 8
-#>   level key   name   kana  romaji rcom_reference_year boundary_year count
-#>   <chr> <chr> <chr>  <chr> <chr>  <chr>               <chr>         <int>
-#> 1 city  38201 松山市 NA    NA     2025                2025              1
+#>   level key   name   kana  romaji rcom_year boundary_year count
+#>   <chr> <chr> <chr>  <chr> <chr>  <chr>     <chr>         <int>
+#> 1 city  38201 松山市 NA    NA     2025      2025              1
 summarise_boundary(b, format = "tree", name_style = "kanji", max_lines = 4)
-#> Agricultural community boundaries (boundary_year = 2025, rcom_reference_year = 2025)
+#> Agricultural community boundaries (boundary_year = 2025, rcom_year = 2025)
 #> └─ 愛媛県 [38] / 1
 #>     └─ 松山市 [38201] / 1
 #>         └─ 興居島村 [3820102] / 2

@@ -28,9 +28,11 @@ summarise_fude(
   [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)
   or
   [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md),
-  or a single `sf` layer of Fude or land improvement project polygons.
-  Supply one type of polygon per call. Input without a boundary join
-  must contain a valid agricultural community `key` for every polygon.
+  or a single `sf` layer (for example, from
+  [`sf::read_sf()`](https://r-spatial.github.io/sf/reference/st_read.html))
+  of Fude or land improvement project polygons. Supply one type of
+  polygon per call. Input without a boundary join must contain a valid
+  agricultural community `key` for every polygon.
 
 - file:
 
@@ -89,22 +91,22 @@ summarise_fude(
 ## Value
 
 A data frame with one row per region, `issue_year` (or `data_year` for
-land improvement projects), and `rcom_reference_year`, and per
-`land_type` when requested. `rcom_reference_year` is the reference year
-recorded for the region key. For a full
+land improvement projects), and `rcom_year`, and per `land_type` when
+requested. `rcom_year` is the reference year recorded for the region
+key. For a full
 [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)
-result, `boundary_rcom_reference_year` gives the reference year of
-`data$rcom`. An unavailable year is `NA`. `key` gives the ten-character
-region code, padded with zeros at coarser levels. `pref` gives the
-two-character prefecture code. The regional name columns extend through
-the selected level and have suffixes `_name` (kanji), `_kana`, and
-`_romaji`. `count` counts distinct regions at the next level represented
-by the input polygons in each group. `n_polygons` counts original
-polygons, and `total_area_ha` reports the total polygon area in
-hectares. `median_polygon_area_a` uses the full areas of the original
-polygons counted in each group, in ares. Groups with no assigned
-polygons have an `NA` median. With `format = "tree"`, invisibly returns
-a character vector containing one element per line of the full tree.
+result, `boundary_rcom_year` gives the reference year of `data$rcom`. An
+unavailable year is `NA`. `key` gives the ten-character region code,
+padded with zeros at coarser levels. `pref` gives the two-character
+prefecture code. The regional name columns extend through the selected
+level and have suffixes `_name` (kanji), `_kana`, and `_romaji`. `count`
+counts distinct regions at the next level represented by the input
+polygons in each group. `n_polygons` counts original polygons, and
+`total_area_ha` reports the total polygon area in hectares.
+`median_polygon_area_a` uses the full areas of the original polygons
+counted in each group, in ares. Groups with no assigned polygons have an
+`NA` median. With `format = "tree"`, invisibly returns a character
+vector containing one element per line of the full tree.
 
 ## Details
 
@@ -113,19 +115,22 @@ higher-level totals cover that subset. Each original Fude polygon is
 identified by `polygon_uuid` within its issue and reference years.
 
 Land improvement project polygons are identified by `uuid` within each
-`data_year` and `rcom_reference_year`. They are counted as polygons. A
-project district can comprise several polygons. Area statistics are
-calculated from the geometries. Overlapping polygons each contribute
-their full area.
+`data_year` and `rcom_year`. They are counted as polygons. A project
+district can comprise several polygons. Area statistics are calculated
+from the geometries. Overlapping polygons each contribute their full
+area.
 
 For input from
 [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md),
-municipality and community names are looked up by `key` and
-`rcom_reference_year` in the package's tables. Prefecture names at
-`level = "pref"` are looked up by prefecture code. An unavailable or
-ambiguous name is returned as `NA`. Use
+municipality and community names are looked up by `key` and `rcom_year`
+in the package's tables. Prefecture names at `level = "pref"` are looked
+up by prefecture code. An unavailable or ambiguous name is returned as
+`NA`. Use
 [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)
-first for Fude polygons without keys.
+first for Fude polygons without keys. For land improvement project
+polygons with an unknown reference year, the summary uses the regional
+names present in the data. Naming a list element with its original MAFF
+filename supplies the years for lookup.
 
 For a full
 [`combine_fude()`](https://takeshinishimura.github.io/fude/reference/combine_fude.md)

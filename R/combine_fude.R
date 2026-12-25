@@ -29,8 +29,8 @@
 #' boundaries by `key`. If the matched polygons and boundaries have different
 #' known reference years, the function warns and returns the matches. The same
 #' key can refer to different communities across reference years.
-#' For key matches, `fude$rcom_reference_year` records the parcel key's reference
-#' year. Joined region names and `rcom$rcom_reference_year` come from the boundaries.
+#' For key matches, `fude$rcom_year` records the parcel key's reference
+#' year. Joined region names and `rcom$rcom_year` come from the boundaries.
 #' An error is raised if the input has keyed polygons, but none of the polygons
 #' match the selected boundaries.
 #' Selected boundary parts with the same `key` are dissolved before matching.
@@ -117,9 +117,9 @@ combine_fude <- function(
   result <- list()
   if (any(has_key)) {
     keyed <- x[has_key & x$key %in% target_key, , drop = FALSE]
-    keyed$rcom_reference_year <- fill_missing_fude_year(keyed[["rcom_reference_year"]], NA_integer_, nrow(keyed))
-    polygon_years <- unique(stats::na.omit(keyed$rcom_reference_year))
-    boundary_years <- unique(stats::na.omit(boundary_attributes[["rcom_reference_year"]]))
+    keyed$rcom_year <- fill_missing_fude_year(keyed[["rcom_year"]], NA_integer_, nrow(keyed))
+    polygon_years <- unique(stats::na.omit(keyed$rcom_year))
+    boundary_years <- unique(stats::na.omit(boundary_attributes[["rcom_year"]]))
     if (length(boundary_years) == 1L && any(!polygon_years %in% boundary_years)) {
       warning(
         "Agricultural community reference years differ. Fude Polygon data: ",
@@ -131,7 +131,7 @@ combine_fude <- function(
 
     result$fude <- keyed |>
       dplyr::left_join(
-        dplyr::select(boundary_attributes, -dplyr::any_of("rcom_reference_year")),
+        dplyr::select(boundary_attributes, -dplyr::any_of("rcom_year")),
         by = "key"
       ) |>
       add_fude_centroid()
@@ -216,7 +216,7 @@ intersect_legacy_fude <- function(
 
   # The assigned keys and reference years come from the intersected boundaries.
   boundary_attributes <- sf::st_drop_geometry(boundary)
-  replace_columns <- intersect(c("key", "rcom_reference_year"), names(boundary_attributes))
+  replace_columns <- intersect(c("key", "rcom_year"), names(boundary_attributes))
   data <- dplyr::select(data, -dplyr::any_of(replace_columns))
   boundary_attributes <- boundary_attributes[, setdiff(names(boundary_attributes), names(data)), drop = FALSE]
 

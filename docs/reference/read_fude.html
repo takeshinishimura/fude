@@ -21,7 +21,7 @@ are preserved."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">fude</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,7 @@ are preserved.</p>
 <span>  path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  pref <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  issue_year <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  rcom_reference_year <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  rcom_year <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  crs <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  supplementary <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  quiet <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -93,7 +93,7 @@ working directory.</p></dd>
 2026 when downloading Fude polygons. Ignored if <code>path</code> is supplied.</p></dd>
 
 
-<dt id="arg-rcom-reference-year">rcom_reference_year<a class="anchor" aria-label="anchor" href="#arg-rcom-reference-year"></a></dt>
+<dt id="arg-rcom-year">rcom_year<a class="anchor" aria-label="anchor" href="#arg-rcom-year"></a></dt>
 <dd><p>The agricultural community reference year used in the download file name
 and to fill missing reference years in local files. Defaults to 2025 for
 the default download. Supply this argument when downloading another Fude
@@ -123,7 +123,7 @@ polygons. Ignored if <code>path</code> is supplied.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A named list of <code><a href="https://r-spatial.github.io/sf/reference/sf.html" class="external-link">sf::sf()</a></code> objects with <code>rcom_reference_year</code> and
+    <p>A named list of <code><a href="https://r-spatial.github.io/sf/reference/sf.html" class="external-link">sf::sf()</a></code> objects with <code>rcom_year</code> and
 <code>local_government_cd</code> columns. Fude Polygon layers include <code>issue_year</code>.
 Land improvement project layers include <code>data_year</code>.</p>
     </div>
@@ -131,7 +131,7 @@ Land improvement project layers include <code>data_year</code>.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Recorded years are retained. Missing issue years are taken first from the
 member name and then from the ZIP name. Missing reference years are taken
-from <code>rcom_reference_year</code>, the member name, or the ZIP name, in that order. For example,
+from <code>rcom_year</code>, the member name, or the ZIP name, in that order. For example,
 <code>MB0001_2026_2025_38.fgb</code> supplies an issue year of 2026 and a reference year
 of 2025 even when the enclosing ZIP has a custom name. When an <code>MB0001</code>
 member has conflicting year information, the function warns and applies
@@ -141,7 +141,10 @@ are identified by an <code>MC</code> file name, such as <code>MC0001_2024_2025_3
 Their column names are standardized to lowercase. The official <code>uuid</code>
 identifies a project polygon. The <code>key</code> column identifies the agricultural
 community and preserves leading zeros. In the example name, 2024 is the
-source <code>data_year</code> and 2025 is the <code>rcom_reference_year</code>. The source <code>area</code>
+source <code>data_year</code> and 2025 is the <code>rcom_year</code>. The original
+district code column is retained as <code>n_tiku_code</code> for national projects or
+<code>p_tiku_code</code> for prefectural projects. <code><a href="cite_fude.html">cite_fude()</a></code> uses these columns to
+determine the project type. The source <code>area</code>
 is preserved. With <code>supplementary = TRUE</code>, the areas calculated from
 geometries are given in square metres in <code>geometry_area</code> and in ares in <code>a</code>.</p>
     </div>

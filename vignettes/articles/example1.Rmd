@@ -32,7 +32,7 @@ ggplot() +
   )
 ```
 
-**出典**：`r cite_fude(db)$ja`
+**出典**：`r paste0(paste(cite_fude(db)$ja, collapse = "および"), "を加工して作成。")`
 
 ```{r facet_wrap_saijo_hist, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150}
 ggplot(data = db$fude, aes(x = a, fill = land_type_jp)) +

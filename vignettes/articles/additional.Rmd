@@ -45,7 +45,7 @@ ggplot() +
   theme(text = element_text(family = "Hiragino Sans"))
 ```
 
-**Source**: `r cite_fude(db)$en`
+**Source**: `r paste(cite_fude(db)$en, collapse = " and ")`
 
 ### Data assignment
 
@@ -69,7 +69,7 @@ fude_split <- ggplot() +
 fude + fude_split
 ```
 
-**Source**: `r cite_fude(db)$en`
+**Source**: `r paste(cite_fude(db)$en, collapse = " and ")`
 
 If you need to adjust this automatic assignment, you will need to write custom code.
 The rows that require attention can be identified with the following command.
@@ -98,7 +98,7 @@ ggplot() +
   theme(text = element_text(family = "Hiragino Sans"))
 ```
 
-**Source**: `r cite_fude(db)$en`
+**Source**: `r paste(cite_fude(db)$en, collapse = " and ")`
 
 # Possible values for `rcom` in `combine_fude()` and `extract_boundary()`
 
@@ -111,7 +111,7 @@ ggplot(data = b[[1]] |> filter(grepl("松山", kcity_name))) +
   theme_void()
 ```
 
-**出典**：`r cite_fude(b)$ja`
+**出典**：`r paste0(paste(cite_fude(b)$ja, collapse = "および"), "を加工して作成。")`
 
 # Possible values for `kcity` in `combine_fude()` and `extract_boundary()`
 
@@ -125,7 +125,7 @@ ggplot(b[[1]] |> filter(city_name == "松山市")) +
   paletteer::scale_fill_paletteer_d("Polychrome::kelly")
 ```
 
-**出典**：`r cite_fude(b)$ja`
+**出典**：`r paste0(paste(cite_fude(b)$ja, collapse = "および"), "を加工して作成。")`
 
 # Use the `mapview` package
 

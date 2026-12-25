@@ -23,7 +23,7 @@ db <- combine_fude(d, b, city = "松山市", kcity = "興居島", rcom = "^(?!�
 bbox <- sf::st_bbox(db$fude)
 ```
 
-```{r gogoshima_en, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150, fig.width = 12, fig.height = 8, eval = FALSE}
+```{r gogoshima_en, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150, fig.width = 12, fig.height = 8}
 ggplot() +
   geom_sf(data = db$rcom, fill = NA) +
   geom_sf(data = db$fude, aes(fill = rcom_romaji)) +
@@ -61,7 +61,7 @@ ggplot() +
   theme(legend.position = "none")
 ```
 
-**Source**: `r cite_fude(db)$en`
+**Source**: `r paste(cite_fude(db)$en, collapse = " and ")`
 
 # Displaying a wide area map with `cowplot`
 
@@ -127,4 +127,4 @@ ggdraw(mainmap) +
   )
 ```
 
-**出典**：`r cite_fude(db)$ja`
+**出典**：`r paste0(paste(cite_fude(db)$ja, collapse = "および"), "を加工して作成。")`

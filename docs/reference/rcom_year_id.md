@@ -12,7 +12,7 @@ rcom_year_id
 
 A data frame with 448,296 rows and 2 variables:
 
-- rcom_reference_year:
+- rcom_year:
 
   Agricultural community reference year
 

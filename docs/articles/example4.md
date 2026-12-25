@@ -11,7 +11,7 @@ library(fude)
 library(dplyr)
 library(ggplot2)
 
-b1 <- read_boundary("38", rcom_reference_year = 2020, boundary_type = 1, path = "~/ma", quiet = TRUE)
+b1 <- read_boundary("38", rcom_year = 2020, boundary_type = 1, path = "~/ma", quiet = TRUE)
 m1 <- b1 |>
   read_ikasudb("~/IA0001_2023_2020_38.xlsx") |>
   mutate(
@@ -30,12 +30,12 @@ ggplot() +
 
 ![](example4_files/figure-html/ikasu1-1.png)
 
-**資料**：農林水産省「農業集落境界データ（2020年度）」および「地域の農業を見て・知って・活かすDB（IA0001_2023_2020_38.xlsx、原典年次
+**資料**：農林水産省「農業集落境界データ（2020年度）」および農林水産省「地域の農業を見て・知って・活かすDB（IA0001_2023_2020_38.xlsx、原典年次
 2023年、2020年農業集落基準）」を加工して作成。
 
 ``` r
 
-b2 <- read_boundary("38", rcom_reference_year = 2020, boundary_type = 2, path = "~/ma", quiet = TRUE)
+b2 <- read_boundary("38", rcom_year = 2020, boundary_type = 2, path = "~/ma", quiet = TRUE)
 m2 <- b2 |>
   read_ikasudb("~/IA0001_2023_2020_38.xlsx") |>
   mutate(
@@ -54,12 +54,12 @@ ggplot() +
 
 ![](example4_files/figure-html/ikasu2-1.png)
 
-**資料**：農林水産省「農業集落境界データ（2020年度）」および「地域の農業を見て・知って・活かすDB（IA0001_2023_2020_38.xlsx、原典年次
+**資料**：農林水産省「農業集落境界データ（2020年度）」および農林水産省「地域の農業を見て・知って・活かすDB（IA0001_2023_2020_38.xlsx、原典年次
 2023年、2020年農業集落基準）」を加工して作成。
 
 ``` r
 
-b3 <- read_boundary("38", rcom_reference_year = 2020, boundary_type = 3, path = "~/ma", quiet = TRUE)
+b3 <- read_boundary("38", rcom_year = 2020, boundary_type = 3, path = "~/ma", quiet = TRUE)
 m3 <- b3 |>
   read_ikasudb("~/IA0001_2023_2020_38.xlsx") |>
   mutate(
@@ -78,7 +78,7 @@ ggplot() +
 
 ![](example4_files/figure-html/ikasu3-1.png)
 
-**資料**：農林水産省「農業集落境界データ（2020年度）」および「地域の農業を見て・知って・活かすDB（IA0001_2023_2020_38.xlsx、原典年次
+**資料**：農林水産省「農業集落境界データ（2020年度）」および農林水産省「地域の農業を見て・知って・活かすDB（IA0001_2023_2020_38.xlsx、原典年次
 2023年、2020年農業集落基準）」を加工して作成。
 
 ``` r
@@ -94,7 +94,7 @@ ggplot() +
     high = "darkorange",
     na.value = "grey90"
   ) +
-  labs(caption = paste0("**資料**：", cite_fude(m1)$ja)) +
+  labs(caption = paste0("**資料**：", paste(cite_fude(m1)$ja, collapse = "および"), "を加工して作成。")) +
   theme_void() +
   theme(
     plot.caption = element_markdown(size = 7, hjust = 0),
@@ -115,7 +115,7 @@ ggplot() +
     high = "darkorange",
     na.value = "grey90"
   ) +
-  labs(caption = paste0("**資料**：", cite_fude(m2)$ja)) +
+  labs(caption = paste0("**資料**：", paste(cite_fude(m2)$ja, collapse = "および"), "を加工して作成。")) +
   theme_void() +
   theme(
     plot.caption = element_markdown(size = 7, hjust = 0),
@@ -136,7 +136,7 @@ ggplot() +
     high = "darkorange",
     na.value = "grey90"
   ) +
-  labs(caption = paste0("**資料**：", cite_fude(m3)$ja)) +
+  labs(caption = paste0("**資料**：", paste(cite_fude(m3)$ja, collapse = "および"), "を加工して作成。")) +
   theme_void() +
   theme(
     plot.caption = element_markdown(size = 7, hjust = 0),
@@ -173,7 +173,7 @@ for (i in setdiff(names(m1), names(b1[[1]]))) {
       high = "darkblue",
       na.value = "grey90"
     ) +
-    labs(caption = paste0("**資料**：", cite_fude(m1)$ja)) +
+    labs(caption = paste0("**資料**：", paste(cite_fude(m1)$ja, collapse = "および"), "を加工して作成。")) +
     theme_void() +
     theme(
       plot.caption = element_markdown(size = 7, hjust = 0),

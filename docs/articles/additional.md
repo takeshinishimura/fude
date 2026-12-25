@@ -49,9 +49,9 @@ ggplot() +
 
 ![](additional_files/figure-html/gogoshima-1.png)
 
-**Source**: Adapted from “Fude Polygon Data (released in FY 2022)” and
-“Agricultural Community Boundary Data (FY 2025)”, published by the
-Ministry of Agriculture, Forestry and Fisheries.
+**Source**: Ministry of Agriculture, Forestry and Fisheries, “Fude
+Polygon Data (released in FY 2022)” and Ministry of Agriculture,
+Forestry and Fisheries, “Agricultural Community Boundary Data (FY 2025)”
 
 #### Data assignment
 
@@ -81,9 +81,9 @@ fude + fude_split
 
 ![](additional_files/figure-html/nosplit_gogoshima-1.png)
 
-**Source**: Adapted from “Fude Polygon Data (released in FY 2022)” and
-“Agricultural Community Boundary Data (FY 2025)”, published by the
-Ministry of Agriculture, Forestry and Fisheries.
+**Source**: Ministry of Agriculture, Forestry and Fisheries, “Fude
+Polygon Data (released in FY 2022)” and Ministry of Agriculture,
+Forestry and Fisheries, “Agricultural Community Boundary Data (FY 2025)”
 
 If you need to adjust this automatic assignment, you will need to write
 custom code. The rows that require attention can be identified with the
@@ -130,9 +130,9 @@ ggplot() +
 
 ![](additional_files/figure-html/gogoshimafgb-1.png)
 
-**Source**: Adapted from “Fude Polygon Data (released in FY 2026)” and
-“Agricultural Community Boundary Data (FY 2025)”, published by the
-Ministry of Agriculture, Forestry and Fisheries.
+**Source**: Ministry of Agriculture, Forestry and Fisheries, “Fude
+Polygon Data (released in FY 2026)” and Ministry of Agriculture,
+Forestry and Fisheries, “Agricultural Community Boundary Data (FY 2025)”
 
 ## Possible values for `rcom` in `combine_fude()` and `extract_boundary()`
 
@@ -141,7 +141,7 @@ Ministry of Agriculture, Forestry and Fisheries.
 summarise_boundary(b, format = "tree", max_lines = 20)
 ```
 
-    ## Agricultural community boundaries (boundary_year = 2025, rcom_reference_year = 2025)
+    ## Agricultural community boundaries (boundary_year = 2025, rcom_year = 2025)
     ## └─ 愛媛県 えひめけん Ehime [38] / 20
     ##     ├─ 松山市 まつやまし Matsuyama-shi [38201] / 24
     ##     │   ├─ 松山市 [3820101] / 108

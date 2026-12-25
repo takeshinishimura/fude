@@ -7,7 +7,7 @@ test_that("summarise_fude() reports land improvement polygons by region and data
   rectangle <- fude_summary_rectangle
   projects <- sf::st_sf(
     uuid = c("a", "b", "a"), key = "3820701019", data_year = c(2024L, 2024L, 2025L),
-    rcom_reference_year = 2025L, n_tiku_code = "12345678", area = 1,
+    rcom_year = 2025L, n_tiku_code = "12345678", area = 1,
     geometry = sf::st_sfc(rectangle(0, 10), rectangle(0, 30), rectangle(0, 10), crs = 6933)
   )
   layers <- list(MC0001_2024_2025_38 = projects[1:2, ], MC0001_2025_2025_38 = projects[3, ])
@@ -15,7 +15,7 @@ test_that("summarise_fude() reports land improvement polygons by region and data
   expect_identical(result, summarise_fude(projects, format = "table"))
   expect_identical(result$rcom_name, rep("\u67DA\u6728", 2L))
   expect_identical(result$data_year, c(2024L, 2025L))
-  expect_identical(result$rcom_reference_year, rep(2025L, 2L))
+  expect_identical(result$rcom_year, rep(2025L, 2L))
   expect_identical(result$n_polygons, c(2L, 1L))
   expect_equal(result$total_area_ha, c(0.04, 0.01))
   expect_equal(result$median_polygon_area_a, c(2, 1))
@@ -23,7 +23,7 @@ test_that("summarise_fude() reports land improvement polygons by region and data
 
   tree <- capture.output(summarise_fude(projects, level = "city", ascii = TRUE, name_style = "romaji"))
   expect_identical(tree[c(1L, 4L)], paste0(
-    "Land improvement project polygons (data_year = ", c(2024, 2025), ", rcom_reference_year = 2025)"
+    "Land improvement project polygons (data_year = ", c(2024, 2025), ", rcom_year = 2025)"
   ))
   expect_match(tree[3L], "(2 polygons, 0.04 ha) / 1", fixed = TRUE)
   expect_match(tree[6L], "(1 polygon, 0.01 ha) / 1", fixed = TRUE)
@@ -37,7 +37,7 @@ test_that("summarise_fude() reports land improvement polygons by region and data
 test_that("summarise_fude() allocates split areas and counts original polygons once", {
   rectangle <- fude_summary_rectangle
   boundary <- sf::st_sf(
-    key = c("3820701001", "3820702002", "3820702003"), rcom_reference_year = 2020L,
+    key = c("3820701001", "3820702002", "3820702003"), rcom_year = 2020L,
     pref_name = "Ehime", city_name = "Ozu", kcity_name = c("First", "Second", "Second"),
     rcom_name = c("West", "East", "Unused"),
     geometry = sf::st_sfc(rectangle(0, 60), rectangle(60, 100), rectangle(100, 150), crs = 6933)
@@ -51,8 +51,8 @@ test_that("summarise_fude() allocates split areas and counts original polygons o
   result <- summarise_fude(combined, format = "table", by_land_type = TRUE)
   expect_identical(result$key, boundary$key[1:2])
   expect_identical(result$rcom_name, c("West", "East"))
-  expect_identical(result$rcom_reference_year, c(2020L, 2020L))
-  expect_identical(result$boundary_rcom_reference_year, c(2020L, 2020L))
+  expect_identical(result$rcom_year, c(2020L, 2020L))
+  expect_identical(result$boundary_rcom_year, c(2020L, 2020L))
   expect_identical(result$land_type, c(100L, 100L))
   expect_identical(result$count, c(0L, 0L))
   expect_identical(result$n_polygons, c(1L, 0L))
@@ -80,7 +80,7 @@ test_that("summarise_fude() allocates split areas and counts original polygons o
     tree <- summarise_fude(combined, ascii = TRUE),
     "Fude Polygons", fixed = TRUE
   )
-  expect_identical(tree[1L], "Fude Polygons (issue_year = 2022, rcom_reference_year = 2020)")
+  expect_identical(tree[1L], "Fude Polygons (issue_year = 2022, rcom_year = 2020)")
   expect_true("`- Ehime [38] (1 polygon, 0.1 ha) / 1" %in% tree)
   expect_true("    `- Ozu [38207] (1 polygon, 0.1 ha) / 2" %in% tree)
   expect_true("        |   `- West [3820701001] (1 polygon, 0.06 ha)" %in% tree)
@@ -102,12 +102,12 @@ test_that("summarise_fude() allocates split areas and counts original polygons o
 test_that("summarise_fude() groups keyed polygons by issue year and optional land type", {
   rectangle <- fude_summary_rectangle
   boundary <- sf::st_sf(
-    key = "3820701019", rcom_reference_year = 2025L, rcom_name = "Yunoki",
+    key = "3820701019", rcom_year = 2025L, rcom_name = "Yunoki",
     geometry = sf::st_sfc(rectangle(0, 20), crs = 6933)
   )
   parcels <- sf::st_sf(
     polygon_uuid = c("a", "a", "b", "c"), key = boundary$key,
-    issue_year = c(2025L, 2026L, 2026L, 2026L), rcom_reference_year = c(2020L, 2025L, 2025L, 2025L),
+    issue_year = c(2025L, 2026L, 2026L, 2026L), rcom_year = c(2020L, 2025L, 2025L, 2025L),
     land_type = c(100L, 200L, 200L, NA_integer_),
     geometry = sf::st_sfc(rectangle(0, 10), rectangle(0, 10), rectangle(10, 40), rectangle(40, 90), crs = 6933)
   )
@@ -118,19 +118,19 @@ test_that("summarise_fude() groups keyed polygons by issue year and optional lan
 
   result <- summarise_fude(combined, format = "table")
   expect_identical(result$issue_year, c(2025L, 2026L))
-  expect_identical(result$rcom_reference_year, c(2020L, 2025L))
-  expect_identical(result$boundary_rcom_reference_year, c(2025L, 2025L))
+  expect_identical(result$rcom_year, c(2020L, 2025L))
+  expect_identical(result$boundary_rcom_year, c(2025L, 2025L))
   expect_identical(result$rcom_name, rep("Yunoki", 2L))
   expect_identical(result$n_polygons, c(1L, 3L))
   expect_equal(result$total_area_ha, c(0.01, 0.09))
   expect_equal(result$median_polygon_area_a, c(1, 3))
 
   standalone <- summarise_fude(combined$fude, format = "table")
-  expect_identical(standalone$rcom_reference_year, c(2020L, 2025L))
+  expect_identical(standalone$rcom_year, c(2020L, 2025L))
   expect_identical(standalone$rcom_name, c("\u67DA\u6728\u753A", "\u67DA\u6728"))
-  expect_false("boundary_rcom_reference_year" %in% names(standalone))
+  expect_false("boundary_rcom_year" %in% names(standalone))
   heading <- capture.output(summarise_fude(combined, level = "pref", max_lines = 1L))[1L]
-  expect_identical(heading, "Fude Polygons (issue_year = 2025, rcom_reference_year = 2020 [fude], 2025 [boundary])")
+  expect_identical(heading, "Fude Polygons (issue_year = 2025, rcom_year = 2020 [fude], 2025 [boundary])")
 
   by_type <- summarise_fude(combined, format = "table", by_land_type = TRUE)
   expect_identical(by_type$land_type, c(100L, 200L, NA_integer_))
@@ -141,9 +141,9 @@ test_that("summarise_fude() groups keyed polygons by issue year and optional lan
   expect_identical(by_type_city$count, c(1L, 1L, 1L))
 
   combined$fude <- combined$fude[combined$fude$issue_year == 2026L, ]
-  combined$rcom$rcom_reference_year <- 2020L
+  combined$rcom$rcom_year <- 2020L
   heading <- capture.output(summarise_fude(combined, level = "pref", max_lines = 1L))[1L]
-  expect_identical(heading, "Fude Polygons (issue_year = 2026, rcom_reference_year = 2025 [fude], 2020 [boundary])")
+  expect_identical(heading, "Fude Polygons (issue_year = 2026, rcom_year = 2025 [fude], 2020 [boundary])")
 })
 
 test_that("summarise_fude() avoids double-counting when keyed and split polygons are mixed", {
@@ -162,7 +162,7 @@ test_that("summarise_fude() avoids double-counting when keyed and split polygons
   expect_identical(result$n_polygons, c(1L, 1L))
   expect_equal(result$total_area_ha, c(0.06, 0.07))
   expect_equal(result$median_polygon_area_a, c(10, 3))
-  expect_identical(result$rcom_reference_year, c(NA_integer_, NA_integer_))
+  expect_identical(result$rcom_year, c(NA_integer_, NA_integer_))
   expect_error(summarise_fude(combined, by_land_type = TRUE), "land_type")
 
   combined$fude <- rbind(combined$fude, combined$fude[1L, ])
@@ -184,7 +184,7 @@ test_that("summarise_fude() resolves names for keyed layers by reference year", 
   result <- summarise_fude(data, format = "table", by_land_type = TRUE)
   expect_identical(result$key, rep("3820701019", 2L))
   expect_identical(result$issue_year, rep(2026L, 2L))
-  expect_identical(result$rcom_reference_year, c(2020L, 2025L))
+  expect_identical(result$rcom_year, c(2020L, 2025L))
   expect_identical(result$rcom_name, c("\u67DA\u6728\u753A", "\u67DA\u6728"))
   expect_identical(result$land_type, c(100L, 200L))
   expect_equal(result$total_area_ha, c(0.01, 0.02))
@@ -200,7 +200,7 @@ test_that("summarise_fude() resolves names for keyed layers by reference year", 
   expect_identical(pref$pref_name, rep("\u611B\u5A9B\u770C", 2L))
 
   unknown <- summarise_fude(modern, format = "table")
-  expect_identical(unknown$rcom_reference_year, NA_integer_)
+  expect_identical(unknown$rcom_year, NA_integer_)
   expect_identical(unknown$rcom_name, NA_character_)
   expect_equal(unknown$total_area_ha, 0.02)
 })
@@ -218,7 +218,7 @@ test_that("summarise_fude() requires a valid key for every unjoined polygon", {
 
 test_that("summarise_fude() displays or selects name styles for both input types", {
   parcel <- sf::st_sf(
-    polygon_uuid = "a", key = "3820701019", issue_year = 2026L, rcom_reference_year = 2025L,
+    polygon_uuid = "a", key = "3820701019", issue_year = 2026L, rcom_year = 2025L,
     geometry = sf::st_sfc(fude_summary_rectangle(0, 10), crs = 6933)
   )
   name_columns <- c(
@@ -229,7 +229,7 @@ test_that("summarise_fude() displays or selects name styles for both input types
   expect_identical(intersect(names(raw), name_columns), name_columns)
   expect_true(all(!is.na(raw[name_columns])))
 
-  boundary <- cbind(parcel[c("key", "rcom_reference_year")], as.data.frame(raw[name_columns]))
+  boundary <- cbind(parcel[c("key", "rcom_year")], as.data.frame(raw[name_columns]))
   boundary$city_romaji <- factor("Ozu")
   combined <- suppressMessages(combine_fude(parcel, boundary, city = NULL))
   joined <- summarise_fude(combined, format = "table")
@@ -259,7 +259,7 @@ test_that("summarise_fude() separates trees by year and land type and can write 
   polygon <- fude_summary_rectangle(0, 10)
   data <- sf::st_sf(
     polygon_uuid = c("a", "a", "b"), key = "3820701019",
-    issue_year = c(2025L, 2026L, 2026L), rcom_reference_year = c(2020L, 2025L, 2025L),
+    issue_year = c(2025L, 2026L, 2026L), rcom_year = c(2020L, 2025L, 2025L),
     land_type = c(100L, 200L, NA_integer_),
     geometry = sf::st_sfc(polygon, polygon, polygon, crs = 6933)
   )
@@ -275,9 +275,9 @@ test_that("summarise_fude() separates trees by year and land type and can write 
   expect_identical(readLines(file, encoding = "UTF-8"), lines)
   expect_length(lines, 9L)
   expect_identical(lines[c(1L, 4L, 7L)], c(
-    "Fude Polygons (issue_year = 2025, rcom_reference_year = 2020, land_type = 100)",
-    "Fude Polygons (issue_year = 2026, rcom_reference_year = 2025, land_type = 200)",
-    "Fude Polygons (issue_year = 2026, rcom_reference_year = 2025, land_type = unknown)"
+    "Fude Polygons (issue_year = 2025, rcom_year = 2020, land_type = 100)",
+    "Fude Polygons (issue_year = 2026, rcom_year = 2025, land_type = 200)",
+    "Fude Polygons (issue_year = 2026, rcom_year = 2025, land_type = unknown)"
   ))
   expect_true(all(grepl("\u5927\u6D32\u5E02", lines[c(3L, 6L, 9L)], fixed = TRUE)))
 
@@ -296,5 +296,5 @@ test_that("summarise_fude() separates trees by year and land type and can write 
   varying_years <- capture.output(summarise_fude(
     data, level = "pref", show_year = FALSE, show_key = FALSE, show_count = FALSE
   ))
-  expect_identical(varying_years[1L], "Fude Polygons (issue_year = 2025, rcom_reference_year = 2020)")
+  expect_identical(varying_years[1L], "Fude Polygons (issue_year = 2025, rcom_year = 2020)")
 })

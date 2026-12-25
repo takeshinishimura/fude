@@ -82,7 +82,7 @@ map2 <- ggplot() +
 map1 + map2
 ```
 
-**出典**：`r cite_fude(db)$ja`
+**出典**：`r paste0(paste(cite_fude(db)$ja, collapse = "および"), "を加工して作成。")`
 
 ```{r voronoi2, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150}
 voronoi$area_voronoi <- sf::st_area(voronoi)
@@ -152,7 +152,7 @@ gp <- ggplot() +
 gI + gp
 ```
 
-**出典**：`r cite_fude(db)$ja`
+**出典**：`r paste0(paste(cite_fude(db)$ja, collapse = "および"), "を加工して作成。")`
 
 ## `spdep::knn2nb()` and `localmoran()`
 
@@ -216,7 +216,7 @@ gp <- ggplot() +
 gI + gp
 ```
 
-**出典**：`r cite_fude(db)$ja`
+**出典**：`r paste0(paste(cite_fude(db)$ja, collapse = "および"), "を加工して作成。")`
 
 ```{r spdep_knn2nb2, echo = TRUE, warning = FALSE, message = FALSE, dpi = 150}
 localmoran <- spdep::localmoran(voronoi$a, listw = lw2)
@@ -261,4 +261,4 @@ gp <- ggplot() +
 gI + gp
 ```
 
-**出典**：`r cite_fude(db)$ja`
+**出典**：`r paste0(paste(cite_fude(db)$ja, collapse = "および"), "を加工して作成。")`

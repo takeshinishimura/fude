@@ -1,7 +1,8 @@
 #' Summarise Fude or land improvement project polygons by region
 #'
 #' @param data The list returned by [combine_fude()] or [read_fude()], or a
-#'   single `sf` layer of Fude or land improvement project polygons. Supply
+#'   single `sf` layer (for example, from [sf::read_sf()]) of Fude or land
+#'   improvement project polygons. Supply
 #'   one type of polygon per call. Input without a boundary join must contain
 #'   a valid agricultural community `key` for every polygon.
 #' @param file For tree output, a file path for UTF-8 text. If `NULL`, print
@@ -36,15 +37,18 @@
 #' `polygon_uuid` within its issue and reference years.
 #'
 #' Land improvement project polygons are identified by `uuid` within each
-#' `data_year` and `rcom_reference_year`. They are counted as polygons. A project
+#' `data_year` and `rcom_year`. They are counted as polygons. A project
 #' district can comprise several polygons. Area statistics are calculated from
 #' the geometries. Overlapping polygons each contribute their full area.
 #'
 #' For input from [read_fude()], municipality and community names are looked up
-#' by `key` and `rcom_reference_year` in the package's tables. Prefecture names at
+#' by `key` and `rcom_year` in the package's tables. Prefecture names at
 #' `level = "pref"` are looked up by prefecture code. An unavailable or
 #' ambiguous name is returned as `NA`. Use [combine_fude()] first for Fude polygons
 #' without keys.
+#' For land improvement project polygons with an unknown reference year,
+#' the summary uses the regional names present in the data. Naming a list
+#' element with its original MAFF filename supplies the years for lookup.
 #'
 #' For a full [combine_fude()] result, region names come from `data$rcom`.
 #' The Fude Polygon reference year is retained alongside the reference year of those
@@ -64,10 +68,10 @@
 #'
 #' @returns
 #' A data frame with one row per region, `issue_year` (or `data_year` for land
-#' improvement projects), and `rcom_reference_year`, and per `land_type` when
-#' requested. `rcom_reference_year` is the reference year recorded for the region
+#' improvement projects), and `rcom_year`, and per `land_type` when
+#' requested. `rcom_year` is the reference year recorded for the region
 #' key. For a full [combine_fude()] result,
-#' `boundary_rcom_reference_year` gives the reference year of `data$rcom`. An
+#' `boundary_rcom_year` gives the reference year of `data$rcom`. An
 #' unavailable year is `NA`. `key` gives the ten-character region code,
 #' padded with zeros at coarser levels. `pref` gives the two-character prefecture
 #' code.
@@ -112,7 +116,7 @@ summarise_fude <- function(
   input <- if (combined) {
     fude_summary_combined(data, by_land_type)
   } else {
-    fude_summary_read(data, by_land_type)
+    fude_summary_read(data, by_land_type, name_columns)
   }
   rows <- input$rows
   project <- isTRUE(input$project)
@@ -127,8 +131,8 @@ summarise_fude <- function(
     paste0(substr(key, 1L, width), strrep("0", 10L - width), recycle0 = TRUE)
   }
 
-  region_id <- if (combined) "key" else c("key", "rcom_reference_year")
-  groups <- c("key", year_column, "rcom_reference_year", if (by_land_type) "land_type")
+  region_id <- if (combined) "key" else c("key", "rcom_year")
+  groups <- c("key", year_column, "rcom_year", if (by_land_type) "land_type")
   rows$child_key <- rep(NA_character_, nrow(rows))
   if (level_index < length(levels)) {
     has_child <- substr(rows$key, width + 1L, 10L) != strrep("0", 10L - width)
@@ -151,6 +155,11 @@ summarise_fude <- function(
       dplyr::mutate(key = region_key(.data$key))
   } else {
     labels <- fude_summary_lookup_names(summary, level, name_columns)
+    if (project && level != "pref" && anyNA(rows$rcom_year)) {
+      source_labels <- rows[is.na(rows$rcom_year), intersect(c(region_id, name_columns), names(rows))] |>
+        dplyr::mutate(key = region_key(.data$key))
+      labels <- dplyr::bind_rows(labels, source_labels)
+    }
   }
   for (column in setdiff(name_columns, names(labels))) {
     labels[[column]] <- rep(NA_character_, nrow(labels))
@@ -172,11 +181,11 @@ summarise_fude <- function(
   result <- summary |>
     dplyr::left_join(region_names, by = region_id) |>
     dplyr::mutate(pref = substr(.data$key, 1L, 2L)) |>
-    dplyr::relocate(dplyr::all_of(c("key", "pref", name_columns, year_column, "rcom_reference_year")))
+    dplyr::relocate(dplyr::all_of(c("key", "pref", name_columns, year_column, "rcom_year")))
   if (combined) {
     result <- dplyr::mutate(
-      result, boundary_rcom_reference_year = input$boundary_rcom_reference_year,
-      .after = "rcom_reference_year"
+      result, boundary_rcom_year = input$boundary_rcom_year,
+      .after = "rcom_year"
     )
   }
   if (format == "tree") {
@@ -235,8 +244,8 @@ fude_summary_tree <- function(
     label
   }
 
-  boundary_column <- "boundary_rcom_reference_year"
-  year_columns <- intersect(c("issue_year", "data_year", "rcom_reference_year", boundary_column), names(summary))
+  boundary_column <- "boundary_rcom_year"
+  year_columns <- intersect(c("issue_year", "data_year", "rcom_year", boundary_column), names(summary))
   group_columns <- c(year_columns, if (by_land_type) "land_type")
   heading_years <- if (show_year) {
     year_columns
@@ -251,10 +260,10 @@ fude_summary_tree <- function(
       values <- vapply(summary[heading_columns], \(column) as.character(column[rows[1L]]), character(1))
       values[is.na(values) | !nzchar(values)] <- "unknown"
       if (boundary_column %in% names(values)) {
-        parcel_year <- values[["rcom_reference_year"]]
+        parcel_year <- values[["rcom_year"]]
         boundary_year <- values[[boundary_column]]
         if (parcel_year != boundary_year) {
-          values[["rcom_reference_year"]] <- paste0(parcel_year, " [fude], ", boundary_year, " [boundary]")
+          values[["rcom_year"]] <- paste0(parcel_year, " [fude], ", boundary_year, " [boundary]")
         }
         values <- values[names(values) != boundary_column]
       }
@@ -270,7 +279,7 @@ fude_summary_combined <- function(
   by_land_type
 ) {
   boundary <- normalize_fude_keys(sf::st_drop_geometry(data[["rcom"]]), "`data$rcom`")
-  reference_year <- unique(stats::na.omit(as.integer(as.character(boundary[["rcom_reference_year"]]))))
+  reference_year <- unique(stats::na.omit(as.integer(as.character(boundary[["rcom_year"]]))))
   if (length(reference_year) > 1L) {
     stop("Supply boundaries for a single agricultural community reference year.", call. = FALSE)
   }
@@ -285,9 +294,9 @@ fude_summary_combined <- function(
   pieces <- data[["fude_split"]]
   if (!is.null(pieces)) {
     pieces <- fude_summary_rows(pieces, "`data$fude_split`", by_land_type = FALSE)
-    parcel_attributes <- parcels[c(parcel_id, "rcom_reference_year", if (by_land_type) "land_type")]
+    parcel_attributes <- parcels[c(parcel_id, "rcom_year", if (by_land_type) "land_type")]
     pieces <- pieces |>
-      dplyr::select(-dplyr::all_of("rcom_reference_year")) |>
+      dplyr::select(-dplyr::all_of("rcom_year")) |>
       dplyr::inner_join(parcel_attributes, by = parcel_id, unmatched = c("error", "drop"))
     parcels <- dplyr::left_join(
       parcels,
@@ -302,16 +311,17 @@ fude_summary_combined <- function(
   if (any(!rows$key %in% boundary$key)) {
     stop("Every Fude Polygon key must match a boundary key in `data$rcom`.", call. = FALSE)
   }
-  list(rows = rows, boundary = boundary, boundary_rcom_reference_year = reference_year[1L])
+  list(rows = rows, boundary = boundary, boundary_rcom_year = reference_year[1L])
 }
 
 fude_summary_read <- function(
   data,
-  by_land_type
+  by_land_type,
+  name_columns
 ) {
   layers <- if (inherits(data, "sf")) list(data) else data
   if (!is.list(layers) || !length(layers) || !all(vapply(layers, inherits, logical(1), "sf"))) {
-    stop("`data` must contain polygon data from `read_fude()` or `combine_fude()`.", call. = FALSE)
+    stop("`data` must contain a polygon `sf` layer or a list of polygon `sf` layers.", call. = FALSE)
   }
 
   project_layers <- vapply(layers, is_land_improvement_layer, logical(1))
@@ -324,6 +334,10 @@ fude_summary_read <- function(
   layers <- lapply(layers, standardize_fude_key_column)
   if (!project) {
     layers <- normalize_fude_layers(layers)
+  } else {
+    for (i in seq_along(layers)) {
+      layers[[i]] <- normalize_project_metadata(layers[[i]], names(layers)[i])
+    }
   }
 
   rows <- lapply(layers, function(layer) {
@@ -335,17 +349,21 @@ fude_summary_read <- function(
       stop("Every polygon needs a community `key`. Use `combine_fude()` for Fude polygons without keys.", call. = FALSE)
     }
 
-    if (project) {
-      layer$data_year <- fill_missing_fude_year(layer[["data_year"]], NA_integer_, nrow(layer))
+    layer_rows <- fude_summary_rows(layer, "`data`", by_land_type, id_column, year_column)
+    if (project && anyNA(layer_rows$rcom_year)) {
+      source <- sf::st_drop_geometry(layer)
+      indices <- match(name_columns, tolower(names(source)))
+      available <- !is.na(indices)
+      layer_rows[name_columns[available]] <- lapply(source[indices[available]], as.character)
     }
-    fude_summary_rows(layer, "`data`", by_land_type, id_column, year_column)
+    layer_rows
   }) |>
     dplyr::bind_rows()
 
-  if (anyDuplicated(rows[c(year_column, "rcom_reference_year", id_column)])) {
+  if (anyDuplicated(rows[c(year_column, "rcom_year", id_column)])) {
     stop(
       "`data` must contain unique `", id_column, "` values within each `",
-      year_column, "` and `rcom_reference_year`.", call. = FALSE
+      year_column, "` and `rcom_year`.", call. = FALSE
     )
   }
   rows$feature_area_m2 <- rows$area_m2
@@ -356,7 +374,7 @@ fude_summary_lookup_names <- function(
   summary,
   level, name_columns
 ) {
-  regions <- dplyr::distinct(summary, .data$key, .data$rcom_reference_year)
+  regions <- dplyr::distinct(summary, .data$key, .data$rcom_year)
   if (level == "pref") {
     prefectures <- fude::pref_code_table |>
       dplyr::mutate(key = paste0(.data$pref, "00000000")) |>
@@ -375,7 +393,7 @@ fude_summary_lookup_names <- function(
     dplyr::select(dplyr::all_of(c("id", "key", name_columns)))
 
   dplyr::inner_join(tables$years, matching_names, by = "id") |>
-    dplyr::semi_join(regions, by = c("key", "rcom_reference_year"), na_matches = "never")
+    dplyr::semi_join(regions, by = c("key", "rcom_year"), na_matches = "never")
 }
 
 unique_fude_summary_name <- function(
@@ -400,7 +418,7 @@ fude_summary_rows <- function(layer, source, by_land_type, id_column = "polygon_
 
   rows <- sf::st_drop_geometry(layer)[columns] |>
     normalize_fude_keys(source)
-  rows$rcom_reference_year <- fill_missing_fude_year(layer[["rcom_reference_year"]], NA_integer_, nrow(layer))
+  rows$rcom_year <- fill_missing_fude_year(layer[["rcom_year"]], NA_integer_, nrow(layer))
   rows$area_m2 <- if (nrow(rows)) as.numeric(fude_polygon_area(sf::st_geometry(layer))) else numeric()
   if (any(!is.finite(rows$area_m2))) {
     stop("Could not calculate all polygon areas in ", source, ".", call. = FALSE)

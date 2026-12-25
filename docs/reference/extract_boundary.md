@@ -54,13 +54,12 @@ selected regions and `0` for context regions.
 ## Details
 
 Names are matched using the agricultural community reference year
-(`rcom_reference_year`) recorded in `boundary`. Use boundaries from a
-single reference year. If no reference year is recorded, the 2020 lookup
-is used for compatibility. With no search criteria, all supplied
-boundaries are returned. For filtered searches, a coarser boundary can
-match when its region has no finer boundaries in the input. Aggregated
-layers retain a recorded year when the contributing features agree on
-it.
+(`rcom_year`) recorded in `boundary`. Use boundaries from a single
+reference year. If no reference year is recorded, the 2020 lookup is
+used for compatibility. With no search criteria, all supplied boundaries
+are returned. For filtered searches, a coarser boundary can match when
+its region has no finer boundaries in the input. Aggregated layers
+retain a recorded year when the contributing features agree on it.
 
 ## See also
 

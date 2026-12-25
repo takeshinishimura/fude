@@ -55,9 +55,11 @@ ggplot() +
   theme(legend.position = "none")
 ```
 
-**Source**: Adapted from “Fude Polygon Data (released in FY 2026)” and
-“Agricultural Community Boundary Data (FY 2025)”, published by the
-Ministry of Agriculture, Forestry and Fisheries.
+![](example3_files/figure-html/gogoshima_en-1.png)
+
+**Source**: Ministry of Agriculture, Forestry and Fisheries, “Fude
+Polygon Data (released in FY 2026)” and Ministry of Agriculture,
+Forestry and Fisheries, “Agricultural Community Boundary Data (FY 2025)”
 
 ## Displaying a wide area map with `cowplot`
 
@@ -128,4 +130,4 @@ ggdraw(mainmap) +
 
 ![](example3_files/figure-html/matsuyama-1.png)
 
-**出典**：農林水産省「筆ポリゴンデータ（2026年度公開）」および「農業集落境界データ（2025年度）」を加工して作成。
+**出典**：農林水産省「筆ポリゴンデータ（2026年度公開）」および農林水産省「農業集落境界データ（2025年度）」を加工して作成。

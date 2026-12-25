@@ -6,7 +6,8 @@
 #' municipality, and/or agricultural community.
 #'
 #' @param data
-#'   Fude or land improvement project polygon data returned by [read_fude()].
+#'   Fude or land improvement project polygon data returned by [read_fude()]
+#'   or read directly with [sf::read_sf()].
 #'   Supply one polygon type per call, as a single data frame or a list of data frames.
 #' @param issue_year
 #'   A numeric vector of Fude Polygon release years to extract. If `NULL`, all
@@ -28,9 +29,11 @@
 #' The community key column name is matched case-insensitively and standardized
 #' to `key`. Keys are stored as ten-character strings, with leading zeros
 #' restored for numeric keys and blank values treated as missing. Community
-#' names are looked up using each polygon's `rcom_reference_year`, with 2020
-#' used when that year is missing. Multiple key columns in a layer or a nonblank key with an
-#' invalid format cause an error.
+#' names are looked up using each polygon's `rcom_year`. For land improvement
+#' project polygons with no reference year, regional names in the data are
+#' used when available. Other inputs with a missing year use the 2020 lookup.
+#' Naming a list element with its original MAFF filename supplies the years
+#' for filtering. Multiple key columns or invalid nonblank keys cause an error.
 #'
 #' Polygons without a community key can only be filtered by municipality code.
 #' A warning is issued if `kcity` or `rcom` is specified and the result includes
@@ -66,12 +69,7 @@ extract_fude <- function(
       stop("Use `data_year` to filter land improvement project polygons.", call. = FALSE)
     }
     for (i in seq_along(layers)) {
-      layer <- layers[[i]]
-      years <- fude_archive_years(names(layers)[i], "MC[0-9]{4}")
-      layer$data_year <- fill_missing_fude_year(layer[["data_year"]], years[["year"]], nrow(layer))
-      layer$rcom_reference_year <- fill_missing_fude_year(
-        layer[["rcom_reference_year"]], years[["rcom_reference_year"]], nrow(layer)
-      )
+      layer <- normalize_project_metadata(layers[[i]], names(layers)[i])
       layer$local_government_cd <- fude_layer_lg_codes(layer)
       layers[[i]] <- layer
     }
@@ -90,9 +88,13 @@ extract_fude <- function(
   }
 
   reference_year <- rep("2020", nrow(x))
-  if ("rcom_reference_year" %in% names(x)) {
-    known_year <- !is.na(x$rcom_reference_year)
-    reference_year[known_year] <- as.character(x$rcom_reference_year[known_year])
+  if ("rcom_year" %in% names(x)) {
+    known_year <- !is.na(x$rcom_year)
+    reference_year[known_year] <- as.character(x$rcom_year[known_year])
+  }
+  name_indices <- match(c("city_name", "kcity_name", "rcom_name"), tolower(names(x)))
+  if (project && !anyNA(name_indices)) {
+    reference_year[is.na(x$rcom_year)] <- NA_character_
   }
 
   key <- x[["key"]]
@@ -102,13 +104,19 @@ extract_fude <- function(
   keep <- rep(FALSE, nrow(x))
 
   for (basis_year in unique(reference_year)) {
-    rows <- which(reference_year == basis_year)
-    target_key <- find_key(
-      city = city,
-      kcity = kcity,
-      rcom = rcom,
-      rcom_reference_year = basis_year
-    )
+    if (is.na(basis_year)) {
+      rows <- which(is.na(reference_year))
+      lookup <- data.frame(
+        key = key[rows], local_government_cd = x$local_government_cd[rows],
+        city_name = x[[name_indices[1L]]][rows], city_kana = NA_character_,
+        city_romaji = get_lg_name(x$local_government_cd[rows], romaji = "title"),
+        kcity_name = x[[name_indices[2L]]][rows], rcom_name = x[[name_indices[3L]]][rows]
+      )
+      target_key <- unique(stats::na.omit(filter_region_names(lookup, city, kcity, rcom)$key))
+    } else {
+      rows <- which(reference_year == basis_year)
+      target_key <- find_key(city = city, kcity = kcity, rcom = rcom, rcom_year = basis_year)
+    }
 
     if (length(target_key) == 0L) {
       next

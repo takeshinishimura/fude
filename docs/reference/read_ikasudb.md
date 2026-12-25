@@ -9,13 +9,7 @@ applicable.
 ## Usage
 
 ``` r
-read_ikasudb(
-  boundary,
-  path,
-  na = c("-", "…"),
-  zero = TRUE,
-  rcom_reference_year = NULL
-)
+read_ikasudb(boundary, path, na = c("-", "…"), zero = TRUE, rcom_year = NULL)
 ```
 
 ## Arguments
@@ -40,7 +34,7 @@ read_ikasudb(
   Logical. If `TRUE`, treat masked values (`"x"` and `"X"`) as zero
   before numeric conversion.
 
-- rcom_reference_year:
+- rcom_year:
 
   A single four-digit agricultural community reference year for the
   input statistics. If `NULL`, use the reference year in a recognised
@@ -59,12 +53,12 @@ Unknown years are recorded as `NA`.
 
 In a file name such as `IA0001_2023_2020_38.xlsx`, the source data year
 is 2023 and the agricultural community reference year is 2020. An
-explicit `rcom_reference_year` must agree with the year in a recognised
-file name. Supply boundaries from a single reference year. If the
-statistics and boundaries use different known reference years, the
-function warns and joins by `key`. Matching keys may refer to different
-communities across reference years. If either year is unknown, the join
-uses `key` without a year check.
+explicit `rcom_year` must agree with the year in a recognised file name.
+Supply boundaries from a single reference year. If the statistics and
+boundaries use different known reference years, the function warns and
+joins by `key`. Matching keys may refer to different communities across
+reference years. If either year is unknown, the join uses `key` without
+a year check.
 
 ## See also
 

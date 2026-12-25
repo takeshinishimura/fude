@@ -18,7 +18,7 @@ read_fude(
   path = NULL,
   pref = NULL,
   issue_year = NULL,
-  rcom_reference_year = NULL,
+  rcom_year = NULL,
   crs = NULL,
   supplementary = FALSE,
   quiet = FALSE,
@@ -44,7 +44,7 @@ read_fude(
   The Fude Polygon release year used in the download file name. Defaults
   to 2026 when downloading Fude polygons. Ignored if `path` is supplied.
 
-- rcom_reference_year:
+- rcom_year:
 
   The agricultural community reference year used in the download file
   name and to fill missing reference years in local files. Defaults to
@@ -77,19 +77,19 @@ read_fude(
 
 A named list of
 [`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html) objects
-with `rcom_reference_year` and `local_government_cd` columns. Fude
-Polygon layers include `issue_year`. Land improvement project layers
-include `data_year`.
+with `rcom_year` and `local_government_cd` columns. Fude Polygon layers
+include `issue_year`. Land improvement project layers include
+`data_year`.
 
 ## Details
 
 Recorded years are retained. Missing issue years are taken first from
 the member name and then from the ZIP name. Missing reference years are
-taken from `rcom_reference_year`, the member name, or the ZIP name, in
-that order. For example, `MB0001_2026_2025_38.fgb` supplies an issue
-year of 2026 and a reference year of 2025 even when the enclosing ZIP
-has a custom name. When an `MB0001` member has conflicting year
-information, the function warns and applies the same precedence.
+taken from `rcom_year`, the member name, or the ZIP name, in that order.
+For example, `MB0001_2026_2025_38.fgb` supplies an issue year of 2026
+and a reference year of 2025 even when the enclosing ZIP has a custom
+name. When an `MB0001` member has conflicting year information, the
+function warns and applies the same precedence.
 
 Land improvement project ZIPs from [MAFF's data
 page](https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mc/) are
@@ -97,10 +97,14 @@ identified by an `MC` file name, such as `MC0001_2024_2025_38.fgb`.
 Their column names are standardized to lowercase. The official `uuid`
 identifies a project polygon. The `key` column identifies the
 agricultural community and preserves leading zeros. In the example name,
-2024 is the source `data_year` and 2025 is the `rcom_reference_year`.
-The source `area` is preserved. With `supplementary = TRUE`, the areas
-calculated from geometries are given in square metres in `geometry_area`
-and in ares in `a`.
+2024 is the source `data_year` and 2025 is the `rcom_year`. The original
+district code column is retained as `n_tiku_code` for national projects
+or `p_tiku_code` for prefectural projects.
+[`cite_fude()`](https://takeshinishimura.github.io/fude/reference/cite_fude.md)
+uses these columns to determine the project type. The source `area` is
+preserved. With `supplementary = TRUE`, the areas calculated from
+geometries are given in square metres in `geometry_area` and in ares in
+`a`.
 
 ## Examples
 

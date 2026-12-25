@@ -10,10 +10,10 @@ with_fude_download_cache <- function(code) {
 }
 
 test_that("automatic downloads resolve the default release and reference year", {
-  default_release <- list(issue_year = 2026L, rcom_reference_year = 2025L)
+  default_release <- list(issue_year = 2026L, rcom_year = 2025L)
   expect_identical(resolve_fude_release(NULL, NULL), default_release)
   expect_identical(resolve_fude_release(2026, NULL), default_release)
-  expect_error(resolve_fude_release(2025, NULL), "Specify.*rcom_reference_year")
+  expect_error(resolve_fude_release(2025, NULL), "Specify.*rcom_year")
   expect_error(resolve_fude_release(c(2025, 2026), NULL), "`issue_year`.*four-digit year")
 
   with_fude_download_cache(function(cache, bytes, parts) {
@@ -22,11 +22,11 @@ test_that("automatic downloads resolve the default release and reference year", 
     writeBin(bytes, "MB0001_2026_2025_38.zip")
 
     d <- read_fude(pref = "38", quiet = TRUE)
-    expect_true(all(vapply(d, \(layer) all(layer$rcom_reference_year == 2025L), logical(1))))
+    expect_true(all(vapply(d, \(layer) all(layer$rcom_year == 2025L), logical(1))))
 
     writeBin(bytes, "MB0001_2025_2020_38.zip")
-    explicit <- read_fude(pref = "38", issue_year = 2025, rcom_reference_year = 2020, quiet = TRUE)
-    expect_true(all(vapply(explicit, \(layer) all(layer$rcom_reference_year == 2020L), logical(1))))
+    explicit <- read_fude(pref = "38", issue_year = 2025, rcom_year = 2020, quiet = TRUE)
+    expect_true(all(vapply(explicit, \(layer) all(layer$rcom_year == 2020L), logical(1))))
 
     expect_error(read_fude(pref = "38", year = 2025, quiet = TRUE), "unused argument")
   })
@@ -56,7 +56,7 @@ test_that("land improvement downloads use the project-specific ZIP and reuse the
 
   expect_error(read_fude(pref = "38", project_type = c("national", "prefectural")), "project_type")
   expect_error(read_fude(pref = "38", project_type = "national", issue_year = 2026), "issue_year.*only")
-  expect_error(read_fude(pref = "38", project_type = "national", rcom_reference_year = 2020), "rcom_reference_year = 2025")
+  expect_error(read_fude(pref = "38", project_type = "national", rcom_year = 2020), "rcom_year = 2025")
 })
 
 test_that("merge_split_zip() keeps incomplete archives out of the destination", {

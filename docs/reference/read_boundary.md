@@ -12,7 +12,7 @@ prefectures are determined from `data`.
 read_boundary(
   data,
   boundary_year = NULL,
-  rcom_reference_year = 2025L,
+  rcom_year = 2025L,
   boundary_type = 1,
   path = NULL,
   suffix = TRUE,
@@ -35,9 +35,9 @@ read_boundary(
 - boundary_year:
 
   The source data year of the boundary dataset, as encoded in the MAFF
-  file name. If `NULL`, the value of `rcom_reference_year` is used.
+  file name. If `NULL`, the value of `rcom_year` is used.
 
-- rcom_reference_year:
+- rcom_year:
 
   The reference year that defines the agricultural communities in the
   dataset, as encoded in the MAFF file name. Supply a single numeric or
@@ -77,15 +77,14 @@ read_boundary(
 
 A named list of
 [`sf::sf()`](https://r-spatial.github.io/sf/reference/sf.html) objects.
-Each object includes the `boundary_year` and `rcom_reference_year`
-columns.
+Each object includes the `boundary_year` and `rcom_year` columns.
 
 ## Details
 
 In `MA0001_2025_2025_38.zip`, the first `2025` is the source data year
 (`boundary_year`), and the second `2025` is the agricultural community
-reference year (`rcom_reference_year`). MAFF records the publication
-date separately. This function was previously named `get_boundary()`.
+reference year (`rcom_year`). MAFF records the publication date
+separately. This function was previously named `get_boundary()`.
 
 ## See also
 

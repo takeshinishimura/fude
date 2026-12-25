@@ -135,15 +135,24 @@ find_key <- function(
   city = NULL,
   kcity = "",
   rcom = "",
-  rcom_reference_year = 2020L
+  rcom_year = 2020L
 ) {
-  if (length(rcom_reference_year) != 1L || !rcom_reference_year %in% fude::rcom_year_id$rcom_reference_year) {
+  if (length(rcom_year) != 1L || !rcom_year %in% fude::rcom_year_id$rcom_year) {
     stop(
       "No lookup table for this agricultural community reference year.",
       call. = FALSE
     )
   }
 
+  fude::rcom_year_id |>
+    dplyr::filter(.data$rcom_year == !!rcom_year) |>
+    dplyr::left_join(fude::rcom_id_table, by = "id") |>
+    filter_region_names(city, kcity, rcom) |>
+    dplyr::pull(.data$key) |>
+    unique()
+}
+
+filter_region_names <- function(data, city, kcity, rcom) {
   strip_jp_suffix <- function(x) {
     sub("(\u5e02|\u533a|\u753a|\u6751)$", "", x)
   }
@@ -160,22 +169,20 @@ find_key <- function(
   kcity_vec <- non_empty(kcity)
   rcom_vec <- non_empty(rcom)
 
-  city_code <- city_vec[grepl("^\\d+$", city_vec)]
-  city_jp <- strip_jp_suffix(city_vec)
-  city_kana <- strip_kana_suffix(city_vec)
-  city_romaji <- remove_romaji_suffix(city_vec)
+  target_codes <- city_vec[grepl("^\\d+$", city_vec)]
+  target_kanji <- strip_jp_suffix(city_vec)
+  target_kana <- strip_kana_suffix(city_vec)
+  target_romaji <- remove_romaji_suffix(city_vec)
 
-  fude::rcom_year_id |>
-    dplyr::filter(.data$rcom_reference_year == !!rcom_reference_year) |>
-    dplyr::left_join(fude::rcom_id_table, by = "id") |>
+  data |>
     dplyr::filter(
       if (length(city_vec) == 0L) {
         TRUE
       } else {
-        (.data$local_government_cd %in% city_code) |
-          (strip_jp_suffix(.data$city_name) %in% city_jp) |
-          (strip_kana_suffix(.data$city_kana) %in% city_kana) |
-          (remove_romaji_suffix(.data$city_romaji) %in% city_romaji)
+        (.data$local_government_cd %in% target_codes) |
+          (strip_jp_suffix(.data$city_name) %in% target_kanji) |
+          (strip_kana_suffix(.data$city_kana) %in% target_kana) |
+          (remove_romaji_suffix(.data$city_romaji) %in% target_romaji)
       },
       if (length(kcity_vec) == 0L) {
         TRUE
@@ -193,9 +200,7 @@ find_key <- function(
           lapply(rcom_vec, \(i) grepl(i, .data$rcom_name, perl = TRUE))
         )
       }
-    ) |>
-    dplyr::pull(.data$key) |>
-    unique()
+    )
 }
 
 get_lg_name <- function(

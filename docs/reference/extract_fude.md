@@ -24,7 +24,9 @@ extract_fude(
 - data:
 
   Fude or land improvement project polygon data returned by
-  [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md).
+  [`read_fude()`](https://takeshinishimura.github.io/fude/reference/read_fude.md)
+  or read directly with
+  [`sf::read_sf()`](https://r-spatial.github.io/sf/reference/st_read.html).
   Supply one polygon type per call, as a single data frame or a list of
   data frames.
 
@@ -65,10 +67,12 @@ for spatial input.
 The community key column name is matched case-insensitively and
 standardized to `key`. Keys are stored as ten-character strings, with
 leading zeros restored for numeric keys and blank values treated as
-missing. Community names are looked up using each polygon's
-`rcom_reference_year`, with 2020 used when that year is missing.
-Multiple key columns in a layer or a nonblank key with an invalid format
-cause an error.
+missing. Community names are looked up using each polygon's `rcom_year`.
+For land improvement project polygons with no reference year, regional
+names in the data are used when available. Other inputs with a missing
+year use the 2020 lookup. Naming a list element with its original MAFF
+filename supplies the years for filtering. Multiple key columns or
+invalid nonblank keys cause an error.
 
 Polygons without a community key can only be filtered by municipality
 code. A warning is issued if `kcity` or `rcom` is specified and the

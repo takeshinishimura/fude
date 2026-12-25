@@ -5,7 +5,7 @@ reference_year_boundary <- function(key, name, year) {
     key = key,
     rcom = substr(key, 8L, 10L),
     rcom_name = name,
-    rcom_reference_year = year,
+    rcom_year = year,
     geometry = sf::st_sfc(sf::st_polygon(list(ring)), crs = 3857)
   )
 }
@@ -25,7 +25,7 @@ test_that("community romaji normalizes fullwidth characters and preserves accent
 })
 
 test_that("read_boundary() checks the reference year before looking for a ZIP", {
-  supported_years <- sort(unique(fude::rcom_year_id$rcom_reference_year))
+  supported_years <- sort(unique(fude::rcom_year_id$rcom_year))
   missing_directory <- tempfile()
   invalid_years <- list(
     NULL, NA_integer_, numeric(), supported_years, max(supported_years) + 1L,
@@ -34,18 +34,18 @@ test_that("read_boundary() checks the reference year before looking for a ZIP", 
   year_error <- paste0("must be one of: ", paste(supported_years, collapse = ", "))
 
   for (year in invalid_years) {
-    expect_error(read_boundary("38", rcom_reference_year = year, path = missing_directory), year_error)
+    expect_error(read_boundary("38", rcom_year = year, path = missing_directory), year_error)
   }
 
   for (year in supported_years) {
     expect_error(
-      read_boundary("38", rcom_reference_year = year, path = missing_directory),
+      read_boundary("38", rcom_year = year, path = missing_directory),
       sprintf("MA0001_%s_%s_38\\.zip", year, year)
     )
   }
 
   expect_error(
-    read_boundary("38", boundary_year = 2023L, rcom_reference_year = "2020", path = missing_directory),
+    read_boundary("38", boundary_year = 2023L, rcom_year = "2020", path = missing_directory),
     "MA0001_2023_2020_38\\.zip"
   )
 })
@@ -73,7 +73,7 @@ test_that("read_boundary() reads the same archive from a directory or the downlo
   local <- fude::read_boundary("38", path = cache, quiet = TRUE)
   expect_named(local, "MA0001_2025_2025_38")
   expect_identical(local[[1L]]$key, "3820701019")
-  expect_identical(local[[1L]]$rcom_reference_year, 2025L)
+  expect_identical(local[[1L]]$rcom_year, 2025L)
   expect_identical(fude::read_boundary("38", quiet = TRUE), local)
 })
 
@@ -93,7 +93,7 @@ test_that("extract_boundary() matches reused keys within the reference year", {
     "single agricultural community reference year"
   )
 
-  old$rcom_reference_year <- NULL
+  old$rcom_year <- NULL
   expect_identical(extract_ozu_boundary(old, "^\u67da\u6728\u753a$")$rcom_name, old$rcom_name)
 })
 
@@ -103,7 +103,7 @@ test_that("extract_boundary() and combine_fude() find new communities", {
   rcom <- paste0("^", b$rcom_name, "$")
   d <- sf::st_sf(
     key = b$key,
-    rcom_reference_year = b$rcom_reference_year,
+    rcom_year = b$rcom_year,
     issue_year = 2026L,
     polygon_uuid = "ikegami-takane",
     geometry = sf::st_geometry(b)
@@ -113,9 +113,9 @@ test_that("extract_boundary() and combine_fude() find new communities", {
   combined <- suppressMessages(combine_fude(d, list(b), city, rcom = rcom, issue_year = 2026L))
 
   expect_identical(extracted$key, b$key)
-  expect_identical(extracted$rcom_reference_year, 2025L)
+  expect_identical(extracted$rcom_year, 2025L)
   expect_identical(combined$fude$polygon_uuid, d$polygon_uuid)
-  expect_identical(combined$fude$rcom_reference_year, 2025L)
+  expect_identical(combined$fude$rcom_year, 2025L)
   expect_identical(combined$rcom$key, b$key)
 })
 
@@ -150,7 +150,7 @@ test_that("extract_boundary() carries unambiguous years into aggregated layers",
   ozu$boundary_year <- 2026L
 
   selected <- suppressMessages(extract_boundary(list(matsuyama, ozu), layer = TRUE))
-  expect_identical(selected$rcom_union$rcom_reference_year, 2025L)
+  expect_identical(selected$rcom_union$rcom_year, 2025L)
   expect_identical(selected$rcom_union$boundary_year, NA_integer_)
   expect_identical(selected$pref$boundary_year, NA_integer_)
   expect_identical(selected$city$boundary_year, c(2025L, 2026L))
@@ -167,7 +167,7 @@ test_that("combine_fude() warns and keeps matching keys across reference years",
   b <- reference_year_boundary("3820701019", "\u67da\u6728", 2025L)
   d <- sf::st_sf(
     key = c(b$key, "3820701999"),
-    rcom_reference_year = 2020L,
+    rcom_year = 2020L,
     issue_year = 2025L,
     polygon_uuid = c("matching", "outside-selection"),
     geometry = sf::st_geometry(b)[c(1L, 1L)]
@@ -179,14 +179,14 @@ test_that("combine_fude() warns and keeps matching keys across reference years",
   )
   expect_identical(result$fude$polygon_uuid, "matching")
   expect_identical(result$fude$rcom_name, b$rcom_name)
-  expect_identical(result$fude$rcom_reference_year, 2020L)
-  expect_identical(result$rcom$rcom_reference_year, 2025L)
-  expect_identical(summarise_boundary(result$fude, level = "rcom", format = "table")$rcom_reference_year, "2020")
+  expect_identical(result$fude$rcom_year, 2020L)
+  expect_identical(result$rcom$rcom_year, 2025L)
+  expect_identical(summarise_boundary(result$fude, level = "rcom", format = "table")$rcom_year, "2020")
 
-  d$rcom_reference_year <- NULL
+  d$rcom_year <- NULL
   unknown <- suppressMessages(combine_fude(d, list(b), "382078"))
-  expect_identical(unknown$fude$rcom_reference_year, NA_integer_)
-  expect_identical(summarise_fude(unknown, format = "table")$boundary_rcom_reference_year, 2025L)
+  expect_identical(unknown$fude$rcom_year, NA_integer_)
+  expect_identical(summarise_fude(unknown, format = "table")$boundary_rcom_year, 2025L)
 
   expect_error(
     suppressMessages(combine_fude(d[2L, ], list(b), "382078")),

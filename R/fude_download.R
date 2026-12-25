@@ -1,9 +1,9 @@
 resolve_fude_release <- function(
   issue_year,
-  rcom_reference_year
+  rcom_year
 ) {
   default_issue_year <- 2026L
-  default_rcom_reference_year <- 2025L
+  default_rcom_year <- 2025L
 
   if (is.null(issue_year)) {
     issue_year <- default_issue_year
@@ -13,20 +13,20 @@ resolve_fude_release <- function(
   }
   issue_year <- as.integer(issue_year)
 
-  if (is.null(rcom_reference_year)) {
+  if (is.null(rcom_year)) {
     if (issue_year != default_issue_year) {
-      stop("Specify `rcom_reference_year` when downloading the ", issue_year, " release.", call. = FALSE)
+      stop("Specify `rcom_year` when downloading the ", issue_year, " release.", call. = FALSE)
     }
-    rcom_reference_year <- default_rcom_reference_year
+    rcom_year <- default_rcom_year
   }
 
-  list(issue_year = issue_year, rcom_reference_year = rcom_reference_year)
+  list(issue_year = issue_year, rcom_year = rcom_year)
 }
 
 get_fude <- function(
   pref_code,
   issue_year,
-  rcom_reference_year,
+  rcom_year,
   quiet,
   cache_dir = getwd(),
   download = utils::download.file
@@ -38,8 +38,8 @@ get_fude <- function(
     "https://www.machimura.maff.go.jp/shurakudata"
   }
 
-  archive_name <- sprintf("MB0001_%s_%s_%02d.zip", issue_year, rcom_reference_year, as.integer(pref_code))
-  url <- paste(base_url, rcom_reference_year, "mb", archive_name, sep = "/")
+  archive_name <- sprintf("MB0001_%s_%s_%02d.zip", issue_year, rcom_year, as.integer(pref_code))
+  url <- paste(base_url, rcom_year, "mb", archive_name, sep = "/")
   archive <- file.path(cache_dir, archive_name)
 
   if (is_readable_zip(archive)) {
@@ -83,19 +83,19 @@ get_fude <- function(
 get_land_improvement <- function(
   pref_code,
   project_type,
-  rcom_reference_year,
+  rcom_year,
   quiet,
   cache_dir = getwd(),
   download = utils::download.file
 ) {
   data_year <- 2024L
   reference_year <- 2025L
-  if (!is.null(rcom_reference_year) && rcom_reference_year != reference_year) {
-    stop("Land improvement project downloads use `rcom_reference_year = 2025`.", call. = FALSE)
+  if (!is.null(rcom_year) && rcom_year != reference_year) {
+    stop("Land improvement project downloads use `rcom_year = 2025`.", call. = FALSE)
   }
 
   national <- project_type == "national"
-  prefix <- if (national) "MC0001" else "MC0002"
+  prefix <- land_improvement_project_codes[[project_type]]
   archive_name <- sprintf("%s_%d_%d_%s.zip", prefix, data_year, reference_year, pref_code)
   archive <- file.path(cache_dir, archive_name)
   if (is_readable_zip(archive)) {
